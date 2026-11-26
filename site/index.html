@@ -158,7 +158,9 @@ html[data-theme="dark"] .qtickm{stroke:#7fd1a6}
 .qlet{font-size:15px;font-weight:600;fill:var(--muted);text-anchor:middle;dominant-baseline:middle}
 .qmat{fill:var(--ayah-bg);stroke:var(--accent);stroke-width:2}
 .qmatin{fill:none;stroke:var(--accent);stroke-width:1.4;opacity:.55}
-.qmihrab{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:1.2}
+.qmihrab{fill:var(--accent);fill-opacity:.2;stroke:var(--accent);stroke-width:1.2}
+.qmatin2{stroke:var(--accent);stroke-width:1.2;opacity:.45}
+html[data-theme="dark"] .qmatin2{stroke:#7fd1a6}
 html[data-theme="dark"] .qmat{stroke:#7fd1a6}
 html[data-theme="dark"] .qmatin,html[data-theme="dark"] .qmihrab{stroke:#7fd1a6}
 html[data-theme="dark"] .qmihrab{fill:#7fd1a6}
@@ -1537,15 +1539,16 @@ function renderQibla(){
             '<text x="214" y="126" class="qlet">E</text>'+
             '<text x="120" y="226" class="qlet">S</text>'+
             '<text x="26" y="126" class="qlet">W</text>'+
-            '<g id="qSun" hidden><circle cx="120" cy="40" r="9" class="qsun"/>'+
+            '<g id="qSun" style="display:none"><circle cx="120" cy="48" r="8" class="qsun"/>'+
               '<g class="qrays">'+Array.from({length:8},(_,i)=>
-                 '<line x1="120" y1="25" x2="120" y2="29" transform="rotate('+(i*45)+' 120 40)"/>').join('')+'</g></g>'+
+                 '<line x1="120" y1="35" x2="120" y2="38.5" transform="rotate('+(i*45)+' 120 48)"/>').join('')+'</g></g>'+
             '<g id="qMat">'+
-              '<path d="M94 190 L94 88 Q94 54 120 54 Q146 54 146 88 L146 190 Z" class="qmat"/>'+
-              '<path d="M103 178 L103 92 Q103 66 120 66 Q137 66 137 92 L137 178 Z" class="qmatin"/>'+
-              '<path d="M110 150 L110 104 Q110 90 120 90 Q130 90 130 104 L130 150 Z" class="qmihrab"/>'+
+              '<path d="M94 188 L94 90 Q94 58 120 58 Q146 58 146 90 L146 188 Z" class="qmat"/>'+
+              '<path d="M101 180 L101 93 Q101 67 120 67 Q139 67 139 93 L139 180 Z" class="qmatin"/>'+
+              '<path d="M108 150 L108 100 Q108 84 120 84 Q132 84 132 100 L132 150 Z" class="qmihrab"/>'+
+              '<line x1="101" y1="162" x2="139" y2="162" class="qmatin2"/>'+
               '<g class="qfringe">'+Array.from({length:7},(_,i)=>
-                 '<line x1="'+(97+i*8)+'" y1="190" x2="'+(97+i*8)+'" y2="198"/>').join('')+'</g>'+
+                 '<line x1="'+(97+i*8)+'" y1="188" x2="'+(97+i*8)+'" y2="197"/>').join('')+'</g>'+
             '</g>'+
             '<g id="qKaaba">'+
               '<rect x="108" y="8" width="24" height="24" rx="3" class="qcube"/>'+
@@ -1579,10 +1582,10 @@ function drawQibla(){
   const sa = sunAzAlt(new Date(), S.lat, S.lon);
   const sub = $('qSunSub');
   if(sa.alt > -0.5){
-    if(sun){ sun.removeAttribute('hidden'); rot(sun, sa.az); }
-    if(sub) sub.textContent = t('qSunAt') + ' ' + sa.az.toFixed(0) + '°';
+    if(sun){ sun.style.display = ''; rot(sun, sa.az); }
+    if(sub) sub.textContent = t('qSunAt') + ' ' + sa.az.toFixed(0) + '\u00B0';
   }else{
-    if(sun) sun.setAttribute('hidden','');
+    if(sun) sun.style.display = 'none';
     if(sub) sub.textContent = t('qSunDown');
   }
   const s2 = $('qSub');
