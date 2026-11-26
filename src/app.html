@@ -105,6 +105,11 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+.aend{display:inline-block;min-width:1.65em;height:1.65em;line-height:1.6em;margin:0 .25em;
+  padding:0 .12em;border:1.5px solid var(--accent);border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 3.2px var(--accent);
+  font-family:'Scheherazade New',serif;font-size:.62em;text-align:center;color:var(--accent);
+  vertical-align:.25em;background:var(--panel)}
+html[data-theme="dark"] .aend{border-color:#7fd1a6;color:#7fd1a6;box-shadow:0 0 0 2px var(--panel),0 0 0 3.2px #7fd1a6}
 /* дуа */
 .dchips{display:flex;gap:7px;overflow-x:auto;padding:12px 14px 4px;max-width:760px;margin:0 auto;-webkit-overflow-scrolling:touch}
 .dchips::-webkit-scrollbar{display:none}
@@ -585,6 +590,11 @@ function applyVars(){
 
 /* ================= arabic + tajweed ================= */
 function esc(x){ return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+const AR_DIGITS = ['\u0660','\u0661','\u0662','\u0663','\u0664','\u0665','\u0666','\u0667','\u0668','\u0669'];
+function arNum(n){ return String(n).split('').map(d => AR_DIGITS[+d] || d).join(''); }
+function ayahEnd(n){ return '<span class="aend" aria-hidden="true">'+arNum(n)+'</span>'; }
+
 function arabicHTML(si, ai){
   const text = ar[si][ai];
   if(!tj) return wordsPlain(text);
@@ -694,7 +704,7 @@ function openSurah(si, ai){
   if(si!==0 && si!==8) html += '<div class="bism">'+bismHTML()+'</div>';
   for(let i=0;i<ar[si].length;i++){
     html += '<div class="ayah" id="a'+i+'" data-i="'+i+'">'+
-      '<div class="ayah-top"><span class="badge">'+s[0]+':'+(i+1)+'</span><span class="sp"></span>'+
+      '<div class="ayah-top"><span class="badge">'+(S.ui==='ar' ? arNum(s[0])+':'+arNum(i+1) : s[0]+':'+(i+1))+'</span><span class="sp"></span>'+
       '<button class="mini" data-act="play" data-i="'+i+'" aria-label="play"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>'+
       '<button class="mini" data-act="copy" data-i="'+i+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>'+
       '</div><div class="ar"></div>'+
@@ -703,7 +713,7 @@ function openSurah(si, ai){
   box.innerHTML = html;
   const nodes = box.querySelectorAll('.ayah');
   nodes.forEach((n,i)=>{
-    n.querySelector('.ar').innerHTML = arabicHTML(si, i);
+    n.querySelector('.ar').innerHTML = arabicHTML(si, i) + ayahEnd(i+1);
     const d = n.querySelector('.tr'); if(d) d.textContent = (tr[si]&&tr[si][i])||'';
   });
   box.onclick = e => {
@@ -1707,7 +1717,7 @@ async function renderDuas(){
     const si = it[1]-1;
     let body = '';
     for(let a = it[2]; a <= it[3]; a++){
-      body += '<div class="dar">'+arabicHTML(si, a-1)+'</div>';
+      body += '<div class="dar">'+arabicHTML(si, a-1)+ayahEnd(a)+'</div>';
       if(S.showTr && tr[si] && tr[si][a-1]) body += '<div class="dtr">'+esc(tr[si][a-1])+'</div>';
     }
     return '<div class="dcard" data-n="'+n+'">'+
