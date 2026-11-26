@@ -1,0 +1,125 @@
+import { JSDOM, VirtualConsole } from 'jsdom';
+import fs from 'node:fs';
+const html = fs.readFileSync('/home/claude/qapp/out/index.html','utf8');
+const errors = [];
+const vc = new VirtualConsole();
+vc.on('jsdomError', e => errors.push('jsdomError: '+e.message));
+vc.on('error', (...a) => errors.push('console.error: '+a.join(' ')));
+const dom = new JSDOM(html, { runScripts:'dangerously', pretendToBeVisual:true, virtualConsole:vc, url:'https://x.test/',
+  beforeParse(win){
+    win.matchMedia = () => ({ matches:false, addEventListener(){}, removeEventListener(){} });
+    win.fetch = mkFetch();
+    win.scrollTo = ()=>{};
+    Object.defineProperty(win.navigator,'clipboard',{value:{writeText:async()=>{}},configurable:true});
+  }});
+const w = dom.window;
+function mkFetch(){ return async (u) => {
+  const name = String(u).replace('data/','').replace('.json','');
+  const p = '/home/claude/qapp/out/data/'+name+'.json';
+  if(!fs.existsSync(p)) return { ok:false };
+  const txt = fs.readFileSync(p,'utf8');
+  return { ok:true, json: async () => JSON.parse(txt) };
+}; }
+w.HTMLMediaElement.prototype.play = function(){ return Promise.resolve(); };
+Object.defineProperty(w.HTMLMediaElement.prototype,'src',{set(v){ w.__lastSrc=v; },get(){ return w.__lastSrc; },configurable:true});
+w.requestAnimationFrame = cb => setTimeout(()=>cb(Date.now()), 16);
+w.cancelAnimationFrame = id => clearTimeout(id);
+w.HTMLMediaElement.prototype.pause = function(){};
+await new Promise(r => setTimeout(r, 1500));
+if(errors.length) console.log('EARLY ERRORS:', errors.slice(0,5));
+const d = w.document;
+const rows = d.querySelectorAll('#surahList .srow');
+console.log('surah rows:', rows.length);
+console.log('first row:', rows[0] && rows[0].textContent.trim().replace(/\s+/g,' '));
+// open surah 2
+rows[1] && rows[1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+const ay = d.querySelectorAll('#viewRead .ayah');
+console.log('ayahs in surah 2:', ay.length);
+console.log('ayah1 ar:', ay[0] && ay[0].querySelector('.ar').textContent.slice(0,40));
+console.log('ayah1 tr:', ay[0] && ay[0].querySelector('.tr').textContent.slice(0,60));
+console.log('bism shown:', !!d.querySelector('.bism'));
+// play 3rd ayah
+const pb = d.querySelector('#viewRead .ayah[data-i="2"] button[data-act="play"]');
+pb && pb.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 200));
+console.log('player title:', d.getElementById('pTitle').textContent);
+console.log('active ayah:', d.querySelector('.ayah.active') && d.querySelector('.ayah.active').id);
+// settings sheet
+d.getElementById('btnSettings').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 100));
+console.log('settings fields:', d.querySelectorAll('#sheetBody .fld').length);
+d.getElementById('btnSources').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 100));
+console.log('sources len:', (d.querySelector('#sheetBody .src')||{textContent:''}).textContent.length);
+// back
+d.getElementById('scrim').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 200));
+console.log('back -> list visible:', !d.getElementById('viewList').hidden, '| continue row:', (d.querySelector('#surahList .srow .num')||{textContent:'?'}).textContent);
+// search
+const q = d.getElementById('q'); q.value='nas'; q.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 100));
+console.log('search "nas":', d.querySelectorAll('#surahList .srow').length, 'rows');
+console.log('ERRORS:', errors.length ? errors : 'none');
+// --- tajweed checks
+const r2 = d.querySelectorAll('#surahList .srow');
+r2[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 400));
+const spans = d.querySelectorAll('#viewRead .ayah .tj');
+console.log('tajweed spans in Al-Fatiha:', spans.length);
+console.log('first span rule:', spans[0] && spans[0].dataset.rule, '| text:', spans[0] && JSON.stringify(spans[0].textContent));
+const plain = [...d.querySelectorAll('#viewRead .ayah .ar')].map(n=>n.textContent).join('|');
+console.log('text intact after colouring:', plain.split('|')[0]);
+spans[0] && spans[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 120));
+console.log('rule sheet:', d.querySelector('#sheetTitle') && d.querySelector('#sheetTitle').textContent.trim());
+console.log('sheet close btn:', !!d.getElementById('sheetClose'), '| open:', d.getElementById('sheet').classList.contains('on'));
+d.getElementById('sheetClose').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 60));
+console.log('after close, open:', d.getElementById('sheet').classList.contains('on'));
+w.__legend();
+await new Promise(r => setTimeout(r, 120));
+console.log('legend rows:', d.querySelectorAll('#sheetBody .tjrow').length);
+console.log('ERRORS2:', errors.length ? errors : 'none');
+// --- word sync checks
+await new Promise(r => setTimeout(r, 600));
+const ws = d.querySelectorAll('#viewRead .ayah[data-i="0"] .w');
+console.log('word spans in ayah 1:', ws.length, '| first:', ws[0] && JSON.stringify(ws[0].textContent));
+// start playback on ayah 1
+const pb2 = d.querySelector('#viewRead .ayah[data-i="0"] button[data-act="play"]');
+pb2.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+const au = d.querySelector('audio') || null;
+console.log('audio src:', (w.__lastSrc||'') );
+console.log('player sub:', d.getElementById('pSub').textContent);
+console.log('ERRORS3:', errors.length ? errors : 'none');
+
+
+// --- lessons
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+const tabL = d.getElementById('tabL');
+console.log('tabs present:', !!tabL, '|', tabL && tabL.textContent);
+tabL.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+const cards = d.querySelectorAll('#paneLessons .lcard');
+console.log('lesson cards:', cards.length, '| first:', cards[0] && cards[0].textContent.replace(/\s+/g,' ').trim());
+cards[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 200));
+console.log('alphabet cells:', d.querySelectorAll('#viewLesson .lcell').length);
+console.log('quiz question:', (d.querySelector('#quizBox .qt')||{textContent:''}).textContent, '| options:', d.querySelectorAll('#quizBox .opts button').length);
+const ok = d.querySelector('#quizBox .opts button');
+ok.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 1700));
+console.log('after answer, question now:', (d.querySelector('#quizBox .qn')||{textContent:'-'}).textContent);
+// lesson 5
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+const c5 = d.querySelectorAll('#paneLessons .lcard')[4];
+c5.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 200));
+console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length, '| title:', d.getElementById('title').firstChild.textContent);
+console.log('ERRORS4:', errors.length ? errors : 'none');
+console.log("DONE");
+process.exit(0);

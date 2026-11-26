@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5132">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Quran Nur">
+<meta name="description" content="Quran Nur — free Quran app: Uthmani text, translations, tajweed colours, word-by-word recitation highlighting. No ads, no paid features.">
+<title>Quran Nur — Read & Listen</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FBFAF6; --panel:#FFFFFF; --ink:#1B1A17; --muted:#7A766C; --line:#E7E3D8;
+  --accent:#0F5132; --accent-soft:#E8F1EC; --ayah-bg:#F3F8F5; --word-bg:#D6EFE0; --shadow:0 1px 2px rgba(20,18,12,.05),0 8px 24px rgba(20,18,12,.05);
+  --ar-size:30px; --tr-size:16px;
+}
+html[data-theme="dark"]{
+  --bg:#121210; --panel:#1A1A17; --ink:#EDEAE2; --muted:#9A958A; --line:#2A2A26;
+  --accent:#6FCF97; --accent-soft:#1E2C23; --ayah-bg:#171E1A; --word-bg:#274734; --shadow:none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.5;
+     padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{max-width:760px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);
+     backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.bar-in{display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:54px}
+.bar h1{font-size:17px;font-weight:600;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico:hover{background:var(--accent-soft)}
+.ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* search */
+.search{padding:12px 14px 4px}
+.search input{width:100%;padding:12px 14px;border-radius:14px;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:16px;outline:none}
+.search input:focus{border-color:var(--accent)}
+
+/* surah list */
+.list{padding:8px 14px 90px;display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--panel);
+      border:1px solid var(--line);box-shadow:var(--shadow);text-align:left;width:100%}
+.srow:active{transform:scale(.995)}
+.num{width:34px;height:34px;flex:none;border-radius:10px;background:var(--accent-soft);color:var(--accent);
+     display:grid;place-items:center;font-size:13px;font-weight:600}
+.sname{flex:1;min-width:0}
+.sname b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sname span{font-size:12.5px;color:var(--muted)}
+.sar{font-family:"Scheherazade New",serif;font-size:22px;direction:rtl;flex:none;color:var(--ink);opacity:.9}
+
+/* reader */
+.reader{padding:0 0 120px}
+.bism{font-family:"Scheherazade New",serif;direction:rtl;text-align:center;font-size:26px;padding:22px 20px 8px;color:var(--ink);opacity:.85}
+.shead{text-align:center;padding:18px 20px 6px}
+.shead .t{font-size:20px;font-weight:600}
+.shead .m{font-size:13px;color:var(--muted);margin-top:2px}
+.ayah{padding:16px 16px;border-bottom:1px solid var(--line);scroll-margin-top:70px}
+.ayah.active{background:var(--ayah-bg)}
+.ayah-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.badge{font-size:12px;font-weight:600;color:var(--accent);background:var(--accent-soft);
+       border-radius:999px;padding:3px 9px}
+
+.ayah-top .sp{flex:1}
+.mini{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.mini:hover{background:var(--bg);color:var(--accent)}
+.mini svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ar{font-family:"Scheherazade New",serif;direction:rtl;text-align:right;font-size:var(--ar-size);
+    line-height:2.05;letter-spacing:0}
+.tj{/* only colour: keeps Arabic shaping intact */}
+.w{border-radius:6px;transition:background .1s linear}
+.w.wact{background:var(--word-bg)}
+.tjrow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.tjrow:last-child{border-bottom:0}
+.tjdot{width:14px;height:14px;border-radius:4px;flex:none;margin-top:4px}
+.tjrow b{display:block;font-size:14.5px}
+.tjrow span{font-size:13px;color:var(--muted)}
+.tjar{font-family:"Scheherazade New",serif;font-size:19px;direction:rtl;margin-right:4px}
+.tr{margin-top:10px;font-size:var(--tr-size);line-height:1.62;color:var(--ink);opacity:.92}
+.tr.rtl{direction:rtl;text-align:right}
+
+/* player */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);background:color-mix(in srgb,var(--panel) 94%,transparent);
+  backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.player-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px 12px}
+.pbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.pbtn:hover{background:var(--accent-soft)}
+.pbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pbtn.main{background:var(--accent);color:#fff;width:48px;height:48px}
+html[data-theme="dark"] .pbtn.main{color:#10281b}
+.pbtn.main:hover{opacity:.9;background:var(--accent)}
+.pinfo{flex:1;min-width:0;padding:0 6px}
+.pinfo b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pinfo span{font-size:12px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
+
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,10,8,.4);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg);border-radius:22px 22px 0 0;
+  max-height:88vh;display:flex;flex-direction:column;overflow:hidden;
+  transform:translateY(102%);transition:transform .22s ease}
+.sheet.on{transform:translateY(0)}
+.sheet-head{flex:0 0 auto;background:var(--bg);border-bottom:1px solid var(--line);
+  border-radius:22px 22px 0 0;touch-action:none}
+.sheet-bar{max-width:760px;margin:0 auto;padding:0 14px 10px;display:flex;align-items:center;gap:10px}
+.sheet-bar h2{flex:1;font-size:17px;margin:0;line-height:1.3}
+.xbtn{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+  background:var(--panel);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.xbtn svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round}
+.sheet-body{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.sheet-in{max-width:760px;margin:0 auto;padding:4px 18px 10px}
+.grip{width:38px;height:4px;border-radius:99px;background:var(--line);margin:10px auto 8px}
+.sheet h2{font-size:17px}
+.fld{padding:12px 0;border-bottom:1px solid var(--line)}
+.fld:last-child{border-bottom:0}
+.fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+.fld select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:9px 13px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] .seg button.on{color:#10281b}
+.row2{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sw{width:50px;height:30px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw.on{background:var(--accent)}
+.sw.on::after{transform:translateX(20px)}
+.src{font-size:13.5px;line-height:1.6;color:var(--muted)}
+.src b{color:var(--ink);font-weight:600}
+.src p{margin:0 0 12px}
+.src a{color:var(--accent)}
+.tabs{display:flex;gap:6px;padding:12px 14px 0}
+.tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:14.5px;font-weight:500}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] .tabs button.on{color:#10281b}
+.lcard{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left;width:100%}
+.lcard b{display:block;font-size:15px}
+.lcard span{font-size:12.5px;color:var(--muted)}
+.lcard .done{color:var(--accent);font-size:19px}
+.lesson{padding:16px 16px 120px;max-width:760px;margin:0 auto}
+.lesson h3{font-size:17px;margin:22px 0 8px}
+.lesson p{font-size:15px;line-height:1.6;margin:0 0 10px}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--muted);margin:12px 0}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:12px 0}
+.lcell{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.lcell .big{font-family:"Scheherazade New",serif;font-size:34px;line-height:1.25;direction:rtl}
+.lcell .nm{font-size:12px;color:var(--muted);margin-top:2px}
+.forms{display:flex;justify-content:space-around;gap:4px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
+.forms span{font-family:"Scheherazade New",serif;font-size:24px;direction:rtl}
+.ltable{width:100%;border-collapse:collapse;margin:10px 0}
+.ltable td{border:1px solid var(--line);padding:10px;text-align:center;font-size:14px}
+.ltable td.ar{font-family:"Scheherazade New",serif;font-size:30px;direction:rtl}
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}
+.quiz .qn{font-size:12.5px;color:var(--muted)}
+.quiz .qt{font-size:15.5px;margin:8px 0 4px}
+.quiz .qar{font-family:"Scheherazade New",serif;font-size:46px;direction:rtl;text-align:center;padding:10px 0}
+.opts{display:grid;gap:8px;margin-top:8px}
+.opts button{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;text-align:center}
+.opts button.ok{background:#D6EFE0;border-color:#2F9E44}
+.opts button.no{background:#FBE2E2;border-color:#E03131}
+html[data-theme="dark"] .opts button.ok{background:#274734;border-color:#2F9E44}
+html[data-theme="dark"] .opts button.no{background:#3A2222;border-color:#E03131}
+.qfb{margin-top:10px;font-size:14px;color:var(--muted);min-height:20px}
+.empty{padding:40px 20px;text-align:center;color:var(--muted);font-size:14px}
+.spinner{padding:60px 20px;text-align:center;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><div class="bar-in">
+    <button class="ico" id="btnBack" hidden aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <h1 id="title">Quran Nur<span class="sub" id="subtitle">Коран · чтение и слушание</span></h1>
+    <button class="ico" id="btnSources" aria-label="sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button>
+    <button class="ico" id="btnSettings" aria-label="settings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="8" cy="18" r="2" fill="var(--bg)"/></svg></button>
+  </div></div>
+
+  <div id="viewList">
+    <div class="search"><input id="q" type="search" placeholder="Поиск суры" autocomplete="off"></div>
+    <div class="list" id="surahList"></div>
+  </div>
+
+  <div id="viewRead" class="reader" hidden></div>
+  <div id="viewLesson" hidden></div>
+</div>
+
+<div class="player" id="player" hidden><div class="player-in">
+  <button class="pbtn" id="pPrev" aria-label="prev"><svg viewBox="0 0 24 24"><path d="M5 5v14M8 12l8-6v12z" fill="currentColor" stroke="none"/></svg></button>
+  <button class="pbtn main" id="pPlay" aria-label="play"><svg viewBox="0 0 24 24" id="pIcon"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>
+  <button class="pbtn" id="pNext" aria-label="next"><svg viewBox="0 0 24 24"><path d="M19 5v14M16 12L8 6v12z" fill="currentColor" stroke="none"/></svg></button>
+  <div class="pinfo"><b id="pTitle">—</b><span id="pSub">—</span></div>
+</div><div class="hint" id="pHint" hidden></div></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-head" id="sheetHead"><div class="grip"></div><div class="sheet-bar"><h2 id="sheetTitle"></h2><button class="xbtn" id="sheetClose" aria-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="sheet-body" id="sheetBody"></div></div>
+
+<script>
+/* ================= data ================= */
+const INLINE = window.__QDATA__ || null;
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('qurannur.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('qurannur.'+k, JSON.stringify(v)); }catch(e){} }
+};
+const TRANSLATIONS = {
+  'ru-abuadel':{label:'Русский — Абу Адель', lang:'ru', rtl:false},
+  'en-pickthall':{label:'English — M. M. Pickthall', lang:'en', rtl:false}
+};
+const RECITERS = {
+  'Alafasy_128kbps':            {ru:'Мишари Рашид аль-Афаси', en:'Mishary Rashid Alafasy'},
+  'Husary_Muallim_128kbps':     {ru:'Махмуд аль-Хусари — учебное чтение', en:'Mahmoud Al-Husary — teaching recitation'},
+  'Abdul_Basit_Murattal_64kbps':{ru:'Абдуль-Басит (муратталь)', en:'Abdul Basit (Murattal)'},
+  'Minshawy_Murattal_128kbps':  {ru:'Мухаммад аль-Миншави (муратталь)', en:'Mohamed Al-Minshawi (Murattal)'},
+  'Saood_ash-Shuraym_128kbps':  {ru:'Сауд аш-Шурайм', en:'Saood Ash-Shuraym'}
+};
+function recName(k){ const r=RECITERS[k]; return (S.ui==='ru') ? r.ru : r.en; }
+const TJ = {
+  madd_6:        {c:'#E03131', ar:'مدّ لازم',      ru:['Мадд лязим — 6 харакятов','Обязательное удлинение на 6 харакятов.'],                      en:['Madd Lazim — 6 counts','Obligatory lengthening of 6 counts.']},
+  madd_muttasil: {c:'#F08C00', ar:'مدّ متّصل',     ru:['Мадд ваджиб муттасиль — 4–5','Буква мадда и хамза в одном слове: тянется 4–5 харакятов.'], en:['Madd Muttasil — 4–5 counts','Madd letter and hamza in the same word: hold 4–5 counts.']},
+  madd_munfasil: {c:'#F59F00', ar:'مدّ منفصل',     ru:['Мадд джаиз мунфасиль — 4–5','Буква мадда в конце слова, хамза в начале следующего: 4–5 харакятов.'], en:['Madd Munfasil — 4–5 counts','Madd letter ends the word, hamza starts the next: 4–5 counts.']},
+  madd_246:      {c:'#F59F00', ar:'مدّ عارض',      ru:['Мадд 2, 4 или 6','Удлинение на 2, 4 или 6 харакятов — на выбор, но одинаково по всему чтению.'], en:['Madd 2, 4 or 6','Lengthen 2, 4 or 6 counts — your choice, kept consistent.']},
+  madd_2:        {c:null,      ar:'مدّ طبيعي',     ru:['Естественный мадд — 2','Обычное удлинение на 2 харакята. Не выделяется цветом.'],        en:['Natural madd — 2 counts','Ordinary 2-count lengthening. Not coloured.']},
+  qalqalah:      {c:'#1C7ED6', ar:'قلقلة',         ru:['Калькаля','Буквы ق ط ب ج د в сукуне произносятся с лёгким отскоком-эхом.'],              en:['Qalqalah','The letters ق ط ب ج د in sukoon get a light echoing bounce.']},
+  ghunnah:       {c:'#2F9E44', ar:'غنّة',          ru:['Гунна','Носовой призвук на 2 харакята — на نّ и مّ с шаддой.'],                          en:['Ghunnah','A 2-count nasal sound on نّ and مّ with shaddah.']},
+  idghaam_ghunnah:{c:'#2F9E44',ar:'إدغام بغنّة',   ru:['Идгам с гунной','Нун сакина или танвин сливается со следующей буквой (ي ن م و) с носовым призвуком.'], en:['Idgham with ghunnah','Noon sakinah or tanween merges into ي ن م و with a nasal sound.']},
+  ikhfa:         {c:'#2F9E44', ar:'إخفاء',         ru:['Ихфа','Нун сакина или танвин произносится скрыто, с носовым призвуком на 2 харакята.'], en:['Ikhfa','Noon sakinah or tanween is hidden, with a 2-count nasal sound.']},
+  ikhfa_shafawi: {c:'#2F9E44', ar:'إخفاء شفوي',    ru:['Ихфа шафави (губное)','Мим сакина перед ب произносится скрыто, с гунной.'],              en:['Ikhfa Shafawi','Meem sakinah before ب is hidden, with ghunnah.']},
+  idghaam_shafawi:{c:'#2F9E44',ar:'إدغام شفوي',    ru:['Идгам шафави (губной)','Мим сакина сливается со следующей мим, с гунной.'],              en:['Idgham Shafawi','Meem sakinah merges into the next meem, with ghunnah.']},
+  iqlab:         {c:'#1098AD', ar:'إقلاب',         ru:['Икляб','Нун сакина или танвин перед ب читается как мим, с гунной.'],                     en:['Iqlab','Noon sakinah or tanween before ب is read as meem, with ghunnah.']},
+  idghaam_no_ghunnah:{c:'#868E96',ar:'إدغام بلا غنّة',ru:['Идгам без гунны','Нун сакина или танвин сливается с ل или ر без носового призвука.'], en:['Idgham without ghunnah','Noon sakinah or tanween merges into ل or ر with no nasal sound.']},
+  idghaam_mutajanisayn:{c:'#868E96',ar:'إدغام متجانسين',ru:['Идгам мутаджанисайн','Слияние двух букв с одним местом образования.'],              en:['Idgham Mutajanisayn','Two letters from the same articulation point merge.']},
+  idghaam_mutaqaribayn:{c:'#868E96',ar:'إدغام متقاربين',ru:['Идгам мутакарибайн','Слияние двух букв с близкими местами образования.'],           en:['Idgham Mutaqaribayn','Two letters from near articulation points merge.']},
+  lam_shamsiyyah:{c:'#ADB5BD', ar:'لام شمسيّة',    ru:['Солнечная лям','Лям артикля не произносится, следующая буква удваивается.'],             en:['Lam Shamsiyyah','The lam of the article is silent; the next letter doubles.']},
+  hamzat_wasl:   {c:'#ADB5BD', ar:'همزة وصل',      ru:['Соединительная хамза','Читается только в начале речи; внутри фразы пропускается.'],      en:['Hamzat Wasl','Pronounced only when starting speech; skipped mid-phrase.']},
+  silent:        {c:'#ADB5BD', ar:'حرف لا يُنطق',  ru:['Непроизносимая буква','Буква пишется, но не читается.'],                                 en:['Silent letter','The letter is written but not pronounced.']}
+};
+const I18N = {
+  ru:{appsub:'Коран · чтение и слушание',search:'Поиск суры',settings:'Настройки',sources:'Источники',
+      ayahs:'аятов',mecca:'Мекканская',medina:'Мединская',uiLang:'Язык интерфейса',translation:'Перевод',
+      showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
+      auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Автоматически следующий аят',
+      repeat:'Повторять каждый аят',times:'раз',off:'нет',continue:'Продолжить',copy:'Скопировать',copied:'Скопировано',tajweed:'Правила таджвида (цветом)',wordSync:'Подсвечивать слово при чтении',legend:'Что значат цвета',
+      srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
+      audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
+  en:{appsub:'Quran · read and listen',search:'Search surah',settings:'Settings',sources:'Sources',
+      ayahs:'ayahs',mecca:'Meccan',medina:'Medinan',uiLang:'Interface language',translation:'Translation',
+      showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
+      auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Auto-advance to next ayah',
+      repeat:'Repeat each ayah',times:'times',off:'off',continue:'Continue',copy:'Copy',copied:'Copied',tajweed:'Tajweed rules (coloured)',wordSync:'Highlight the word being recited',legend:'What the colours mean',
+      srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
+      audioErr:'Could not load the audio. Check your connection.'},
+  ar:{appsub:'القرآن · قراءة وسماع',search:'ابحث عن سورة',settings:'الإعدادات',sources:'المصادر',
+      ayahs:'آية',mecca:'مكية',medina:'مدنية',uiLang:'لغة الواجهة',translation:'الترجمة',
+      showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
+      auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
+      repeat:'تكرار كل آية',times:'مرات',off:'لا',continue:'متابعة',copy:'نسخ',copied:'تم النسخ',tajweed:'أحكام التجويد بالألوان',wordSync:'إبراز الكلمة أثناء التلاوة',legend:'دلالة الألوان',
+      srcTitle:'المصادر والحقوق',nothing:'لا نتائج',loading:'جار التحميل…',noAudio:'الصوت غير متاح في هذه المعاينة.',
+      audioErr:'تعذر تحميل الصوت.'}
+};
+const BISM = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ';
+
+const S = {
+  ui: store.get('ui','ru'),
+  tr: (function(){ const v = store.get('tr','ru-abuadel'); return (v==='ru-abuadel'||v==='en-pickthall') ? v : 'ru-abuadel'; })(),
+  showTr: store.get('showTr',true),
+  arSize: store.get('arSize',30),
+  trSize: store.get('trSize',16),
+  theme: store.get('theme','auto'),
+  reciter: store.get('reciter','Alafasy_128kbps'),
+  wordSync: store.get('wordSync',true),
+  autoplay: store.get('autoplay',true),
+  tajweed: store.get('tajweed',true),
+  repeat: store.get('repeat',1),
+  surah: null, ayah: 0, lesson: null, tab: 'quran', playing: false
+};
+let surahs=[], ar=[], tr=[], tj=null, tm={}, audio=null, audioBroken=false;
+const t = k => (I18N[S.ui]||I18N.ru)[k];
+const $ = id => document.getElementById(id);
+
+async function getJSON(name){
+  if (INLINE && INLINE[name]) return INLINE[name];
+  const r = await fetch('data/'+name+'.json');
+  if(!r.ok) throw new Error(name);
+  return r.json();
+}
+
+/* ================= theme ================= */
+function applyTheme(){
+  const dark = S.theme==='dark' || (S.theme==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme = dark?'dark':'light';
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+
+function applyVars(){
+  document.documentElement.style.setProperty('--ar-size', S.arSize+'px');
+  document.documentElement.style.setProperty('--tr-size', S.trSize+'px');
+  document.documentElement.lang = S.ui;
+}
+
+/* ================= arabic + tajweed ================= */
+function esc(x){ return x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function arabicHTML(si, ai){
+  const text = ar[si][ai];
+  if(!tj) return wordsPlain(text);
+  if(!S.tajweed) return wordsHTML(text, []);
+  return wordsHTML(text, (tj.data[si] && tj.data[si][ai]) || []);
+}
+function runsHTML(text, runs, from, to){
+  from = from||0; to = (to===undefined) ? text.length : to;
+  if(!runs || !runs.length) return esc(text.slice(from,to));
+  let out='', pos=from;
+  for(const r of runs){
+    const a = Math.max(r[0], from), b = Math.min(r[1], to);
+    if(b <= a) continue;
+    if(a > pos) out += esc(text.slice(pos, a));
+    const rule = tj.rules[r[2]], info = TJ[rule], piece = esc(text.slice(a, b));
+    out += (info && info.c) ? '<span class="tj" data-rule="'+rule+'" style="color:'+info.c+'">'+piece+'</span>' : piece;
+    pos = b;
+  }
+  return out + esc(text.slice(pos, to));
+}
+function wordBounds(text){
+  const out=[], re=/\S+/g; let m;
+  while((m = re.exec(text))) out.push([m.index, m.index + m[0].length]);
+  return out;
+}
+function wordsHTML(text, runs){
+  const words = wordBounds(text);
+  let out='', pos=0;
+  words.forEach((wr, i) => {
+    if(wr[0] > pos) out += esc(text.slice(pos, wr[0]));
+    out += '<span class="w" data-w="'+i+'">' + (tj ? runsHTML(text, runs, wr[0], wr[1]) : esc(text.slice(wr[0], wr[1]))) + '</span>';
+    pos = wr[1];
+  });
+  return out + esc(text.slice(pos));
+}
+function wordsPlain(text){
+  const words = wordBounds(text);
+  let out='', pos=0;
+  words.forEach((wr, i) => {
+    if(wr[0] > pos) out += esc(text.slice(pos, wr[0]));
+    out += '<span class="w" data-w="'+i+'">'+esc(text.slice(wr[0], wr[1]))+'</span>';
+    pos = wr[1];
+  });
+  return out + esc(text.slice(pos));
+}
+function bismHTML(){
+  if(!tj) return BISM;
+  return S.tajweed ? runsHTML(tj.bism, tj.bismRuns) : esc(tj.bism);
+}
+async function ensureTajweed(){
+  if(tj || !S.tajweed) return;
+  try{ tj = await getJSON('tajweed'); }catch(e){ tj = null; }
+}
+function ruleSheet(rule){
+  const info = TJ[rule]; if(!info) return;
+  const loc = (S.ui==='en') ? info.en : (S.ui==='ar' ? info.en : info.ru);
+  openSheet('<h2><span class="tjar" style="color:'+(info.c||'var(--ink)')+'">'+info.ar+'</span> '+loc[0]+'</h2>'+
+    '<div class="src"><p>'+loc[1]+'</p></div>'+
+    '<div class="fld"><button class="seg" style="display:block" onclick="window.__legend()"><span style="color:var(--accent);font-size:14px">'+t('legend')+' →</span></button></div>');
+}
+function legendSheet(){
+  let h = '<h2>'+t('legend')+'</h2>';
+  for(const [rule, info] of Object.entries(TJ)){
+    const loc = (S.ui==='en'||S.ui==='ar') ? info.en : info.ru;
+    h += '<div class="tjrow"><span class="tjdot" style="background:'+(info.c||'transparent')+';border:'+(info.c?'0':'1px dashed var(--line)')+'"></span>'+
+         '<span style="flex:1"><b>'+loc[0]+' <span class="tjar" style="color:'+(info.c||'var(--muted)')+'">'+info.ar+'</span></b><span>'+loc[1]+'</span></span></div>';
+  }
+  h += '<div class="src" style="margin-top:14px"><p>У идгама подкрашены обе буквы — они сливаются в один звук. У ихфа и икляба цветом отмечена только нун или танвин, хотя носовой призвук тянется и в следующую букву. Разметка правил: проект quran-tajweed, лицензия CC BY 4.0. Цвета приближены к привычным цветным мусхафам, но это подсказка для учёбы, а не замена уроку у преподавателя.</p></div>';
+  openSheet(h);
+}
+window.__legend = legendSheet;
+
+/* ================= list ================= */
+function renderList(filter){
+  const box = $('surahList'); box.innerHTML='';
+  const f = (filter||'').trim().toLowerCase();
+  const items = surahs.filter(s => !f || String(s[0])===f || s[1].toLowerCase().includes(f) || s[2].includes(f));
+  if(!items.length){ box.innerHTML = '<div class="empty">'+t('nothing')+'</div>'; return; }
+  const frag = document.createDocumentFragment();
+  for(const s of items){
+    const b = document.createElement('button'); b.className='srow';
+    b.innerHTML = '<span class="num">'+s[0]+'</span>'+
+      '<span class="sname"><b></b><span>'+(s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+t('ayahs')+'</span></span>'+
+      '<span class="sar"></span>';
+    b.querySelector('b').textContent = s[1];
+    b.querySelector('.sar').textContent = s[2];
+    b.onclick = () => openSurah(s[0]-1, 0);
+    frag.appendChild(b);
+  }
+  box.appendChild(frag);
+}
+
+/* ================= reader ================= */
+function openSurah(si, ai){
+  S.surah = si; S.ayah = ai||0;
+  store.set('last',{s:si,a:S.ayah});
+  const s = surahs[si];
+  $('title').firstChild.textContent = s[1];
+  $('subtitle').textContent = s[2]+' · '+s[3]+' '+t('ayahs');
+  $('viewList').hidden = true; $('viewRead').hidden = false;
+  $('btnBack').hidden = false; $('player').hidden = false;
+  const meta = TRANSLATIONS[S.tr];
+  const box = $('viewRead');
+  let html = '<div class="shead"><div class="t">'+s[1]+'</div><div class="m">'+
+             (s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+t('ayahs')+'</div></div>';
+  if(si!==0 && si!==8) html += '<div class="bism">'+bismHTML()+'</div>';
+  for(let i=0;i<ar[si].length;i++){
+    html += '<div class="ayah" id="a'+i+'" data-i="'+i+'">'+
+      '<div class="ayah-top"><span class="badge">'+s[0]+':'+(i+1)+'</span><span class="sp"></span>'+
+      '<button class="mini" data-act="play" data-i="'+i+'" aria-label="play"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>'+
+      '<button class="mini" data-act="copy" data-i="'+i+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>'+
+      '</div><div class="ar"></div>'+
+      (S.showTr?'<div class="tr'+(meta.rtl?' rtl':'')+'"></div>':'')+'</div>';
+  }
+  box.innerHTML = html;
+  const nodes = box.querySelectorAll('.ayah');
+  nodes.forEach((n,i)=>{
+    n.querySelector('.ar').innerHTML = arabicHTML(si, i);
+    const d = n.querySelector('.tr'); if(d) d.textContent = (tr[si]&&tr[si][i])||'';
+  });
+  box.onclick = e => {
+    const wEl = e.target.closest('.w'), ayEl = e.target.closest('.ayah');
+    if(wEl && ayEl && S.playing){
+      const ai = +ayEl.dataset.i, flat = segsFor(si, ai), w = +wEl.dataset.w;
+      if(flat){
+        for(let k2 = 0; k2 < flat.length; k2 += 4){
+          if(w >= flat[k2] && w < flat[k2+1]){
+            if(ai !== S.ayah){ S.ayah = ai; play(false); }
+            audio.currentTime = flat[k2+2] / 1000;
+            if(!S.playing){ S.playing = true; audio.play().catch(()=>{}); paintPlay(); }
+            startSync(); return;
+          }
+        }
+      }
+    }
+    const tjEl = e.target.closest('.tj');
+    if(tjEl){ ruleSheet(tjEl.dataset.rule); return; }
+    const b = e.target.closest('button[data-act]'); if(!b) return;
+    const i = +b.dataset.i;
+    if(b.dataset.act==='play'){ S.ayah=i; play(true); }
+    else {
+      const txt = ar[si][i]+'\n\n'+((tr[si]&&tr[si][i])||'')+'\n\n('+s[1]+' '+s[0]+':'+(i+1)+')';
+      navigator.clipboard.writeText(txt).then(()=>flash(t('copied'))).catch(()=>{});
+    }
+  };
+  highlight(false);
+  updatePlayerInfo();
+  ensureTimings();
+  window.scrollTo(0, 0);
+  if(ai) setTimeout(()=>highlight(true), 50);
+}
+
+function backToList(){
+  stop();
+  if(S.lesson !== null){
+    S.lesson = null;
+    $('viewLesson').hidden = true; $('viewList').hidden = false; $('btnBack').hidden = true;
+    $('title').firstChild.textContent = 'Quran Nur'; $('subtitle').textContent = t('appsub');
+    if(S.tab === 'lessons' && $('paneLessons')) $('paneLessons').innerHTML = renderLessons();
+    return;
+  }
+  S.surah = null;
+  $('viewRead').hidden = true; $('viewList').hidden = false;
+  $('btnBack').hidden = true; $('player').hidden = true;
+  $('title').firstChild.textContent = 'Quran Nur';
+  $('subtitle').textContent = t('appsub');
+}
+
+function highlight(scroll){
+  document.querySelectorAll('.ayah.active').forEach(n=>n.classList.remove('active'));
+  const n = $('a'+S.ayah); if(!n) return;
+  n.classList.add('active');
+  if(scroll && n.scrollIntoView) { try{ n.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){} }
+}
+
+/* ================= audio ================= */
+let repeatLeft = 1, rafId = null, lastSeg = -1, syncGen = 0;
+function pad3(n){ return String(n).padStart(3,'0'); }
+const FALLBACK_ID = {
+  'Alafasy_128kbps':'ar.alafasy', 'Husary_Muallim_128kbps':'ar.husary',
+  'Abdul_Basit_Murattal_64kbps':'ar.abdulbasitmurattal',
+  'Minshawy_Murattal_128kbps':'ar.minshawi', 'Saood_ash-Shuraym_128kbps':'ar.saoodshuraym'
+};
+let useFallback = false;
+function audioURL(si, ai){
+  if(useFallback){
+    const id = FALLBACK_ID[S.reciter] || 'ar.alafasy';
+    return 'https://cdn.islamic.network/quran/audio/128/'+id+'/'+(surahs[si][5]+ai)+'.mp3';
+  }
+  return 'https://everyayah.com/data/'+S.reciter+'/'+pad3(si+1)+pad3(ai+1)+'.mp3';
+}
+async function ensureTimings(){
+  const k = S.reciter;
+  if(tm[k] !== undefined) return tm[k];
+  tm[k] = null;
+  try{ tm[k] = await getJSON('time-'+k); }catch(e){ tm[k] = null; }
+  return tm[k];
+}
+function segsFor(si, ai){
+  const d = tm[S.reciter];
+  return (d && d[si] && d[si][ai] && d[si][ai].length) ? d[si][ai] : null;
+}
+function clearWords(){
+  document.querySelectorAll('.w.wact').forEach(n => n.classList.remove('wact'));
+  lastSeg = -1;
+}
+function paintSeg(node, flat, i){
+  node.querySelectorAll('.w.wact').forEach(n => n.classList.remove('wact'));
+  if(i < 0) return;
+  for(let w = flat[i]; w < flat[i+1]; w++)
+    node.querySelectorAll('.w[data-w="'+w+'"]').forEach(n => n.classList.add('wact'));
+}
+function stopSync(){
+  syncGen++;
+  if(rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  if(audio) audio.ontimeupdate = null;
+  clearWords();
+}
+function startSync(){
+  stopSync();
+  if(!S.wordSync) return;
+  const flat = segsFor(S.surah, S.ayah), node = $('a'+S.ayah);
+  if(!flat){ showHint('Подсветка: тайминги для '+(S.surah+1)+':'+(S.ayah+1)+' не загрузились ('+S.reciter+')'); return; }
+  if(!node){ showHint('Подсветка: не найден блок аята'); return; }
+  const gen = syncGen;
+  const tick = () => {
+    if(gen !== syncGen) return;            // a newer ayah took over
+    if(!S.playing || !audio){ rafId = null; return; }
+    const ms = audio.currentTime * 1000;
+    let found = -1;
+    for(let i = 0; i < flat.length; i += 4){
+      if(ms >= flat[i+2] - 70 && ms <= flat[i+3] + 70){ found = i; break; }
+    }
+    if(found !== lastSeg){ paintSeg(node, flat, found); lastSeg = found; }
+    if(gen === syncGen) rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+  audio.ontimeupdate = tick;
+}
+function play(fromTap){
+  if(!audio){
+    audio = new Audio(); audio.preload='auto';
+    audio.onended = () => {
+      if(repeatLeft>1){ repeatLeft--; audio.currentTime=0; audio.play().catch(()=>{}); return; }
+      if(S.autoplay && S.ayah < ar[S.surah].length-1){ S.ayah++; repeatLeft=S.repeat; startSrc(); highlight(true); updatePlayerInfo(); store.set('last',{s:S.surah,a:S.ayah}); }
+      else { S.playing=false; paintPlay(); stopSync(); }
+    };
+    audio.onerror = () => {
+      if(!INLINE){ S.playing=false; paintPlay(); showHint(t('noAudio')); return; }
+      if(!useFallback){
+        useFallback = true;
+        showHint('Основной аудио-сервер не отвечает, перешёл на запасной — подсветка слов может немного расходиться со звуком.');
+        startSrc();
+        return;
+      }
+      audioBroken=true; S.playing=false; paintPlay();
+      showHint('Звук не загружается ни с одного источника. Проверь интернет или VPN.');
+    };
+  }
+  repeatLeft = S.repeat;
+  S.playing = true; startSrc(); paintPlay(); highlight(!!fromTap); updatePlayerInfo();
+  store.set('last',{s:S.surah,a:S.ayah});
+}
+function startSrc(){
+  audio.src = audioURL(S.surah, S.ayah);
+  lastSeg = -1;
+  if(tm[S.reciter]) startSync();
+  else ensureTimings().then(()=>{ if(S.playing) startSync(); });
+  const p = audio.play();
+  if(p&&p.catch) p.catch(()=>{ S.playing=false; paintPlay(); showHint(INLINE?t('audioErr'):t('noAudio')); });
+}
+function toggle(){ if(S.playing){ audio&&audio.pause(); S.playing=false; paintPlay(); stopSync(); } else play(false); }
+function stop(){ if(audio){ audio.pause(); } S.playing=false; paintPlay(); stopSync(); }
+function step(d){
+  const n = ar[S.surah].length;
+  S.ayah = Math.max(0, Math.min(n-1, S.ayah+d));
+  highlight(true); updatePlayerInfo(); store.set('last',{s:S.surah,a:S.ayah});
+  if(S.playing) play(false);
+}
+function paintPlay(){
+  $('pIcon').innerHTML = S.playing
+    ? '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>'
+    : '<path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/>';
+}
+function updatePlayerInfo(){
+  if(S.surah===null) return;
+  const s = surahs[S.surah];
+  $('pTitle').textContent = s[1]+' · '+s[0]+':'+(S.ayah+1);
+  $('pSub').textContent = recName(S.reciter);
+}
+function showHint(msg){ const h=$('pHint'); h.textContent=msg; h.hidden=false; }
+function flash(msg){ showHint(msg); setTimeout(()=>{ $('pHint').hidden=true; }, 1600); }
+
+/* ================= sheets ================= */
+let sheetHist = false;
+function sheetOpen(){ return $('sheet').classList.contains('on'); }
+function openSheet(html){
+  const m = html.match(/^\s*<h2>([\s\S]*?)<\/h2>/);
+  let title = '', rest = html;
+  if(m){ title = m[1]; rest = html.slice(m[0].length); }
+  $('sheetTitle').innerHTML = title;
+  $('sheetBody').innerHTML = '<div class="sheet-in">' + rest + '</div>';
+  $('sheet').style.transform = '';
+  $('sheet').classList.add('on'); $('scrim').classList.add('on');
+  $('sheetBody').scrollTop = 0;
+  if(!sheetHist){ sheetHist = true; try{ history.pushState({sheet:1}, ''); }catch(e){} }
+}
+function closeSheet(){
+  if(!sheetOpen()) return;
+  $('sheet').style.transform = '';
+  $('sheet').classList.remove('on'); $('scrim').classList.remove('on');
+  if(sheetHist){ sheetHist = false; try{ history.back(); }catch(e){} }
+}
+function initSheetUX(){
+  $('sheetClose').onclick = closeSheet;
+  window.addEventListener('popstate', () => { if(sheetOpen()){ sheetHist = false; closeSheet(); } });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSheet(); });
+  const head = $('sheetHead'), sh = $('sheet');
+  let y0 = null, dy = 0;
+  head.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; dy = 0;
+    sh.style.transition = 'none'; }, {passive:true});
+  head.addEventListener('touchmove', e => { if(y0 === null) return;
+    dy = Math.max(0, e.touches[0].clientY - y0);
+    sh.style.transform = 'translateY(' + dy + 'px)'; }, {passive:true});
+  const end = () => { if(y0 === null) return; y0 = null;
+    sh.style.transition = '';
+    if(dy > 70){ closeSheet(); } else { sh.style.transform = ''; } };
+  head.addEventListener('touchend', end); head.addEventListener('touchcancel', end);
+}
+
+function settingsSheet(){
+  const seg = (items, cur) => items.map(([v,l])=>'<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+l+'</button>').join('');
+  openSheet(
+    '<h2>'+t('settings')+'</h2>'+
+    '<div class="fld"><label>'+t('uiLang')+'</label><div class="seg" id="segUi">'+
+      seg([['ru','Русский'],['en','English'],['ar','العربية']], S.ui)+'</div></div>'+
+    '<div class="fld"><label>'+t('translation')+'</label><select id="selTr">'+
+      Object.entries(TRANSLATIONS).map(([k,v])=>'<option value="'+k+'"'+(k===S.tr?' selected':'')+'>'+v.label+'</option>').join('')+
+      '</select></div>'+
+    '<div class="fld row2"><label style="margin:0">'+t('showTr')+'</label><div class="sw'+(S.showTr?' on':'')+'" id="swTr"></div></div>'+
+    '<div class="fld"><label>'+t('reciter')+'</label><select id="selRec">'+
+      Object.entries(RECITERS).map(([k,v])=>'<option value="'+k+'"'+(k===S.reciter?' selected':'')+'>'+recName(k)+'</option>').join('')+
+      '</select></div>'+
+    '<div class="fld"><label>'+t('arSize')+'</label><div class="seg" id="segAr">'+
+      seg([[24,'A'],[30,'A+'],[36,'A++'],[44,'A+++']], S.arSize)+'</div></div>'+
+    '<div class="fld"><label>'+t('trSize')+'</label><div class="seg" id="segTrS">'+
+      seg([[14,'A'],[16,'A+'],[19,'A++'],[22,'A+++']], S.trSize)+'</div></div>'+
+    '<div class="fld"><label>'+t('theme')+'</label><div class="seg" id="segTheme">'+
+      seg([['auto',t('auto')],['light',t('light')],['dark',t('dark')]], S.theme)+'</div></div>'+
+    '<div class="fld row2"><label style="margin:0">'+t('wordSync')+'</label><div class="sw'+(S.wordSync?' on':'')+'" id="swWs"></div></div>'+
+    '<div class="fld row2"><label style="margin:0">'+t('tajweed')+'</label><div class="sw'+(S.tajweed?' on':'')+'" id="swTj"></div></div>'+
+    '<div class="fld"><button id="btnLegend" style="color:var(--accent);font-size:14.5px;padding:0">'+t('legend')+' →</button></div>'+
+    '<div class="fld row2"><label style="margin:0">'+t('autoplay')+'</label><div class="sw'+(S.autoplay?' on':'')+'" id="swAuto"></div></div>'+
+    '<div class="fld"><label>'+t('repeat')+'</label><div class="seg" id="segRep">'+
+      seg([[1,t('off')],[2,'2 '+t('times')],[3,'3 '+t('times')],[5,'5 '+t('times')]], S.repeat)+'</div></div>'
+  );
+  const bindSeg = (id, key, num, after) => {
+    const el = $(id); if(!el) return;
+    el.onclick = e => { const b=e.target.closest('button'); if(!b) return;
+      S[key] = num? +b.dataset.v : b.dataset.v; store.set(key, S[key]);
+      el.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
+      after && after(); };
+  };
+  bindSeg('segAr','arSize',true,applyVars);
+  bindSeg('segTrS','trSize',true,applyVars);
+  bindSeg('segTheme','theme',false,applyTheme);
+  bindSeg('segRep','repeat',true);
+  bindSeg('segUi','ui',false,()=>{ applyVars(); retitle(); if(S.surah===null) renderList($('q').value); else openSurah(S.surah,S.ayah); settingsSheet(); });
+  $('selTr').onchange = async e => {
+    S.tr = e.target.value; store.set('tr', S.tr);
+    tr = await getJSON(S.tr);
+    if(S.surah!==null) openSurah(S.surah, S.ayah);
+  };
+  $('selRec').onchange = async e => { S.reciter = e.target.value; store.set('reciter', S.reciter); updatePlayerInfo(); stopSync(); await ensureTimings(); if(S.playing) startSync(); };
+  const bindSw = (id,key,after) => { const el=$(id); el.onclick=()=>{ S[key]=!S[key]; store.set(key,S[key]); el.classList.toggle('on',S[key]); after&&after(); }; };
+  bindSw('swTr','showTr',()=>{ if(S.surah!==null) openSurah(S.surah,S.ayah); });
+  bindSw('swAuto','autoplay');
+  bindSw('swTj','tajweed', async ()=>{ await ensureTajweed(); if(S.surah!==null) openSurah(S.surah,S.ayah); });
+  $('btnLegend').onclick = legendSheet;
+  bindSw('swWs','wordSync', ()=>{ if(S.playing) startSync(); else stopSync(); });
+}
+
+function sourcesSheet(){
+  openSheet('<h2>'+t('srcTitle')+'</h2><div class="src">'+
+   '<p><b>Арабский текст</b><br>Усманский мусхаф (риваят Хафс), текст комплекса имени короля Фахда, через Tanzil.net. Текст публикуется без изменений.</p>'+
+   '<p><b>Переводы смыслов</b><br>Русский — Абу Адель, английский — M. M. Pickthall. Тексты взяты с Tanzil.net и публикуются без изменений. Переводы Tanzil разрешены к использованию в некоммерческих целях: это приложение бесплатное, без рекламы, без платных функций и без сбора данных.</p>'+
+   '<p><b>Чтение</b><br>Аудио — EveryAyah.com. Права на записи принадлежат чтецам и правообладателям записей.</p>'+
+   '<p><b>Разметка</b><br>Правила таджвида — проект quran-tajweed; тайминги слов — проект quran-align. Оба набора данных под лицензией CC BY 4.0, автор Collin Fair.</p>'+
+   '<p><b>О приложении</b><br>Садака-проект. Без рекламы, без платных функций, без сбора данных и аналитики. Настройки и место чтения хранятся только в вашем браузере.</p>'+
+   '<p>Перевод — это передача смыслов, а не Коран. Слово Аллаха — только арабский текст.</p>'+
+   '</div>');
+}
+
+function retitle(){
+  if(S.surah===null){ $('subtitle').textContent = t('appsub'); }
+  $('q').placeholder = t('search');
+}
+
+/* ================= lessons ================= */
+const ZWJ = '‍';
+const LETTERS = [
+ ['ا','алиф','alif',0],['ب','ба','ba',1],['ت','та','ta',1],['ث','са','tha',1],
+ ['ج','джим','jim',1],['ح','ха (твёрдая)','ha',1],['خ','ха (хриплая)','kha',1],
+ ['د','даль','dal',0],['ذ','заль','dhal',0],['ر','ра','ra',0],['ز','зай','zay',0],
+ ['س','син','sin',1],['ش','шин','shin',1],['ص','сад','sad',1],['ض','дад','dad',1],
+ ['ط','та (твёрдая)','ta (emphatic)',1],['ظ','за (твёрдая)','dha',1],
+ ['ع','айн','ayn',1],['غ','гайн','ghayn',1],['ف','фа','fa',1],['ق','каф','qaf',1],
+ ['ك','кяф','kaf',1],['ل','лям','lam',1],['م','мим','mim',1],['ن','нун','nun',1],
+ ['ه','ха (лёгкая)','ha (soft)',1],['و','вав','waw',0],['ي','йа','ya',1]
+];
+function lname(L){ return S.ui==='ru' ? L[1] : L[2]; }
+function forms(ch, joins){
+  return joins ? [ch+ZWJ, ZWJ+ch+ZWJ, ZWJ+ch] : [ch+ZWJ, ZWJ+ch, ZWJ+ch];
+}
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function letterQuiz(n){
+  const pick = shuffle(LETTERS).slice(0, n);
+  return pick.map(L => {
+    const wrong = shuffle(LETTERS.filter(x => x[0]!==L[0])).slice(0,3);
+    const opts = shuffle([L, ...wrong]).map(x => lname(x));
+    return { ar: L[0], q: S.ui==='ru' ? 'Как называется эта буква?' : 'What is this letter called?',
+             opts, ok: opts.indexOf(lname(L)) };
+  });
+}
+const LESSONS = [
+ { id:'l1', ru:['Буквы','28 букв арабского алфавита и их формы'], en:['The letters','The 28 Arabic letters and their shapes'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'Арабское письмо идёт справа налево. Букв двадцать восемь. Каждая буква меняет вид в зависимости от того, где она стоит в слове: в начале, в середине или в конце. Это одна и та же буква, просто записанная по-разному.'
+                      :'Arabic is written right to left. There are 28 letters. Each letter changes shape depending on where it stands in a word: at the beginning, in the middle, or at the end. It is the same letter, written differently.')+'</p>';
+     h += '<div class="note">'+(ru?'Шесть букв — ا د ذ ر ز و — не соединяются со следующей буквой. После них в слове всегда разрыв. Запомни их сразу, это избавит от половины ошибок при чтении.'
+                                  :'Six letters — ا د ذ ر ز و — never join to the letter after them. There is always a break after them. Remember these six now; it prevents half of all reading mistakes.')+'</div>';
+     h += '<h3>'+(ru?'Алфавит':'The alphabet')+'</h3>';
+     h += '<p style="font-size:13px;color:var(--muted)">'+(ru?'Под каждой буквой — её вид в начале, в середине и в конце слова.':'Under each letter: its shape at the start, in the middle and at the end of a word.')+'</p>';
+     h += '<div class="lgrid">';
+     for(const L of LETTERS){
+       const f = forms(L[0], L[3]);
+       h += '<div class="lcell"><div class="big">'+L[0]+'</div><div class="nm">'+lname(L)+'</div>'+
+            '<div class="forms"><span>'+f[0]+'</span><span>'+f[1]+'</span><span>'+f[2]+'</span></div></div>';
+     }
+     return h + '</div>';
+   },
+   quiz: () => letterQuiz(8) },
+
+ { id:'l2', ru:['Харакаты','Три огласовки: а, и, у'], en:['Harakat','The three vowel marks: a, i, u'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'Сама буква — это только согласный звук. Какой гласный за ним идёт, показывает значок над буквой или под ней. Этих значков три.'
+                      :'A letter on its own is just a consonant. A small mark above or below it shows which vowel follows. There are three such marks.')+'</p>';
+     h += '<table class="ltable"><tr><td class="ar">بَ</td><td>'+(ru?'фатха — чёрточка сверху, читается «ба»':'fatha — a stroke above, read “ba”')+'</td></tr>'+
+          '<tr><td class="ar">بِ</td><td>'+(ru?'касра — чёрточка снизу, читается «би»':'kasra — a stroke below, read “bi”')+'</td></tr>'+
+          '<tr><td class="ar">بُ</td><td>'+(ru?'замма — завиток сверху, читается «бу»':'damma — a small loop above, read “bu”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Правило одно на все буквы: значок сверху чёрточкой — «а», снизу — «и», завиток сверху — «у». Выучив три значка, ты прочитаешь любую букву алфавита.'
+                                  :'The rule is the same for every letter: a stroke above is “a”, below is “i”, a loop above is “u”. Learn three marks and you can read any letter.')+'</div>';
+     h += '<h3>'+(ru?'Потренируйся читать':'Read these')+'</h3><div class="lgrid">';
+     for(const [ar, rd] of [['تَ','та'],['تِ','ти'],['تُ','ту'],['سَ','са'],['سِ','си'],['سُ','су'],['مَ','ма'],['مِ','ми'],['مُ','му'],['كَ','кя'],['كِ','ки'],['كُ','ку']])
+       h += '<div class="lcell"><div class="big">'+ar+'</div><div class="nm">'+rd+'</div></div>';
+     return h+'</div>';
+   },
+   quiz: () => [
+     {ar:'جِ', q:'Как читается?', opts:['джа','джи','джу','дж'], ok:1},
+     {ar:'رُ', q:'Как читается?', opts:['ра','ри','ру','р'], ok:2},
+     {ar:'نَ', q:'Как читается?', opts:['на','ни','ну','н'], ok:0},
+     {ar:'فُ', q:'Как читается?', opts:['фа','фи','фу','ф'], ok:2},
+     {ar:'لِ', q:'Как читается?', opts:['ля','ли','лю','ль'], ok:1},
+     {ar:'حَ', q:'Как читается?', opts:['ха','хи','ху','х'], ok:0}
+   ] },
+
+ { id:'l3', ru:['Соединение букв','Как из букв получается слово'], en:['Joining letters','How letters become a word'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'В слове буквы пишутся слитно. Каждая берёт ту форму, которая подходит её месту: начальную, серединную или конечную. Читается слово всё так же справа налево.'
+                      :'Inside a word the letters are joined. Each one takes the shape that fits its position: initial, medial or final. The word is still read right to left.')+'</p>';
+     h += '<table class="ltable"><tr><td>'+(ru?'буквы по отдельности':'separate letters')+'</td><td>'+(ru?'слово':'word')+'</td></tr>'+
+          '<tr><td class="ar">ب + ي + ت</td><td class="ar">بَيْت</td></tr>'+
+          '<tr><td class="ar">ق + ل + م</td><td class="ar">قَلَم</td></tr>'+
+          '<tr><td class="ar">د + ر + س</td><td class="ar">دَرْس</td></tr></table>';
+     h += '<div class="note">'+(ru?'Посмотри на третий пример: после د и после ر стоит разрыв — это те самые несоединяющиеся буквы из первого урока. Слово выглядит разорванным, но это одно слово.'
+                                  :'Look at the third example: there is a break after د and after ر — these are the non-joining letters from lesson one. The word looks broken up, but it is one word.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'س + ل + م', q:'Какое слово получится?', opts:['سَلَم','سلم','مَلَس','لَسَم'], ok:0},
+     {ar:'د + ر', q:'Соединяется ли د со следующей буквой?', opts:['да','нет'], ok:1},
+     {ar:'ن + و + ر', q:'Какое слово получится?', opts:['نُور','رُون','نور','ونر'], ok:0},
+     {ar:'ك + ت + ب', q:'Какое слово получится?', opts:['كَتَب','بتك','كتَب','تكب'], ok:0}
+   ] },
+
+ { id:'l4', ru:['Танвин','Двойные огласовки: ан, ин, ун'], en:['Tanween','Doubled vowel marks: an, in, un'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'Если значок удвоен, в конце добавляется звук «н». Это называется танвин и встречается только в конце слова.'
+                      :'When the vowel mark is doubled, an “n” sound is added at the end. This is called tanween and it only appears at the end of a word.')+'</p>';
+     h += '<table class="ltable"><tr><td class="ar">بً</td><td>'+(ru?'«бан»':'“ban”')+'</td></tr>'+
+          '<tr><td class="ar">بٍ</td><td>'+(ru?'«бин»':'“bin”')+'</td></tr>'+
+          '<tr><td class="ar">بٌ</td><td>'+(ru?'«бун»':'“bun”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Буквы «н» на письме нет — её заменяет второй значок. Звук при этом есть.'
+                                  :'There is no written letter “n” — the doubled mark stands for it. The sound is there all the same.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'كِتَابٌ', q:'Чем кончается слово?', opts:['-аб','-абун','-абин','-абан'], ok:1},
+     {ar:'عَلِيمًا', q:'Чем кончается слово?', opts:['-ман','-мин','-мун','-ма'], ok:0},
+     {ar:'بَيْتٍ', q:'Чем кончается слово?', opts:['-тун','-тан','-тин','-та'], ok:2}
+   ] },
+
+ { id:'l5', ru:['Сукун и шадда','Буква без гласного и удвоенная буква'], en:['Sukoon and shadda','A letter with no vowel, and a doubled letter'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<h3>'+(ru?'Сукун':'Sukoon')+'</h3>';
+     h += '<p>'+(ru?'Маленький кружок над буквой значит, что гласного после неё нет. Буква примыкает к предыдущей: مِنْ читается «мин», а не «мина».'
+                      :'A small circle above a letter means no vowel follows it. The letter attaches to the one before: مِنْ is read “min”, not “mina”.')+'</p>';
+     h += '<table class="ltable"><tr><td class="ar">مِنْ</td><td>'+(ru?'«мин»':'“min”')+'</td></tr><tr><td class="ar">قُلْ</td><td>'+(ru?'«куль»':'“qul”')+'</td></tr></table>';
+     h += '<h3>'+(ru?'Шадда':'Shadda')+'</h3>';
+     h += '<p>'+(ru?'Значок, похожий на маленькую «w», значит, что буква удвоена. Её нужно произнести с нажимом, задержавшись на ней: رَبَّ — «рабба».'
+                      :'A mark like a small “w” means the letter is doubled. Hold it slightly longer and press on it: رَبَّ — “rabba”.')+'</p>';
+     h += '<table class="ltable"><tr><td class="ar">رَبَّ</td><td>'+(ru?'«рабба»':'“rabba”')+'</td></tr><tr><td class="ar">إِنَّ</td><td>'+(ru?'«инна»':'“inna”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Шадда на буквах ن и م даёт носовой призвук — гунну. Это уже правило таджвида, и в приложении такие места подсвечены зелёным.'
+                                  :'A shadda on ن or م gives a nasal sound — ghunnah. That is already a tajweed rule, and in the reader such places are coloured green.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'قُلْ', q:'Как читается?', opts:['кулю','куль','куля','кули'], ok:1},
+     {ar:'إِنَّ', q:'Как читается?', opts:['ина','инна','ин','ана'], ok:1},
+     {ar:'عَنْ', q:'Как читается?', opts:['ана','ан','ани','анна'], ok:1},
+     {ar:'مُحَمَّد', q:'Какая буква удвоена?', opts:['م','ح','د','ничего'], ok:0}
+   ] }
+];
+
+function lessonProgress(){ return store.get('lprog', {}); }
+function renderLessons(){
+  const pr = lessonProgress();
+  let h = '<div class="list">';
+  LESSONS.forEach((L, i) => {
+    const t = (S.ui==='ru') ? L.ru : L.en;
+    const d = pr[L.id];
+    h += '<button class="lcard" data-l="'+i+'"><span class="num">'+(i+1)+'</span>'+
+         '<span class="sname"><b>'+t[0]+'</b><span>'+t[1]+'</span></span>'+
+         (d ? '<span class="done">✓ '+d.score+'/'+d.total+'</span>' : '')+'</button>';
+  });
+  h += '</div><div class="empty">'+(S.ui==='ru'
+        ? 'Дальше по программе: мадд, соединение слов при чтении и правила таджвида. Уроки идут по классическому порядку «Муаллим сани».'
+        : 'Coming next: madd, joining words while reciting, and the tajweed rules. The lessons follow the classic Mu’allim Thani order.')+'</div>';
+  return h;
+}
+let quizState = null;
+function openLesson(i){
+  const L = LESSONS[i], t = (S.ui==='ru') ? L.ru : L.en;
+  S.lesson = i;
+  $('viewList').hidden = true; $('viewRead').hidden = true; $('viewLesson').hidden = false;
+  $('btnBack').hidden = false; $('player').hidden = true;
+  $('title').firstChild.textContent = t[0];
+  $('subtitle').textContent = t[1];
+  quizState = { items: L.quiz(), idx: 0, score: 0 };
+  $('viewLesson').innerHTML = '<div class="lesson">' + L.body() + '<div id="quizBox"></div></div>';
+  renderQuiz();
+  window.scrollTo(0,0);
+}
+function renderQuiz(){
+  const q = quizState.items[quizState.idx], ru = S.ui==='ru';
+  const box = $('quizBox');
+  if(!q){
+    const L = LESSONS[S.lesson], pr = lessonProgress();
+    pr[L.id] = { score: quizState.score, total: quizState.items.length };
+    store.set('lprog', pr);
+    box.innerHTML = '<div class="quiz"><div class="qt">'+(ru?'Урок пройден':'Lesson complete')+'</div>'+
+      '<div class="qfb">'+(ru?'Правильных ответов: ':'Correct answers: ')+quizState.score+' '+(ru?'из':'of')+' '+quizState.items.length+'</div>'+
+      '<div class="opts"><button id="qAgain">'+(ru?'Пройти ещё раз':'Try again')+'</button>'+
+      '<button id="qBack">'+(ru?'К списку уроков':'Back to lessons')+'</button></div></div>';
+    $('qAgain').onclick = () => openLesson(S.lesson);
+    $('qBack').onclick = backToList;
+    return;
+  }
+  box.innerHTML = '<div class="quiz"><div class="qn">'+(ru?'Вопрос ':'Question ')+(quizState.idx+1)+' / '+quizState.items.length+'</div>'+
+    '<div class="qar">'+q.ar+'</div><div class="qt">'+q.q+'</div>'+
+    '<div class="opts">'+q.opts.map((o,i)=>'<button data-o="'+i+'">'+o+'</button>').join('')+'</div>'+
+    '<div class="qfb" id="qfb"></div></div>';
+  box.querySelector('.opts').onclick = e => {
+    const b = e.target.closest('button[data-o]'); if(!b || quizState.answered) return;
+    quizState.answered = true;
+    const pickIdx = +b.dataset.o, right = pickIdx === q.ok;
+    b.classList.add(right ? 'ok' : 'no');
+    if(!right) box.querySelector('[data-o="'+q.ok+'"]').classList.add('ok');
+    if(right) quizState.score++;
+    $('qfb').textContent = right ? (ru?'Верно':'Correct') : (ru?'Правильный ответ отмечен':'The correct answer is marked');
+    setTimeout(()=>{ quizState.idx++; quizState.answered = false; renderQuiz(); }, right ? 700 : 1500);
+  };
+}
+
+/* ================= wire ================= */
+$('btnBack').onclick = backToList;
+$('btnSettings').onclick = settingsSheet;
+$('btnSources').onclick = sourcesSheet;
+$('scrim').onclick = closeSheet;
+initSheetUX();
+$('pPlay').onclick = toggle;
+$('pPrev').onclick = ()=>step(-1);
+$('pNext').onclick = ()=>step(1);
+$('q').oninput = e => renderList(e.target.value);
+document.addEventListener('keydown', e => {
+  if(e.target.tagName==='INPUT') return;
+  if(e.key===' '&&S.surah!==null){ e.preventDefault(); toggle(); }
+  if(e.key==='ArrowDown'&&S.surah!==null) step(1);
+  if(e.key==='ArrowUp'&&S.surah!==null) step(-1);
+  if(e.key==='Escape'){ closeSheet(); }
+});
+
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+
+(async function init(){
+  applyTheme(); applyVars();
+  $('viewList').innerHTML = '<div class="spinner">'+t('loading')+'</div>';
+  try{
+    [surahs, ar, tr] = await Promise.all([getJSON('surahs'), getJSON('ar'), getJSON(S.tr)]);
+    await ensureTajweed();
+  }catch(e){
+    $('viewList').innerHTML = '<div class="empty">Не удалось загрузить данные.</div>'; return;
+  }
+  $('viewList').innerHTML =
+    '<div class="tabs"><button data-tab="quran" class="on" id="tabQ"></button><button data-tab="lessons" id="tabL"></button></div>'+
+    '<div id="paneQuran"><div class="search"><input id="q" type="search" autocomplete="off"></div><div class="list" id="surahList"></div></div>'+
+    '<div id="paneLessons" hidden></div>';
+  $('tabQ').textContent = (S.ui==='ru') ? 'Коран' : 'Quran';
+  $('tabL').textContent = (S.ui==='ru') ? 'Уроки' : 'Lessons';
+  document.querySelector('.tabs').onclick = e => {
+    const b = e.target.closest('button[data-tab]'); if(!b) return;
+    S.tab = b.dataset.tab;
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
+    const lessons = S.tab==='lessons';
+    $('paneQuran').hidden = lessons; $('paneLessons').hidden = !lessons;
+    if(lessons){
+      $('paneLessons').innerHTML = renderLessons();
+      $('paneLessons').onclick = ev => { const c = ev.target.closest('.lcard'); if(c) openLesson(+c.dataset.l); };
+    }
+  };
+  $('q').oninput = e => renderList(e.target.value);
+  retitle(); renderList('');
+  const last = store.get('last', null);
+  if(last && surahs[last.s]){
+    const s = surahs[last.s];
+    const bar = document.createElement('button');
+    bar.className='srow'; bar.style.borderColor='var(--accent)';
+    bar.innerHTML = '<span class="num">▸</span><span class="sname"><b>'+t('continue')+'</b><span>'+s[1]+' · '+s[0]+':'+(last.a+1)+'</span></span>';
+    bar.onclick = ()=>openSurah(last.s, last.a);
+    $('surahList').prepend(bar);
+  }
+})();
+</script>
+</body>
+</html>

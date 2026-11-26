@@ -1,0 +1,19 @@
+{
+  "name": "Quran Nur — Read & Listen",
+  "short_name": "Quran Nur",
+  "description": "Free Quran app: Uthmani text, translations, tajweed colours and word-by-word recitation highlighting. No ads, no paid features, no tracking.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FBFAF6",
+  "theme_color": "#0F5132",
+  "lang": "ru",
+  "dir": "ltr",
+  "categories": ["books", "education", "lifestyle"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
