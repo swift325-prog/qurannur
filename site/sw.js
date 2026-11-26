@@ -1,7 +1,7 @@
 /* Quran Nur — offline cache.
    Text, translations, tajweed and timings are cached; audio is always taken
    from the network so the cache does not fill up with hundreds of megabytes. */
-const CACHE = 'qurannur-v8';
+const CACHE = 'qurannur-v9';
 const SHELL = [
   './',
   'index.html',
@@ -37,6 +37,26 @@ self.addEventListener('fetch', e => {
   // audio and anything else from other hosts: straight to the network
   if (url.origin !== location.origin) return;
 
+  const isPage = req.mode === 'navigate' ||
+                 url.pathname === '/' || url.pathname.endsWith('/index.html') ||
+                 url.pathname.endsWith('/sw.js');
+
+  // саму страницу всегда спрашиваем у сервера: иначе у людей навсегда остаётся
+  // старая версия приложения. Кэш для неё — только запас на случай без сети.
+  if (isPage) {
+    e.respondWith(
+      fetch(req).then(res => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
+        }
+        return res;
+      }).catch(() => caches.match(req).then(hit => hit || caches.match('index.html')))
+    );
+    return;
+  }
+
+  // данные, иконки и прочее меняются редко — сначала кэш
   e.respondWith(
     caches.match(req).then(hit => {
       if (hit) return hit;

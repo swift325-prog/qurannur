@@ -659,6 +659,7 @@ window.__legend = legendSheet;
 
 /* ================= list ================= */
 function renderList(filter){
+  if(S.surah === null && S.lesson === null && $('btnBack')) $('btnBack').hidden = true;
   const box = $('surahList'); box.innerHTML='';
   const f = (filter||'').trim().toLowerCase();
   const items = surahs.filter(s => !f || String(s[0])===f || s[1].toLowerCase().includes(f) || s[2].includes(f));
