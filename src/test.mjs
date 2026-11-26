@@ -166,5 +166,30 @@ console.log('кибла:', d.querySelector('#prQiblaPane .qdeg').textContent,
             '| стрелка:', d.getElementById('qMat').getAttribute('transform'));
 console.log('ERRORS5:', errors.length ? errors.slice(0,6) : 'none');
 
+
+// --- дуа
+d.getElementById('tabD').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 600));
+const chips = [...d.querySelectorAll('#duaChips button')];
+console.log('вкладка дуа:', d.getElementById('tabD').textContent, '| разделов:', chips.length,
+            '|', chips.slice(0,3).map(c=>c.textContent).join(' / '));
+let dcards = [...d.querySelectorAll('.dcard')];
+console.log('мольб в первом разделе:', dcards.length, '| первая:',
+            dcards[0].querySelector('.dtitle').textContent, '—', dcards[0].querySelector('.dref').textContent);
+console.log('длина арабского:', dcards[0].querySelector('.dar').textContent.trim().length,
+            '| перевод:', (dcards[0].querySelector('.dtr')||{textContent:''}).textContent.slice(0,60));
+// переключение раздела
+chips[6].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+dcards = [...d.querySelectorAll('.dcard')];
+console.log('раздел «'+chips[6].textContent+'»:', dcards.length, 'мольб |',
+            dcards.map(c=>c.querySelector('.dref').textContent).join(', '));
+// переход в Коран
+dcards[0].querySelector('[data-act="open"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 400));
+console.log('после «В Коране»:', d.getElementById('title').firstChild.textContent,
+            '| аятов на экране:', d.querySelectorAll('#viewRead .ayah').length);
+console.log('ERRORS6:', errors.length ? errors.slice(0,6) : 'none');
+
 console.log("DONE");
 process.exit(0);

@@ -105,6 +105,24 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+/* дуа */
+.dchips{display:flex;gap:7px;overflow-x:auto;padding:12px 14px 4px;max-width:760px;margin:0 auto;-webkit-overflow-scrolling:touch}
+.dchips::-webkit-scrollbar{display:none}
+.dchips button{flex:0 0 auto;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--ink);white-space:nowrap}
+.dchips button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] .dchips button.on{color:#10281b}
+.dlist{max-width:760px;margin:0 auto;padding:0 14px}
+.dcard{margin:12px 0;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.dtitle{font-size:15px;font-weight:600}
+.dref{font-size:12px;color:var(--muted);flex:0 0 auto}
+.dar{font-family:'Scheherazade New',serif;font-size:26px;line-height:2;direction:rtl;text-align:right;margin:6px 0}
+.dtr{font-size:15px;line-height:1.6;color:var(--ink);opacity:.9;margin:2px 0 10px}
+.dacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dbtn{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px}
+.dbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] .dbtn.on{color:#10281b}
+
 /* намаз и кибла */
 .pseg{display:flex;gap:6px;padding:10px 14px 2px;max-width:760px;margin:0 auto}
 .pseg button{flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--ink)}
@@ -315,6 +333,12 @@ const TJ = {
 };
 const I18N = {
   ru:{
+      tabDua:'Дуа',
+      duaPlay:'Слушать',
+      duaStop:'Стоп',
+      duaOpen:'В Коране',
+      duaFail:'Не удалось загрузить мольбы.',
+      duaNote:'Здесь собраны мольбы из самого Корана — с указанием суры и аята, чтобы каждую можно было проверить. Мольбы из сборников хадисов пока не включены: их переводы защищены авторским правом, и мы добавим их, когда получим разрешение.',
       qSunAt:'Солнце сейчас в направлении',
       qSunDown:'Солнце за горизонтом',
       prTzNote:'Времена показаны по часовому поясу города ({tz}), а не по времени вашего телефона.',
@@ -376,6 +400,12 @@ const I18N = {
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
   en:{
+      tabDua:'Duas',
+      duaPlay:'Listen',
+      duaStop:'Stop',
+      duaOpen:'In the Quran',
+      duaFail:'Could not load the supplications.',
+      duaNote:'These are supplications from the Quran itself, each with its surah and verse so you can check it. Supplications from hadith collections are not included yet: their translations are under copyright, and we will add them once permission is granted.',
       qSunAt:'The sun is now at',
       qSunDown:'The sun is below the horizon',
       prTzNote:'Times are shown in the city’s time zone ({tz}), not your phone’s.',
@@ -437,6 +467,12 @@ const I18N = {
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
   ar:{
+      tabDua:'أدعية',
+      duaPlay:'استماع',
+      duaStop:'إيقاف',
+      duaOpen:'في المصحف',
+      duaFail:'تعذّر تحميل الأدعية.',
+      duaNote:'هذه أدعية من القرآن نفسه، مع ذكر السورة والآية ليتيسّر التحقق منها. أما أدعية كتب الحديث فلم تُضَف بعد: ترجماتها محفوظة الحقوق، وستُضاف عند الحصول على الإذن.',
       qSunAt:'الشمس الآن في اتجاه',
       qSunDown:'الشمس تحت الأفق',
       prTzNote:'المواقيت معروضة بتوقيت المدينة ({tz}) لا بتوقيت هاتفك.',
@@ -516,6 +552,7 @@ const S = {
   prMadhab: store.get('prMadhab','standard'),
   prHighLat: store.get('prHighLat','angle'),
   prSection: store.get('prSection','times'),
+  duaCat: store.get('duaCat', null),
   lat: store.get('lat', null),
   lon: store.get('lon', null),
   city: store.get('city', null),
@@ -708,6 +745,7 @@ function backToList(){
     $('title').firstChild.textContent = 'Quran Nur'; $('subtitle').textContent = t('appsub');
     if(S.tab === 'lessons' && $('paneLessons')) $('paneLessons').innerHTML = renderLessons();
     if(S.tab === 'namaz' && $('paneNamaz')) renderPrayer();
+    if(S.tab === 'dua' && $('paneDua')) renderDuas();
     return;
   }
   S.surah = null;
@@ -1642,6 +1680,95 @@ function prWire(){
     S.prHighLat = b.dataset.v; store.set('prHighLat', S.prHighLat); renderPrayer(); };
 }
 
+
+/* ================= дуа ================= */
+let DUAS = null, duaCat = store.get('duaCat', null), duaAudio = null;
+
+async function loadDuas(){ if(!DUAS) DUAS = await getJSON('duas'); return DUAS; }
+function duaTitle(it){ return S.ui==='en' ? it[5] : S.ui==='ar' ? it[6] : it[4]; }
+function catTitle(c){ return S.ui==='en' ? c[2] : S.ui==='ar' ? c[3] : c[1]; }
+function duaRef(it){
+  const s = surahs[it[1]-1];
+  const nm = s ? s[1] : it[1];
+  return nm + ' ' + it[1] + ':' + (it[2] === it[3] ? it[2] : it[2]+'–'+it[3]);
+}
+
+async function renderDuas(){
+  const pane = $('paneDua'); if(!pane) return;
+  pane.innerHTML = '<div class="spinner">'+t('loading')+'</div>';
+  try{ await loadDuas(); }catch(e){ pane.innerHTML = '<div class="empty">'+t('duaFail')+'</div>'; return; }
+  if(!duaCat) duaCat = DUAS.cats[0][0];
+
+  const chips = '<div class="dchips" id="duaChips">'+DUAS.cats.map(c =>
+    '<button data-c="'+c[0]+'" class="'+(c[0]===duaCat?'on':'')+'">'+esc(catTitle(c))+'</button>').join('')+'</div>';
+
+  const list = DUAS.items.filter(i => i[0] === duaCat).map((it, n) => {
+    const si = it[1]-1;
+    let body = '';
+    for(let a = it[2]; a <= it[3]; a++){
+      body += '<div class="dar">'+arabicHTML(si, a-1)+'</div>';
+      if(S.showTr && tr[si] && tr[si][a-1]) body += '<div class="dtr">'+esc(tr[si][a-1])+'</div>';
+    }
+    return '<div class="dcard" data-n="'+n+'">'+
+      '<div class="dhead"><span class="dtitle">'+esc(duaTitle(it))+'</span>'+
+        '<span class="dref">'+esc(duaRef(it))+'</span></div>'+
+      body +
+      '<div class="dacts">'+
+        '<button class="dbtn" data-act="play">'+t('duaPlay')+'</button>'+
+        '<button class="dbtn" data-act="open">'+t('duaOpen')+'</button>'+
+        '<button class="dbtn" data-act="copy">'+t('copy')+'</button>'+
+      '</div></div>';
+  }).join('');
+
+  pane.innerHTML = chips + '<div class="dlist" id="duaList">'+list+'</div>'+
+    '<p class="pnote">'+t('duaNote')+'</p>';
+
+  $('duaChips').onclick = e => { const b = e.target.closest('button[data-c]'); if(!b) return;
+    duaCat = b.dataset.c; store.set('duaCat', duaCat); duaStop(); renderDuas(); };
+  $('duaList').onclick = e => {
+    const b = e.target.closest('button[data-act]'); if(!b) return;
+    const card = b.closest('.dcard');
+    const it = DUAS.items.filter(i => i[0] === duaCat)[+card.dataset.n];
+    if(b.dataset.act === 'open'){ duaStop(); openSurah(it[1]-1, it[2]-1); }
+    else if(b.dataset.act === 'copy') duaCopy(it);
+    else duaPlay(it, b);
+  };
+}
+
+function duaText(it){
+  const si = it[1]-1; const out = [];
+  for(let a = it[2]; a <= it[3]; a++){
+    out.push(ar[si][a-1] + (S.showTr && tr[si] && tr[si][a-1] ? '\n' + tr[si][a-1] : ''));
+  }
+  return out.join('\n\n') + '\n\n' + duaRef(it);
+}
+function duaCopy(it){
+  const txt = duaText(it);
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(txt).then(() => flash(t('copied')), () => {});
+  else flash(t('copied'));
+}
+function duaStop(){
+  if(duaAudio){ try{ duaAudio.pause(); }catch(e){} duaAudio.onended = null; duaAudio = null; }
+  document.querySelectorAll('.dbtn.on').forEach(b => { b.classList.remove('on'); b.textContent = t('duaPlay'); });
+}
+function duaPlay(it, btn){
+  const playing = btn.classList.contains('on');
+  duaStop();
+  if(playing) return;
+  btn.classList.add('on'); btn.textContent = t('duaStop');
+  const si = it[1]-1;
+  let a = it[2];
+  const step = () => {
+    if(a > it[3]){ duaStop(); return; }
+    duaAudio = new Audio(audioURL(si, a-1));
+    duaAudio.onended = () => { a++; step(); };
+    duaAudio.onerror = () => { duaStop(); flash(t('audioErr')); };
+    duaAudio.play().catch(() => { duaStop(); flash(t('audioErr')); });
+  };
+  step();
+}
+
 /* ================= wire ================= */
 $('btnBack').onclick = backToList;
 $('btnSettings').onclick = settingsSheet;
@@ -1674,12 +1801,14 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     $('viewList').innerHTML = '<div class="empty">Не удалось загрузить данные.</div>'; return;
   }
   $('viewList').innerHTML =
-    '<div class="tabs"><button data-tab="quran" class="on" id="tabQ"></button><button data-tab="namaz" id="tabN"></button><button data-tab="lessons" id="tabL"></button></div>'+
+    '<div class="tabs"><button data-tab="quran" class="on" id="tabQ"></button><button data-tab="namaz" id="tabN"></button><button data-tab="dua" id="tabD"></button><button data-tab="lessons" id="tabL"></button></div>'+
     '<div id="paneQuran"><div class="search"><input id="q" type="search" autocomplete="off"></div><div class="list" id="surahList"></div></div>'+
     '<div id="paneNamaz" hidden></div>'+
+    '<div id="paneDua" hidden></div>'+
     '<div id="paneLessons" hidden></div>';
   $('tabQ').textContent = t('tabQuran');
   $('tabN').textContent = t('tabNamaz');
+  $('tabD').textContent = t('tabDua');
   $('tabL').textContent = t('tabLessons');
   document.querySelector('.tabs').onclick = e => {
     const b = e.target.closest('button[data-tab]'); if(!b) return;
@@ -1687,6 +1816,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
     $('paneQuran').hidden  = S.tab!=='quran';
     $('paneNamaz').hidden  = S.tab!=='namaz';
+    $('paneDua').hidden    = S.tab!=='dua';
+    if(S.tab!=='dua') duaStop();
+    if(S.tab==='dua') renderDuas();
     $('paneLessons').hidden = S.tab!=='lessons';
     if(S.tab!=='namaz'){ if(prTick){ clearInterval(prTick); prTick=null; } if(qTick){ clearInterval(qTick); qTick=null; } }
     if(S.tab==='namaz') renderPrayer();
