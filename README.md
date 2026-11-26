@@ -33,7 +33,8 @@
 ```
 python3 src/build.py src/app.html site/data out
 cp out/index.html site/index.html
-node src/test.mjs          # проверка: чтение, таджвид, аудио, уроки
+node src/test.mjs          # проверка: чтение, таджвид, аудио, уроки, намаз, кибла
+node src/check_i18n.mjs    # проверка: все t('...') переведены на ru, en, ar
 ```
 
 Скрипты подготовки данных (запускаются один раз, результат лежит в `site/data/`):
