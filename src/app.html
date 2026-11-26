@@ -149,14 +149,26 @@ html[data-theme="dark"] .plink{color:#7fd1a6}
 .qwrap{text-align:center}
 .qdial{max-width:260px;margin:4px auto 10px}
 .qdial svg{width:100%;height:auto}
-.qring{fill:none;stroke:var(--line);stroke-width:2}
+.qbezel{fill:none;stroke:var(--line);stroke-width:6}
+.qface{fill:var(--bg);stroke:var(--line);stroke-width:1}
 .qdot{fill:var(--muted)}
-.qN{font-size:15px;font-weight:600;fill:var(--muted);text-anchor:middle}
-.qc{font-size:13px;fill:var(--muted);text-anchor:middle}
-.qarrow{fill:var(--accent)}
-html[data-theme="dark"] .qarrow{fill:#7fd1a6}
-.qkaaba{fill:#C8A24A}
-#qNeedle,#qRose{transition:transform .18s linear}
+.qtick{stroke:var(--line);stroke-width:2;stroke-linecap:round}
+.qtickm{stroke:var(--accent);stroke-width:3.5;stroke-linecap:round;opacity:.5}
+html[data-theme="dark"] .qtickm{stroke:#7fd1a6}
+.qlet{font-size:15px;font-weight:600;fill:var(--muted);text-anchor:middle;dominant-baseline:middle}
+.qmat{fill:var(--ayah-bg);stroke:var(--accent);stroke-width:2}
+.qmatin{fill:none;stroke:var(--accent);stroke-width:1.4;opacity:.55}
+.qmihrab{fill:var(--accent);fill-opacity:.14;stroke:var(--accent);stroke-width:1.2}
+html[data-theme="dark"] .qmat{stroke:#7fd1a6}
+html[data-theme="dark"] .qmatin,html[data-theme="dark"] .qmihrab{stroke:#7fd1a6}
+html[data-theme="dark"] .qmihrab{fill:#7fd1a6}
+.qfringe line{stroke:var(--accent);stroke-width:1.6;opacity:.5}
+html[data-theme="dark"] .qfringe line{stroke:#7fd1a6}
+.qcube{fill:#23262b;stroke:#C8A24A;stroke-width:1.5}
+.qband{fill:#C8A24A}
+.qsun{fill:#E8A33D}
+.qrays line{stroke:#E8A33D;stroke-width:2;stroke-linecap:round}
+#qRose,#qMat,#qKaaba,#qSun{transition:transform .18s linear}
 .qdeg{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
 .qsub{font-size:13px;color:var(--muted);margin-top:3px}
 
