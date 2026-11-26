@@ -1,6 +1,6 @@
 import { JSDOM, VirtualConsole } from 'jsdom';
 import fs from 'node:fs';
-const html = fs.readFileSync('/home/claude/qapp/out/index.html','utf8');
+const html = fs.readFileSync(new URL('../site/index.html', import.meta.url),'utf8');
 const errors = [];
 const vc = new VirtualConsole();
 vc.on('jsdomError', e => errors.push('jsdomError: '+e.message));
@@ -15,7 +15,7 @@ const dom = new JSDOM(html, { runScripts:'dangerously', pretendToBeVisual:true, 
 const w = dom.window;
 function mkFetch(){ return async (u) => {
   const name = String(u).replace('data/','').replace('.json','');
-  const p = '/home/claude/qapp/out/data/'+name+'.json';
+  const p = new URL('../site/data/'+name+'.json', import.meta.url).pathname;
   if(!fs.existsSync(p)) return { ok:false };
   const txt = fs.readFileSync(p,'utf8');
   return { ok:true, json: async () => JSON.parse(txt) };
@@ -121,5 +121,41 @@ c5.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 200));
 console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length, '| title:', d.getElementById('title').firstChild.textContent);
 console.log('ERRORS4:', errors.length ? errors : 'none');
+
+// --- намаз
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+d.getElementById('tabN').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+console.log('namaz tab label:', d.getElementById('tabN').textContent,
+            '| запрос координат:', !!d.getElementById('prLocBtn'));
+d.getElementById('prManBtn').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 100));
+d.getElementById('prLat').value = '55.7558';
+d.getElementById('prLon').value = '37.6176';
+d.getElementById('prSaveBtn').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+const prRows = [...d.querySelectorAll('#prTimesPane .plist .prow')].slice(0,6)
+  .map(r => r.querySelector('.pname').textContent+' '+r.querySelector('.ptime').textContent);
+console.log('времена:', prRows.join('  '));
+console.log('отсчёт:', d.getElementById('prNextName').textContent, '/', d.getElementById('prLeft').textContent);
+console.log('метод:', d.getElementById('prMethodSel').value, '| вариантов:', d.getElementById('prMethodSel').options.length);
+d.getElementById('prMethodSel').value = 'russia';
+d.getElementById('prMethodSel').dispatchEvent(new w.Event('change',{bubbles:true}));
+await new Promise(r => setTimeout(r, 120));
+const fajrRu = d.querySelector('#prTimesPane .plist .prow .ptime').textContent;
+[...d.querySelectorAll('#prMadhabSeg button')].find(b=>b.dataset.v==='hanafi')
+  .dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 120));
+const asrH = [...d.querySelectorAll('#prTimesPane .plist .prow')][3].querySelector('.ptime').textContent;
+console.log('ДУМ РФ фаджр:', fajrRu, '| аср по ханафи:', asrH);
+[...d.querySelectorAll('#prSeg button')].find(b=>b.dataset.p==='qibla')
+  .dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+console.log('кибла:', d.querySelector('#prQiblaPane .qdeg').textContent,
+            '|', d.querySelectorAll('#prQiblaPane .qsub')[1].textContent.trim(),
+            '| стрелка:', d.getElementById('qNeedle').style.transform);
+console.log('ERRORS5:', errors.length ? errors.slice(0,6) : 'none');
+
 console.log("DONE");
 process.exit(0);

@@ -105,6 +105,51 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+/* намаз и кибла */
+.pseg{display:flex;gap:6px;padding:10px 14px 2px;max-width:760px;margin:0 auto}
+.pseg button{flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--ink)}
+.pseg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+html[data-theme="dark"] .pseg button.on{color:#10281b}
+.pcard{max-width:760px;margin:12px auto;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.phead{text-align:center}
+.pdate{font-size:14px;color:var(--muted)}
+.phijri{font-size:13px;color:var(--muted);margin-top:2px}
+.pnextn{font-size:14px;margin-top:12px;color:var(--ink)}
+.pleft{font-size:34px;font-weight:600;letter-spacing:.5px;margin-top:2px;color:var(--accent);font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .pleft{color:#7fd1a6}
+.plist{padding:4px 16px}
+.prow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .pname{font-size:15px}
+.prow .ptime{font-size:17px;font-variant-numeric:tabular-nums}
+.prow.on{color:var(--accent);font-weight:600}
+html[data-theme="dark"] .prow.on{color:#7fd1a6}
+.prow.nx .ptime{font-weight:600}
+.psmall .pname,.psmall .ptime{font-size:14px;color:var(--muted)}
+.pnote{max-width:760px;margin:10px auto;padding:0 18px;font-size:13px;line-height:1.5;color:var(--muted)}
+.pbtn{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:15px}
+html[data-theme="dark"] .pbtn{color:#10281b}
+.pbtn:disabled{opacity:.6}
+.plink{display:inline-block;margin:10px 14px 0 0;padding:0;border:0;background:none;color:var(--accent);font-size:14px}
+html[data-theme="dark"] .plink{color:#7fd1a6}
+.prow2{display:flex;gap:10px;margin-top:10px}
+.prow2 label{flex:1;font-size:13px;color:var(--muted)}
+.prow2 input{width:100%;margin-top:5px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:15px}
+.pcoord{font-size:15px;font-variant-numeric:tabular-nums}
+.qwrap{text-align:center}
+.qdial{max-width:260px;margin:4px auto 10px}
+.qdial svg{width:100%;height:auto}
+.qring{fill:none;stroke:var(--line);stroke-width:2}
+.qdot{fill:var(--muted)}
+.qN{font-size:15px;font-weight:600;fill:var(--muted);text-anchor:middle}
+.qc{font-size:13px;fill:var(--muted);text-anchor:middle}
+.qarrow{fill:var(--accent)}
+html[data-theme="dark"] .qarrow{fill:#7fd1a6}
+.qkaaba{fill:#C8A24A}
+#qNeedle,#qRose{transition:transform .18s linear}
+.qdeg{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.qsub{font-size:13px;color:var(--muted);margin-top:3px}
+
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(10,10,8,.4);z-index:40;opacity:0;pointer-events:none;transition:opacity .18s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -245,21 +290,165 @@ const TJ = {
   silent:        {c:'#ADB5BD', ar:'حرف لا يُنطق',  ru:['Непроизносимая буква','Буква пишется, но не читается.'],                                 en:['Silent letter','The letter is written but not pronounced.']}
 };
 const I18N = {
-  ru:{appsub:'Коран · чтение и слушание',search:'Поиск суры',settings:'Настройки',sources:'Источники',
+  ru:{
+      tabQuran:'Коран',
+      tabNamaz:'Намаз',
+      tabLessons:'Уроки',
+      prTimes:'Времена',
+      qibla:'Кибла',
+      prNeedLoc:'Чтобы рассчитать времена намаза, нужны координаты вашего места. Они сохранятся в приложении и никуда не передаются — расчёт идёт прямо на вашем устройстве.',
+      prLocate:'Определить местоположение',
+      prLocating:'Определяю…',
+      prManual:'Ввести координаты вручную',
+      prLat:'Широта',
+      prLon:'Долгота',
+      prSave:'Сохранить',
+      prBadCoord:'Проверьте числа: широта от −90 до 90, долгота от −180 до 180',
+      prGeoFail:'Не удалось определить место. Введите координаты вручную.',
+      prNoGeo:'Этот браузер не умеет определять местоположение',
+      prPolar:'На этой широте сегодня солнце не восходит или не заходит, поэтому обычный расчёт не применим. Уточните время у местной общины.',
+      prRelocate:'Определить заново',
+      prNextIs:'Следующий —',
+      prTomorrow:'завтра',
+      prHlNote:'На вашей широте солнце не опускается достаточно низко, поэтому фаджр и иша рассчитаны по выбранному правилу для высоких широт, а не по углу солнца. Это общепринятое приближение, но муфтии расходятся в выборе правила — уточните у своей общины.',
+      prAsrNote:'Солнце сегодня поднимается слишком низко, аср по тени не определяется.',
+      prMethod:'Метод расчёта',
+      prMadhab:'Аср',
+      prStd:'Шафиитский',
+      prHanafi:'Ханафитский',
+      prHighLat:'Правило для высоких широт',
+      prHlAngle:'По углу',
+      prHlSeventh:'1/7 ночи',
+      prHlMiddle:'Середина ночи',
+      prHlNone:'Без правила',
+      prLoc:'Координаты',
+      p_fajr:'Фаджр',
+      p_sunrise:'Восход',
+      p_dhuhr:'Зухр',
+      p_asr:'Аср',
+      p_maghrib:'Магриб',
+      p_isha:'Иша',
+      p_midnight:'Середина ночи',
+      p_lastThird:'Последняя треть ночи',
+      qFromNorth:'от севера по часовой стрелке',
+      qDistance:'До Каабы',
+      qKm:'км',
+      qEnable:'Включить компас',
+      qLive:'Стрелка указывает на Каабу',
+      qNote:'Пока компас выключен, стрелка показывает угол от севера — сверьтесь с обычным компасом. При включённом компасе телефон держите горизонтально, подальше от металла и магнитов: датчик легко сбивается. Если сомневаетесь, ориентируйтесь по углу в градусах.',
+      qDenied:'Доступ к компасу не разрешён',
+      qNoSensor:'Компас на этом устройстве недоступен — пользуйтесь углом в градусах',
+      appsub:'Коран · чтение и слушание',search:'Поиск суры',settings:'Настройки',sources:'Источники',
       ayahs:'аятов',mecca:'Мекканская',medina:'Мединская',uiLang:'Язык интерфейса',translation:'Перевод',
       showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
       auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Автоматически следующий аят',
       repeat:'Повторять каждый аят',times:'раз',off:'нет',continue:'Продолжить',copy:'Скопировать',copied:'Скопировано',tajweed:'Правила таджвида (цветом)',wordSync:'Подсвечивать слово при чтении',legend:'Что значат цвета',
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
-  en:{appsub:'Quran · read and listen',search:'Search surah',settings:'Settings',sources:'Sources',
+  en:{
+      tabQuran:'Quran',
+      tabNamaz:'Prayer',
+      tabLessons:'Lessons',
+      prTimes:'Times',
+      qibla:'Qibla',
+      prNeedLoc:'Prayer times need your coordinates. They are stored on this device only — the calculation runs locally and nothing is sent anywhere.',
+      prLocate:'Detect my location',
+      prLocating:'Detecting…',
+      prManual:'Enter coordinates manually',
+      prLat:'Latitude',
+      prLon:'Longitude',
+      prSave:'Save',
+      prBadCoord:'Check the numbers: latitude −90 to 90, longitude −180 to 180',
+      prGeoFail:'Could not detect your location. Please enter coordinates manually.',
+      prNoGeo:'This browser cannot detect your location',
+      prPolar:'At this latitude the sun does not rise or set today, so the usual calculation does not apply. Ask your local community for the times they follow.',
+      prRelocate:'Detect again',
+      prNextIs:'Next —',
+      prTomorrow:'tomorrow',
+      prHlNote:'At your latitude the sun does not dip low enough, so Fajr and Isha are derived from the selected high-latitude rule rather than a sun angle. This is a widely used approximation, but scholars differ on which rule to apply — check with your local community.',
+      prAsrNote:'The sun stays too low today for the Asr shadow to be determined.',
+      prMethod:'Calculation method',
+      prMadhab:'Asr',
+      prStd:'Standard',
+      prHanafi:'Hanafi',
+      prHighLat:'High-latitude rule',
+      prHlAngle:'Angle-based',
+      prHlSeventh:'1/7 of night',
+      prHlMiddle:'Middle of night',
+      prHlNone:'None',
+      prLoc:'Coordinates',
+      p_fajr:'Fajr',
+      p_sunrise:'Sunrise',
+      p_dhuhr:'Dhuhr',
+      p_asr:'Asr',
+      p_maghrib:'Maghrib',
+      p_isha:'Isha',
+      p_midnight:'Midnight',
+      p_lastThird:'Last third of night',
+      qFromNorth:'clockwise from north',
+      qDistance:'To the Kaaba',
+      qKm:'km',
+      qEnable:'Turn on compass',
+      qLive:'The arrow points to the Kaaba',
+      qNote:'While the compass is off, the arrow shows the angle from north — check it against an ordinary compass. With the compass on, hold the phone flat and away from metal and magnets: the sensor is easily thrown off. When in doubt, go by the angle in degrees.',
+      qDenied:'Compass access was not granted',
+      qNoSensor:'No compass on this device — use the angle in degrees',
+      appsub:'Quran · read and listen',search:'Search surah',settings:'Settings',sources:'Sources',
       ayahs:'ayahs',mecca:'Meccan',medina:'Medinan',uiLang:'Interface language',translation:'Translation',
       showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
       auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Auto-advance to next ayah',
       repeat:'Repeat each ayah',times:'times',off:'off',continue:'Continue',copy:'Copy',copied:'Copied',tajweed:'Tajweed rules (coloured)',wordSync:'Highlight the word being recited',legend:'What the colours mean',
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
-  ar:{appsub:'القرآن · قراءة وسماع',search:'ابحث عن سورة',settings:'الإعدادات',sources:'المصادر',
+  ar:{
+      tabQuran:'القرآن',
+      tabNamaz:'الصلاة',
+      tabLessons:'الدروس',
+      prTimes:'المواقيت',
+      qibla:'القبلة',
+      prNeedLoc:'تحتاج مواقيت الصلاة إلى إحداثيات مكانك. تُحفظ على هذا الجهاز فقط، والحساب يجري محليًا ولا يُرسل شيء إلى أي جهة.',
+      prLocate:'تحديد موقعي',
+      prLocating:'جارٍ التحديد…',
+      prManual:'إدخال الإحداثيات يدويًا',
+      prLat:'خط العرض',
+      prLon:'خط الطول',
+      prSave:'حفظ',
+      prBadCoord:'تحقق من الأرقام: خط العرض من −٩٠ إلى ٩٠، وخط الطول من −١٨٠ إلى ١٨٠',
+      prGeoFail:'تعذّر تحديد الموقع. أدخل الإحداثيات يدويًا.',
+      prNoGeo:'هذا المتصفح لا يستطيع تحديد الموقع',
+      prPolar:'في هذا العرض لا تشرق الشمس أو لا تغرب اليوم، فلا ينطبق الحساب المعتاد. استفت أهل العلم في بلدك.',
+      prRelocate:'تحديد من جديد',
+      prNextIs:'التالية —',
+      prTomorrow:'غدًا',
+      prHlNote:'في هذا العرض لا تنخفض الشمس بما يكفي، فحُسب الفجر والعشاء بقاعدة العروض العليا المختارة لا بزاوية الشمس. وهو تقدير شائع، لكن العلماء يختلفون في اختيار القاعدة — فاستفت أهل العلم في بلدك.',
+      prAsrNote:'الشمس اليوم منخفضة جدًا، فلا يتحدد العصر بالظل.',
+      prMethod:'طريقة الحساب',
+      prMadhab:'العصر',
+      prStd:'الجمهور',
+      prHanafi:'الحنفي',
+      prHighLat:'قاعدة العروض العليا',
+      prHlAngle:'بالزاوية',
+      prHlSeventh:'سُبع الليل',
+      prHlMiddle:'منتصف الليل',
+      prHlNone:'بدون',
+      prLoc:'الإحداثيات',
+      p_fajr:'الفجر',
+      p_sunrise:'الشروق',
+      p_dhuhr:'الظهر',
+      p_asr:'العصر',
+      p_maghrib:'المغرب',
+      p_isha:'العشاء',
+      p_midnight:'منتصف الليل',
+      p_lastThird:'الثلث الأخير من الليل',
+      qFromNorth:'من الشمال باتجاه عقارب الساعة',
+      qDistance:'إلى الكعبة',
+      qKm:'كم',
+      qEnable:'تشغيل البوصلة',
+      qLive:'السهم يشير إلى الكعبة',
+      qNote:'ما دامت البوصلة مطفأة فالسهم يبيّن الزاوية من الشمال — قارنها ببوصلة عادية. وعند تشغيلها أمسك الهاتف أفقيًا بعيدًا عن المعادن والمغناطيس، فالحسّاس يضطرب بسهولة. وإذا شككت فاعتمد الزاوية بالدرجات.',
+      qDenied:'لم يُسمح بالوصول إلى البوصلة',
+      qNoSensor:'لا توجد بوصلة في هذا الجهاز — اعتمد الزاوية بالدرجات',
+      appsub:'القرآن · قراءة وسماع',search:'ابحث عن سورة',settings:'الإعدادات',sources:'المصادر',
       ayahs:'آية',mecca:'مكية',medina:'مدنية',uiLang:'لغة الواجهة',translation:'الترجمة',
       showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
       auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
@@ -281,6 +470,12 @@ const S = {
   autoplay: store.get('autoplay',true),
   tajweed: store.get('tajweed',true),
   repeat: store.get('repeat',1),
+  prMethod: store.get('prMethod','mwl'),
+  prMadhab: store.get('prMadhab','standard'),
+  prHighLat: store.get('prHighLat','angle'),
+  prSection: store.get('prSection','times'),
+  lat: store.get('lat', null),
+  lon: store.get('lon', null),
   surah: null, ayah: 0, lesson: null, tab: 'quran', playing: false
 };
 let surahs=[], ar=[], tr=[], tj=null, tm={}, audio=null, audioBroken=false;
@@ -468,6 +663,7 @@ function backToList(){
     $('viewLesson').hidden = true; $('viewList').hidden = false; $('btnBack').hidden = true;
     $('title').firstChild.textContent = 'Quran Nur'; $('subtitle').textContent = t('appsub');
     if(S.tab === 'lessons' && $('paneLessons')) $('paneLessons').innerHTML = renderLessons();
+    if(S.tab === 'namaz' && $('paneNamaz')) renderPrayer();
     return;
   }
   S.surah = null;
@@ -900,6 +1096,356 @@ function renderQuiz(){
   };
 }
 
+
+/* ================= намаз и кибла ================= */
+const DEG = Math.PI/180;
+function fix(a,b){ a = a - b*Math.floor(a/b); return a<0 ? a+b : a; }
+const dsin=d=>Math.sin(d*DEG), dcos=d=>Math.cos(d*DEG), dtan=d=>Math.tan(d*DEG);
+const dasin=x=>Math.asin(x)/DEG, dacos=x=>Math.acos(x)/DEG;
+const datan2=(y,x)=>Math.atan2(y,x)/DEG, dacot=x=>Math.atan2(1,x)/DEG;
+const fixAngle=a=>fix(a,360), fixHour=a=>fix(a,24);
+
+const PR_METHODS = {
+  mwl:      {n:{ru:'Всемирная исламская лига',en:'Muslim World League',ar:'رابطة العالم الإسلامي'}, fajr:18, isha:17},
+  makkah:   {n:{ru:'Умм аль-Кура, Мекка',en:'Umm al-Qura, Makkah',ar:'أم القرى، مكة'}, fajr:18.5, ishaMin:90},
+  karachi:  {n:{ru:'Университет Карачи',en:'University of Karachi',ar:'جامعة كراتشي'}, fajr:18, isha:18},
+  isna:     {n:{ru:'ISNA, Северная Америка',en:'ISNA, North America',ar:'الجمعية الإسلامية، أمريكا'}, fajr:15, isha:15},
+  egypt:    {n:{ru:'Египетская организация',en:'Egyptian General Authority',ar:'الهيئة المصرية العامة'}, fajr:19.5, isha:17.5},
+  turkey:   {n:{ru:'Турция, Diyanet',en:'Turkey, Diyanet',ar:'تركيا، ديانة'}, fajr:18, isha:17},
+  russia:   {n:{ru:'Россия, ДУМ РФ',en:'Russia, Spiritual Board',ar:'روسيا'}, fajr:16, isha:15},
+  dubai:    {n:{ru:'ОАЭ, Дубай',en:'UAE, Dubai',ar:'الإمارات، دبي'}, fajr:18.2, isha:18.2},
+  qatar:    {n:{ru:'Катар',en:'Qatar',ar:'قطر'}, fajr:18, ishaMin:90},
+  kuwait:   {n:{ru:'Кувейт',en:'Kuwait',ar:'الكويت'}, fajr:18, isha:17.5},
+  singapore:{n:{ru:'Сингапур',en:'Singapore',ar:'سنغافورة'}, fajr:20, isha:18},
+  tehran:   {n:{ru:'Тегеран, геофизика',en:'Institute of Geophysics, Tehran',ar:'طهران، الجيوفيزياء'}, fajr:17.7, isha:14, maghribAngle:4.5},
+  jafari:   {n:{ru:'Джафаритский',en:'Shia Ithna-Ashari',ar:'الجعفري'}, fajr:16, isha:14, maghribAngle:4}
+};
+const PR_KEYS = ['fajr','sunrise','dhuhr','asr','maghrib','isha'];
+const KAABA = {lat:21.4225, lon:39.8262};
+
+function julian(y,m,d){
+  if(m<=2){ y-=1; m+=12; }
+  const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
+}
+
+function prayerTimes(date, lat, lon, opt){
+  const m = PR_METHODS[opt.method] || PR_METHODS.mwl;
+  const jd = julian(date.getFullYear(), date.getMonth()+1, date.getDate()) - lon/(15*24);
+  const tz = (opt.tz != null) ? opt.tz : -date.getTimezoneOffset()/60;
+  const asrF = opt.madhab === 'hanafi' ? 2 : 1;
+
+  const sun = t => {
+    const D = jd + t - 2451545.0;
+    const g = fixAngle(357.529 + 0.98560028*D);
+    const q = fixAngle(280.459 + 0.98564736*D);
+    const L = fixAngle(q + 1.915*dsin(g) + 0.020*dsin(2*g));
+    const e = 23.439 - 0.00000036*D;
+    const RA = fixHour(datan2(dcos(e)*dsin(L), dcos(L))/15);
+    return { decl: dasin(dsin(e)*dsin(L)), eqt: q/15 - RA };
+  };
+  const midDay = t => fixHour(12 - sun(t).eqt)/24;
+  const angleTime = (angle, t, ccw) => {
+    const d = sun(t).decl;
+    const x = (-dsin(angle) - dsin(d)*dsin(lat)) / (dcos(d)*dcos(lat));
+    if(x > 1 || x < -1) return NaN;
+    const h = dacos(x)/15;
+    return midDay(t) + (ccw ? -h : h)/24;
+  };
+  const asrTime = t => angleTime(-dacot(asrF + dtan(Math.abs(lat - sun(t).decl))), t);
+
+  let T = {fajr:5/24, sunrise:6/24, dhuhr:12/24, asr:13/24, sunset:18/24, maghrib:18/24, isha:18/24};
+  for(let i=0;i<3;i++){
+    const n = {};
+    n.fajr    = angleTime(m.fajr, T.fajr, true);
+    n.sunrise = angleTime(0.833, T.sunrise, true);
+    n.dhuhr   = midDay(T.dhuhr);
+    n.asr     = asrTime(T.asr);
+    n.sunset  = angleTime(0.833, T.sunset);
+    n.maghrib = (m.maghribAngle != null) ? angleTime(m.maghribAngle, T.maghrib) : n.sunset;
+    n.isha    = (m.ishaMin != null) ? n.sunset + m.ishaMin/1440 : angleTime(m.isha, T.isha);
+    T = n;
+  }
+
+  if(isNaN(T.sunrise) || isNaN(T.sunset)) return {polar:true};
+
+  let hlUsed = false;
+  if(opt.highLat !== 'none'){
+    const night = fix(T.sunrise - T.sunset, 1);
+    const portion = a => opt.highLat==='seventh' ? night/7
+                       : opt.highLat==='middle'  ? night/2
+                       : night*a/60;
+    const adj = (time, base, angle, ccw) => {
+      const p = portion(angle);
+      if(isNaN(time)){ hlUsed = true; return base + (ccw ? -p : p); }
+      const diff = ccw ? fix(base - time, 1) : fix(time - base, 1);
+      if(diff > p){ hlUsed = true; return base + (ccw ? -p : p); }
+      return time;
+    };
+    T.fajr = adj(T.fajr, T.sunrise, m.fajr, true);
+    T.isha = adj(T.isha, T.sunset, (m.ishaMin != null) ? 18 : m.isha, false);
+    if(m.maghribAngle != null) T.maghrib = adj(T.maghrib, T.sunset, m.maghribAngle, false);
+  }
+
+  const out = {};
+  const shift = tz - lon/15;
+  for(const k in T) out[k] = T[k]*24 + shift;
+  out.hlUsed = hlUsed;
+  // на приполярных широтах зимой солнце почти не поднимается: аср вплотную к зухру или не наступает
+  if(isNaN(out.asr) || fix(out.asr - out.dhuhr, 24) < 1/6 || out.asr >= out.sunset){ out.asr = NaN; out.asrNoSun = true; }
+  const nightH = fix(out.fajr - out.maghrib, 24);
+  out.midnight  = out.maghrib + nightH/2;
+  out.lastThird = out.maghrib + nightH*2/3;
+  return out;
+}
+
+function qiblaBearing(lat, lon){
+  const dL = KAABA.lon - lon;
+  return fixAngle(datan2(dsin(dL), dcos(lat)*dtan(KAABA.lat) - dsin(lat)*dcos(dL)));
+}
+function kaabaDistance(lat, lon){
+  const R = 6371, p1 = lat*DEG, p2 = KAABA.lat*DEG;
+  const dp = (KAABA.lat-lat)*DEG, dl = (KAABA.lon-lon)*DEG;
+  const a = Math.sin(dp/2)**2 + Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2;
+  return Math.round(2*R*Math.asin(Math.min(1, Math.sqrt(a))));
+}
+function hhmm(h){
+  if(isNaN(h)) return '—';
+  h = fix(h, 24);
+  let m = Math.round(h*60), hh = Math.floor(m/60)%24; m %= 60;
+  return String(hh).padStart(2,'0')+':'+String(m).padStart(2,'0');
+}
+
+/* ---------- namaz UI ---------- */
+let prTick = null, prHeading = null, prCompass = false, prManual = false;
+
+function prOpt(){ return {method:S.prMethod, madhab:S.prMadhab, highLat:S.prHighLat}; }
+function prHasLoc(){ return S.lat != null && S.lon != null; }
+
+function hijriStr(d){
+  const loc = S.ui==='ar' ? 'ar-SA' : (S.ui==='ru' ? 'ru-RU' : 'en-GB');
+  try{ return new Intl.DateTimeFormat(loc+'-u-ca-islamic-umalqura',
+    {day:'numeric',month:'long',year:'numeric'}).format(d); }catch(e){ return ''; }
+}
+function dateStr(d){
+  const loc = S.ui==='ar' ? 'ar' : (S.ui==='ru' ? 'ru-RU' : 'en-GB');
+  try{ return new Intl.DateTimeFormat(loc,{weekday:'long',day:'numeric',month:'long'}).format(d); }catch(e){ return ''; }
+}
+function prLocate(){
+  if(!navigator.geolocation){ flash(t('prNoGeo')); return; }
+  const btn = $('prLocBtn'); if(btn){ btn.disabled = true; btn.textContent = t('prLocating'); }
+  navigator.geolocation.getCurrentPosition(p => {
+    S.lat = +p.coords.latitude.toFixed(4); S.lon = +p.coords.longitude.toFixed(4);
+    store.set('lat', S.lat); store.set('lon', S.lon);
+    prManual = false; renderPrayer();
+  }, () => { prManual = true; renderPrayer(); flash(t('prGeoFail')); },
+     {enableHighAccuracy:false, timeout:15000, maximumAge:600000});
+}
+function prSaveManual(){
+  const la = parseFloat(($('prLat').value||'').replace(',','.'));
+  const lo = parseFloat(($('prLon').value||'').replace(',','.'));
+  if(isNaN(la) || isNaN(lo) || la < -90 || la > 90 || lo < -180 || lo > 180){ flash(t('prBadCoord')); return; }
+  S.lat = +la.toFixed(4); S.lon = +lo.toFixed(4);
+  store.set('lat', S.lat); store.set('lon', S.lon);
+  prManual = false; renderPrayer();
+}
+
+function prNext(times, now){
+  const h = now.getHours() + now.getMinutes()/60 + now.getSeconds()/3600;
+  const seq = PR_KEYS.filter(k => !isNaN(times[k]));
+  for(const k of seq) if(times[k] > h) return {key:k, left:(times[k]-h)*3600};
+  const f = times.fajr;
+  return {key:'fajr', left:((24-h)+f)*3600, tomorrow:true};
+}
+function prCurrent(times, now){
+  const h = now.getHours() + now.getMinutes()/60 + now.getSeconds()/3600;
+  let cur = null;
+  for(const k of PR_KEYS) if(!isNaN(times[k]) && times[k] <= h) cur = k;
+  return cur;
+}
+function leftStr(sec){
+  const s = Math.max(0, Math.round(sec));
+  const hh = Math.floor(s/3600), mm = Math.floor(s%3600/60), ss = s%60;
+  return (hh ? hh+':' : '') + String(mm).padStart(hh?2:1,'0') + ':' + String(ss).padStart(2,'0');
+}
+
+function renderPrayer(){
+  const pane = $('paneNamaz'); if(!pane) return;
+  if(prTick){ clearInterval(prTick); prTick = null; }
+
+  const qsel = prHasLoc() && S.prSection==='qibla';
+  const seg = '<div class="pseg" id="prSeg">'+
+    '<button data-p="times" class="'+(qsel?'':'on')+'">'+t('prTimes')+'</button>'+
+    '<button data-p="qibla" class="'+(qsel?'on':'')+'">'+t('qibla')+'</button></div>';
+
+  if(!prHasLoc()){
+    pane.innerHTML = seg + '<div class="pcard"><p class="pnote">'+t('prNeedLoc')+'</p>'+
+      '<button class="pbtn" id="prLocBtn">'+t('prLocate')+'</button>'+
+      (prManual ? '' : '<button class="plink" id="prManBtn">'+t('prManual')+'</button>') +
+      (prManual ? '<div class="prow2"><label>'+t('prLat')+'<input id="prLat" inputmode="decimal" placeholder="55.7558"></label>'+
+                  '<label>'+t('prLon')+'<input id="prLon" inputmode="decimal" placeholder="37.6176"></label></div>'+
+                  '<button class="pbtn" id="prSaveBtn">'+t('prSave')+'</button>' : '')+
+      '</div>';
+    prWire();
+    return;
+  }
+
+  const now = new Date();
+  const T = prayerTimes(now, S.lat, S.lon, prOpt());
+  if(T.polar){
+    pane.innerHTML = seg + '<div class="pcard"><p class="pnote">'+t('prPolar')+'</p>'+
+      '<button class="plink" id="prLocBtn">'+t('prRelocate')+'</button></div>' + prSettingsHTML();
+    prWire(); return;
+  }
+
+  const cur = prCurrent(T, now), nx = prNext(T, now);
+  const rows = PR_KEYS.map(k =>
+    '<div class="prow'+(k===cur?' on':'')+(k===nx.key&&!nx.tomorrow?' nx':'')+'">'+
+      '<span class="pname">'+t('p_'+k)+'</span><span class="ptime">'+hhmm(T[k])+'</span></div>').join('');
+
+  const notes = [];
+  if(T.hlUsed) notes.push(t('prHlNote'));
+  if(T.asrNoSun) notes.push(t('prAsrNote'));
+
+  pane.innerHTML = seg +
+    '<div id="prTimesPane">'+
+      '<div class="pcard phead">'+
+        '<div class="pdate">'+dateStr(now)+'</div>'+
+        '<div class="phijri">'+hijriStr(now)+'</div>'+
+        '<div class="pnextn" id="prNextName"></div>'+
+        '<div class="pleft" id="prLeft"></div>'+
+      '</div>'+
+      '<div class="pcard plist">'+rows+'</div>'+
+      '<div class="pcard plist psmall">'+
+        '<div class="prow"><span class="pname">'+t('p_midnight')+'</span><span class="ptime">'+hhmm(T.midnight)+'</span></div>'+
+        '<div class="prow"><span class="pname">'+t('p_lastThird')+'</span><span class="ptime">'+hhmm(T.lastThird)+'</span></div>'+
+      '</div>'+
+      (notes.length ? '<p class="pnote">'+notes.join('<br>')+'</p>' : '')+
+      prSettingsHTML()+
+    '</div>'+
+    '<div id="prQiblaPane" hidden></div>';
+
+  const upd = () => {
+    const n2 = new Date(), x = prNext(T, n2);
+    const nn = $('prNextName'), nl = $('prLeft'); if(!nn || !nl) return;
+    nn.textContent = t('prNextIs') + ' ' + t('p_'+x.key) + (x.tomorrow ? ' ('+t('prTomorrow')+')' : '');
+    nl.textContent = leftStr(x.left);
+  };
+  upd(); prTick = setInterval(upd, 1000);
+
+  prWire();
+  if(S.prSection === 'qibla') prShowSection('qibla');
+}
+
+function prSettingsHTML(){
+  const opts = Object.keys(PR_METHODS).map(k =>
+    '<option value="'+k+'"'+(k===S.prMethod?' selected':'')+'>'+PR_METHODS[k].n[S.ui in PR_METHODS[k].n ? S.ui : 'en']+'</option>').join('');
+  const sg = (id, items, cur) => '<div class="seg" id="'+id+'">'+items.map(([v,l]) =>
+    '<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  return '<div class="pcard">'+
+    '<div class="fld"><label>'+t('prMethod')+'</label><select id="prMethodSel">'+opts+'</select></div>'+
+    '<div class="fld"><label>'+t('prMadhab')+'</label>'+
+      sg('prMadhabSeg', [['standard',t('prStd')],['hanafi',t('prHanafi')]], S.prMadhab)+'</div>'+
+    '<div class="fld"><label>'+t('prHighLat')+'</label>'+
+      sg('prHlSeg', [['angle',t('prHlAngle')],['seventh',t('prHlSeventh')],['middle',t('prHlMiddle')],['none',t('prHlNone')]], S.prHighLat)+'</div>'+
+    '<div class="fld"><label>'+t('prLoc')+'</label>'+
+      '<div class="pcoord">'+S.lat.toFixed(4)+', '+S.lon.toFixed(4)+'</div>'+
+      '<button class="plink" id="prLocBtn">'+t('prRelocate')+'</button>'+
+      '<button class="plink" id="prManBtn">'+t('prManual')+'</button>'+
+      (prManual ? '<div class="prow2"><label>'+t('prLat')+'<input id="prLat" inputmode="decimal" value="'+S.lat+'"></label>'+
+                  '<label>'+t('prLon')+'<input id="prLon" inputmode="decimal" value="'+S.lon+'"></label></div>'+
+                  '<button class="pbtn" id="prSaveBtn">'+t('prSave')+'</button>' : '')+
+    '</div></div>';
+}
+
+function prShowSection(sec){
+  S.prSection = sec; store.set('prSection', sec);
+  if(!prHasLoc()) return;
+  const tp = $('prTimesPane'), qp = $('prQiblaPane');
+  document.querySelectorAll('#prSeg button').forEach(b => b.classList.toggle('on', b.dataset.p===sec));
+  if(!tp || !qp) return;
+  tp.hidden = sec==='qibla'; qp.hidden = sec!=='qibla';
+  if(sec==='qibla') renderQibla();
+}
+
+function renderQibla(){
+  const q = $('prQiblaPane'); if(!q || !prHasLoc()) return;
+  const b = qiblaBearing(S.lat, S.lon), dist = kaabaDistance(S.lat, S.lon);
+  q.innerHTML =
+    '<div class="pcard qwrap">'+
+      '<div class="qdial" id="qDial">'+
+        '<svg viewBox="0 0 200 200" aria-hidden="true">'+
+          '<circle cx="100" cy="100" r="92" class="qring"/>'+
+          '<circle cx="100" cy="100" r="4" class="qdot"/>'+
+          '<g id="qRose"><text x="100" y="24" class="qN">N</text>'+
+            '<text x="180" y="105" class="qc">E</text><text x="100" y="188" class="qc">S</text>'+
+            '<text x="20" y="105" class="qc">W</text></g>'+
+          '<g id="qNeedle"><path d="M100 22 L112 104 L100 96 L88 104 Z" class="qarrow"/>'+
+            '<circle cx="100" cy="30" r="9" class="qkaaba"/></g>'+
+        '</svg>'+
+      '</div>'+
+      '<div class="qdeg">'+b.toFixed(1)+'°</div>'+
+      '<div class="qsub" id="qSub">'+t('qFromNorth')+'</div>'+
+      '<div class="qsub">'+t('qDistance')+': '+dist.toLocaleString(S.ui==='ru'?'ru-RU':'en-GB')+' '+t('qKm')+'</div>'+
+      (prCompass ? '' : '<button class="pbtn" id="qStart">'+t('qEnable')+'</button>')+
+      '<p class="pnote">'+t('qNote')+'</p>'+
+    '</div>';
+  drawQibla();
+  const s = $('qStart'); if(s) s.onclick = startCompass;
+}
+
+function drawQibla(){
+  const rose = $('qRose'), needle = $('qNeedle'), sub = $('qSub');
+  if(!needle || !prHasLoc()) return;
+  const b = qiblaBearing(S.lat, S.lon);
+  if(prHeading == null){
+    needle.style.transform = 'rotate('+b+'deg)';
+    if(rose) rose.style.transform = 'rotate(0deg)';
+  }else{
+    if(rose) rose.style.transform = 'rotate('+(-prHeading)+'deg)';
+    needle.style.transform = 'rotate('+(b - prHeading)+'deg)';
+    if(sub) sub.textContent = t('qLive');
+  }
+  needle.style.transformOrigin = '100px 100px';
+  if(rose) rose.style.transformOrigin = '100px 100px';
+}
+
+async function startCompass(){
+  try{
+    if(typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission){
+      const r = await DeviceOrientationEvent.requestPermission();
+      if(r !== 'granted'){ flash(t('qDenied')); return; }
+    }
+  }catch(e){ flash(t('qDenied')); return; }
+  let got = false;
+  const h = e => {
+    let v = null;
+    if(e.webkitCompassHeading != null && !isNaN(e.webkitCompassHeading)) v = e.webkitCompassHeading;
+    else if(e.alpha != null) v = fix(360 - e.alpha, 360);
+    if(v == null) return;
+    const scr = (screen.orientation && screen.orientation.angle) || 0;
+    prHeading = fix(v + scr, 360); got = true; drawQibla();
+  };
+  window.addEventListener('deviceorientationabsolute', h, true);
+  window.addEventListener('deviceorientation', h, true);
+  prCompass = true;
+  const b = $('qStart'); if(b) b.remove();
+  setTimeout(() => { if(!got) flash(t('qNoSensor')); }, 2500);
+}
+
+function prWire(){
+  const seg = $('prSeg');
+  if(seg) seg.onclick = e => { const b = e.target.closest('button[data-p]'); if(b) prShowSection(b.dataset.p); };
+  const lb = $('prLocBtn'); if(lb) lb.onclick = prLocate;
+  const mb = $('prManBtn'); if(mb) mb.onclick = () => { prManual = !prManual; renderPrayer(); };
+  const sb = $('prSaveBtn'); if(sb) sb.onclick = prSaveManual;
+  const ms = $('prMethodSel'); if(ms) ms.onchange = e => { S.prMethod = e.target.value; store.set('prMethod', S.prMethod); renderPrayer(); };
+  const md = $('prMadhabSeg'); if(md) md.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return;
+    S.prMadhab = b.dataset.v; store.set('prMadhab', S.prMadhab); renderPrayer(); };
+  const hl = $('prHlSeg'); if(hl) hl.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return;
+    S.prHighLat = b.dataset.v; store.set('prHighLat', S.prHighLat); renderPrayer(); };
+}
+
 /* ================= wire ================= */
 $('btnBack').onclick = backToList;
 $('btnSettings').onclick = settingsSheet;
@@ -932,18 +1478,23 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     $('viewList').innerHTML = '<div class="empty">Не удалось загрузить данные.</div>'; return;
   }
   $('viewList').innerHTML =
-    '<div class="tabs"><button data-tab="quran" class="on" id="tabQ"></button><button data-tab="lessons" id="tabL"></button></div>'+
+    '<div class="tabs"><button data-tab="quran" class="on" id="tabQ"></button><button data-tab="namaz" id="tabN"></button><button data-tab="lessons" id="tabL"></button></div>'+
     '<div id="paneQuran"><div class="search"><input id="q" type="search" autocomplete="off"></div><div class="list" id="surahList"></div></div>'+
+    '<div id="paneNamaz" hidden></div>'+
     '<div id="paneLessons" hidden></div>';
-  $('tabQ').textContent = (S.ui==='ru') ? 'Коран' : 'Quran';
-  $('tabL').textContent = (S.ui==='ru') ? 'Уроки' : 'Lessons';
+  $('tabQ').textContent = t('tabQuran');
+  $('tabN').textContent = t('tabNamaz');
+  $('tabL').textContent = t('tabLessons');
   document.querySelector('.tabs').onclick = e => {
     const b = e.target.closest('button[data-tab]'); if(!b) return;
     S.tab = b.dataset.tab;
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x===b));
-    const lessons = S.tab==='lessons';
-    $('paneQuran').hidden = lessons; $('paneLessons').hidden = !lessons;
-    if(lessons){
+    $('paneQuran').hidden  = S.tab!=='quran';
+    $('paneNamaz').hidden  = S.tab!=='namaz';
+    $('paneLessons').hidden = S.tab!=='lessons';
+    if(S.tab!=='namaz' && prTick){ clearInterval(prTick); prTick = null; }
+    if(S.tab==='namaz') renderPrayer();
+    if(S.tab==='lessons'){
       $('paneLessons').innerHTML = renderLessons();
       $('paneLessons').onclick = ev => { const c = ev.target.closest('.lcard'); if(c) openLesson(+c.dataset.l); };
     }
