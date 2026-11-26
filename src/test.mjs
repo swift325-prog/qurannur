@@ -129,12 +129,21 @@ d.getElementById('tabN').dispatchEvent(new w.MouseEvent('click',{bubbles:true}))
 await new Promise(r => setTimeout(r, 150));
 console.log('namaz tab label:', d.getElementById('tabN').textContent,
             '| запрос координат:', !!d.getElementById('prLocBtn'));
-d.getElementById('prManBtn').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
-await new Promise(r => setTimeout(r, 100));
-d.getElementById('prLat').value = '55.7558';
-d.getElementById('prLon').value = '37.6176';
-d.getElementById('prSaveBtn').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
-await new Promise(r => setTimeout(r, 150));
+// поиск города
+const cs = d.getElementById('prCitySearch');
+cs.value = 'Махач';
+cs.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 700));
+const items = [...d.querySelectorAll('#prCityList .pcitem')];
+console.log('поиск «Махач»:', items.slice(0,3).map(x=>x.textContent).join(' / ') || 'пусто');
+cs.value = 'amsterd';
+cs.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 500));
+const it2 = [...d.querySelectorAll('#prCityList .pcitem')];
+console.log('поиск «amsterd»:', it2.slice(0,3).map(x=>x.textContent).join(' / ') || 'пусто');
+it2[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+console.log('выбран город:', d.querySelector('.pcoord') ? d.querySelector('.pcoord').textContent : '—');
 const prRows = [...d.querySelectorAll('#prTimesPane .plist .prow')].slice(0,6)
   .map(r => r.querySelector('.pname').textContent+' '+r.querySelector('.ptime').textContent);
 console.log('времена:', prRows.join('  '));
@@ -154,7 +163,7 @@ console.log('ДУМ РФ фаджр:', fajrRu, '| аср по ханафи:', as
 await new Promise(r => setTimeout(r, 150));
 console.log('кибла:', d.querySelector('#prQiblaPane .qdeg').textContent,
             '|', d.querySelectorAll('#prQiblaPane .qsub')[1].textContent.trim(),
-            '| стрелка:', d.getElementById('qNeedle').style.transform);
+            '| стрелка:', d.getElementById('qMat').getAttribute('transform'));
 console.log('ERRORS5:', errors.length ? errors.slice(0,6) : 'none');
 
 console.log("DONE");
