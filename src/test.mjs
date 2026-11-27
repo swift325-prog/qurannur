@@ -131,6 +131,19 @@ await new Promise(r => setTimeout(r, 150));
 const c5 = d.querySelectorAll('#paneLessons .lcard')[4];
 c5.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 200));
+// последний урок: открыть и пройти проверку
+const lcards = [...d.querySelectorAll('.lcard')];
+lcards[lcards.length-1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+console.log('последний урок:', d.getElementById('title').firstChild.textContent,
+            '| таблиц:', d.querySelectorAll('#viewLesson .ltable').length,
+            '| заметок:', d.querySelectorAll('#viewLesson .note').length);
+const qOpts = [...d.querySelectorAll('#quizBox .opts button')];
+console.log('вариантов в проверке:', qOpts.length, '|', qOpts.map(b=>b.textContent).join(' / ').slice(0,70));
+if(qOpts.length){ qOpts[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true})); await new Promise(r=>setTimeout(r,250)); }
+console.log('после ответа показан отклик:', !!d.querySelector('#quizBox .qfb'));
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
 console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length, '| title:', d.getElementById('title').firstChild.textContent);
 console.log('ERRORS4:', errors.length ? errors : 'none');
 

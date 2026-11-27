@@ -106,6 +106,7 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+.lbig{font-family:'Scheherazade New',serif;font-size:27px;line-height:1.9;direction:rtl;text-align:center;margin:8px 0;letter-spacing:.04em}
 .fhint{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
 .cont{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin-bottom:10px;
   padding:13px 16px;border-radius:14px;border:1px solid var(--accent);background:var(--accent-soft);text-align:left}
@@ -1413,6 +1414,161 @@ const LESSONS = [
      {ar:'إِنَّ', q:'Как читается?', opts:['ина','инна','ин','ана'], ok:1},
      {ar:'عَنْ', q:'Как читается?', opts:['ана','ан','ани','анна'], ok:1},
      {ar:'مُحَمَّد', q:'Какая буква удвоена?', opts:['م','ح','د','ничего'], ok:0}
+   ] }
+,
+ { id:'l6', ru:['Мадд — долгий гласный','Когда гласный тянется в два раза дольше'], en:['Madd — the long vowel','When a vowel is held twice as long'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'До сих пор каждая огласовка давала короткий звук. Но три буквы — ا و ي — умеют не звучать сами, а растягивать предыдущий гласный. Такое растягивание называется мадд.'
+                      :'So far every vowel has been short. But three letters — ا و ي — can stop being consonants and instead stretch the vowel before them. That stretching is called madd.')+'</p>';
+     h += '<h3>'+(ru?'Три буквы продления':'The three letters of prolongation')+'</h3>';
+     h += '<p>'+(ru?'Буква тянет предыдущий звук, только если на ней самой нет огласовки, а перед ней стоит «родственный» ей гласный:'
+                      :'A letter prolongs the previous sound only when it carries no vowel of its own and the vowel before it matches it:')+'</p>';
+     h += '<table class="ltable">'+
+       '<tr><td class="ar">ا</td><td>'+(ru?'после фатхи — тянет «а»':'after fatha — holds “a”')+'</td><td class="ar">قَالَ</td><td>'+(ru?'«кāля»':'“qāla”')+'</td></tr>'+
+       '<tr><td class="ar">و</td><td>'+(ru?'после даммы — тянет «у»':'after damma — holds “u”')+'</td><td class="ar">يَقُولُ</td><td>'+(ru?'«якӯлю»':'“yaqūlu”')+'</td></tr>'+
+       '<tr><td class="ar">ي</td><td>'+(ru?'после касры — тянет «и»':'after kasra — holds “i”')+'</td><td class="ar">قِيلَ</td><td>'+(ru?'«кы̄ля»':'“qīla”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Длительность — два счёта, вдвое дольше обычного гласного. Счёт у каждого свой, важно лишь держать его одинаковым на протяжении всего чтения.'
+                                  :'The length is two counts — twice a short vowel. Everyone counts at their own pace; what matters is keeping it even throughout your recitation.')+'</div>';
+     h += '<h3>'+(ru?'Малый алиф':'The small alef')+'</h3>';
+     h += '<p>'+(ru?'Иногда долгое «а» пишут не полной буквой, а маленькой чёрточкой над строкой. Читается оно точно так же:'
+                      :'Sometimes a long “a” is written not as a full letter but as a small stroke above the line. It reads exactly the same:')+'</p>';
+     h += '<table class="ltable"><tr><td class="ar">هَٰذَا</td><td>'+(ru?'«хāзā»':'“hādhā”')+'</td></tr>'+
+       '<tr><td class="ar">ٱلرَّحْمَٰنِ</td><td>'+(ru?'«ар-рахмāни»':'“ar-raḥmāni”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Бывает мадд и длиннее — на четыре и шесть счётов. Это уже правила таджвида, и в чтении Корана такие места подсвечены оранжевым и красным. Сейчас достаточно уверенно держать два счёта.'
+                                  :'Madd can also be longer — four or six counts. Those are tajweed rules, and in the reader such places are coloured orange and red. For now, holding two counts confidently is enough.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'قَالَ', q:S.ui==='ru'?'Как читается?':'How is it read?', opts:['каля','кāля','кала','калаа'], ok:1},
+     {ar:'يَقُولُ', q:S.ui==='ru'?'Какая буква тянет звук?':'Which letter holds the sound?', opts:['ي','ق','و','ل'], ok:2},
+     {ar:'قِيلَ', q:S.ui==='ru'?'Какой звук тянется?':'Which sound is held?', opts:['а','и','у','ничего'], ok:1},
+     {ar:'هَٰذَا', q:S.ui==='ru'?'Сколько счётов держим первый гласный?':'How many counts for the first vowel?', opts:['один','два','четыре','шесть'], ok:1}
+   ] },
+
+ { id:'l7', ru:['Два вида хамзы','Алиф, который произносят, и алиф, который пропускают'], en:['Two kinds of hamza','The alef you pronounce and the alef you skip'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'Алиф в начале слова ведёт себя по-разному. Иногда его произносят всегда, а иногда — только если с него начинают читать. Различить их помогает значок.'
+                      :'An alef at the start of a word behaves in two different ways. Sometimes it is always pronounced; sometimes only when you begin reading from it. A small sign tells them apart.')+'</p>';
+     h += '<h3>'+(ru?'Разделительная хамза':'Hamzat qat — the cutting hamza')+'</h3>';
+     h += '<p>'+(ru?'Пишется значком ء — отдельно или над алифом: أ إ. Произносится всегда, где бы слово ни стояло.'
+                      :'Written as ء — alone or on an alef: أ إ. It is always pronounced, wherever the word stands.')+'</p>';
+     h += '<table class="ltable"><tr><td class="ar">أَنْتَ</td><td>'+(ru?'«анта»':'“anta”')+'</td></tr>'+
+       '<tr><td class="ar">إِنَّ</td><td>'+(ru?'«инна»':'“inna”')+'</td></tr></table>';
+     h += '<h3>'+(ru?'Соединительная хамза':'Hamzat wasl — the joining hamza')+'</h3>';
+     h += '<p>'+(ru?'Пишется как алиф с маленькой головкой сверху: ٱ. Её произносят только тогда, когда с этого слова начинают. Если предыдущее слово читается слитно — алиф пропадает, и читают сразу следующую букву.'
+                      :'Written as an alef with a small head on top: ٱ. It is pronounced only when you start reading from that word. If it follows a word read without a break, the alef drops and you go straight to the next letter.')+'</p>';
+     h += '<table class="ltable">'+
+       '<tr><td class="ar">ٱلْحَمْدُ</td><td>'+(ru?'с начала — «аль-хамду»':'from the start — “al-ḥamdu”')+'</td></tr>'+
+       '<tr><td class="ar">بِٱسْمِ</td><td>'+(ru?'слитно — «бисми», а не «би-исми»':'joined — “bismi”, not “bi-ismi”')+'</td></tr>'+
+       '<tr><td class="ar">وَٱللَّهُ</td><td>'+(ru?'слитно — «уаллāху»':'joined — “wallāhu”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'В чтении Корана соединительная хамза отмечена серым — это подсказка, что её можно не произносить. Проверить себя просто: мысленно начните читать с этого слова. Если алиф зазвучал — он соединительный.'
+                                  :'In the reader, hamzat wasl is coloured grey — a hint that it may be dropped. A simple test: imagine starting your recitation at that word. If the alef sounds, it is a joining hamza.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'بِٱسْمِ', q:S.ui==='ru'?'Как читается слитно?':'How is it read when joined?', opts:['би-исми','бисми','биасми','бима'], ok:1},
+     {ar:'إِنَّ', q:S.ui==='ru'?'Эта хамза произносится всегда?':'Is this hamza always pronounced?', opts:['да','нет'], ok:0},
+     {ar:'ٱلْحَمْدُ', q:S.ui==='ru'?'Если начать чтение с этого слова:':'If you begin reading at this word:', opts:['«ль-хамду»','«аль-хамду»','«хамду»','«иль-хамду»'], ok:1},
+     {ar:'وَٱللَّهُ', q:S.ui==='ru'?'Как читается слитно?':'How is it read when joined?', opts:['уа-аллāху','уаллāху','уалляху','уа-ллаah'], ok:1}
+   ] },
+
+ { id:'l8', ru:['Солнечные и лунные буквы','Когда «аль-» слышно, а когда нет'], en:['Sun and moon letters','When “al-” is heard and when it is not'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'Приставка ٱل — это арабский определённый артикль. Пишется она всегда одинаково, а читается по-разному: всё зависит от того, какая буква идёт следом.'
+                      :'The prefix ٱل is the Arabic definite article. It is always written the same way but read in two different ways, depending on the letter that follows.')+'</p>';
+     h += '<h3>'+(ru?'Лунные буквы — «ль» слышно':'Moon letters — the “l” is heard')+'</h3>';
+     h += '<p class="ar lbig">ا ب ج ح خ ع غ ف ق ك م ه و ي</p>';
+     h += '<table class="ltable"><tr><td class="ar">ٱلْقَمَرُ</td><td>'+(ru?'«аль-камару» — луна':'“al-qamaru” — the moon')+'</td></tr>'+
+       '<tr><td class="ar">ٱلْحَمْدُ</td><td>'+(ru?'«аль-хамду»':'“al-ḥamdu”')+'</td></tr></table>';
+     h += '<h3>'+(ru?'Солнечные буквы — «ль» пропадает':'Sun letters — the “l” disappears')+'</h3>';
+     h += '<p class="ar lbig">ت ث د ذ ر ز س ش ص ض ط ظ ل ن</p>';
+     h += '<p>'+(ru?'Буква ل не произносится, а следующая буква удваивается:'
+                      :'The ل is not pronounced; instead the next letter is doubled:')+'</p>';
+     h += '<table class="ltable"><tr><td class="ar">ٱلشَّمْسُ</td><td>'+(ru?'«аш-шамсу» — солнце':'“ash-shamsu” — the sun')+'</td></tr>'+
+       '<tr><td class="ar">ٱلرَّحْمَٰنِ</td><td>'+(ru?'«ар-рахмāни»':'“ar-raḥmāni”')+'</td></tr>'+
+       '<tr><td class="ar">ٱلنَّاسِ</td><td>'+(ru?'«ан-нāси»':'“an-nāsi”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Запоминать списки не обязательно: всё видно по значкам. Если над ل стоит сукун — её читают. Если сукуна нет, а на следующей букве шадда — ل молчит. Сами названия пошли от слов «солнце» и «луна»: ٱلشَّمْس и ٱلْقَمَر.'
+                                  :'You need not memorise the lists: the marks show it. If ل carries a sukun, it is pronounced. If it has none and the next letter carries a shadda, the ل is silent. The names come from the words for sun and moon: ٱلشَّمْس and ٱلْقَمَر.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'ٱلشَّمْسُ', q:S.ui==='ru'?'Как читается?':'How is it read?', opts:['аль-шамсу','аш-шамсу','ашамсу','аль-самсу'], ok:1},
+     {ar:'ٱلْقَمَرُ', q:S.ui==='ru'?'Буква ل здесь:':'Here the letter ل is:', opts:['произносится','молчит'], ok:0},
+     {ar:'ٱلنَّاسِ', q:S.ui==='ru'?'Что подсказывает шадда на ن?':'What does the shadda on ن tell you?', opts:['ل молчит','ل читается','алиф долгий','ничего'], ok:0},
+     {ar:'ٱلرَّحْمَٰنِ', q:S.ui==='ru'?'Как читается?':'How is it read?', opts:['аль-рахмāни','ар-рахмāни','арахмāни','аль-рухмани'], ok:1}
+   ] },
+
+ { id:'l9', ru:['Та марбута','Буква, которая меняется при остановке'], en:['Ta marbuta','The letter that changes when you stop'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'В конце многих слов стоит буква ة — похожа на ه с двумя точками сверху. Её называют та марбута, «связанная та». Читается она по-разному в зависимости от того, останавливаетесь вы на этом слове или продолжаете.'
+                      :'Many words end in ة — it looks like ه with two dots above. It is called ta marbuta, the “tied ta”. How it is read depends on whether you stop on the word or read on.')+'</p>';
+     h += '<table class="ltable">'+
+       '<tr><td class="ar">رَحْمَةُ ٱللَّهِ</td><td>'+(ru?'читаем дальше — звучит «т»: «рахмату-ллāхи»':'reading on — it sounds as “t”: “raḥmatu-llāhi”')+'</td></tr>'+
+       '<tr><td class="ar">رَحْمَةْ</td><td>'+(ru?'останавливаемся — звучит «х»: «рахмах»':'stopping — it sounds as “h”: “raḥmah”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Обычная ت в конце слова так не меняется: она остаётся «т» и при остановке. Отличить легко — у та марбуты две точки стоят над кружком ه, а не над «корытцем».'
+                                  :'An ordinary ت at the end of a word does not change: it stays “t” even when you stop. They are easy to tell apart — ta marbuta puts its two dots over the round ه shape.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'رَحْمَةْ', q:S.ui==='ru'?'Останавливаемся на слове. Как звучит ة?':'You stop on the word. How does ة sound?', opts:['т','х','д','не звучит'], ok:1},
+     {ar:'رَحْمَةُ ٱللَّهِ', q:S.ui==='ru'?'Читаем слитно. Как звучит ة?':'Reading on. How does ة sound?', opts:['т','х','с','не звучит'], ok:0},
+     {ar:'ة', q:S.ui==='ru'?'Как называется эта буква?':'What is this letter called?', opts:['та марбута','ха','та мафтуха','даль'], ok:0}
+   ] },
+
+ { id:'l10', ru:['Остановка в конце слова','Что меняется, когда прерываешь чтение'], en:['Stopping at the end of a word','What changes when you break off'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'Арабское слово часто заканчивается короткой огласовкой или танвином. Но стоит остановиться — и окончание меняется. Три правила покрывают почти все случаи.'
+                      :'Arabic words often end in a short vowel or a tanween. The moment you stop, the ending changes. Three rules cover nearly every case.')+'</p>';
+     h += '<h3>'+(ru?'1. Короткая огласовка пропадает':'1. The short vowel drops')+'</h3>';
+     h += '<table class="ltable"><tr><td class="ar">نَسْتَعِينُ</td><td>'+(ru?'слитно «настаʿӣну» → с остановкой «настаʿӣн»':'joined “nastaʿīnu” → stopping “nastaʿīn”')+'</td></tr></table>';
+     h += '<h3>'+(ru?'2. Танвин «ан» превращается в долгое «ā»':'2. The tanween “an” becomes a long “ā”')+'</h3>';
+     h += '<table class="ltable"><tr><td class="ar">عَلِيمًا</td><td>'+(ru?'слитно «ʿалӣман» → с остановкой «ʿалӣмā»':'joined “ʿalīman” → stopping “ʿalīmā”')+'</td></tr></table>';
+     h += '<p>'+(ru?'А танвины «ун» и «ин» при остановке просто пропадают: سَمِيعٌ — «самӣʿ», عَلِيمٍ — «ʿалӣм».'
+                      :'The tanweens “un” and “in” simply drop: سَمِيعٌ — “samīʿ”, عَلِيمٍ — “ʿalīm”.')+'</p>';
+     h += '<h3>'+(ru?'3. Та марбута звучит как «х»':'3. Ta marbuta sounds as “h”')+'</h3>';
+     h += '<p>'+(ru?'Это правило из прошлого урока: رَحْمَةٌ при остановке читается «рахмах».'
+                      :'This is the rule from the previous lesson: رَحْمَةٌ read with a stop becomes “raḥmah”.')+'</p>';
+     h += '<div class="note">'+(ru?'Где останавливаться — подсказывают знаки остановки в тексте. Нажмите на любой из них в чтении Корана, и приложение объяснит, что он значит.'
+                                  :'Where to stop is shown by the pause marks in the text. Tap any of them in the reader and the app explains what it means.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'نَسْتَعِينُ', q:S.ui==='ru'?'Останавливаемся. Как прочитать?':'You stop. How do you read it?', opts:['настаʿӣну','настаʿӣн','настаʿӣна','настаʿӣни'], ok:1},
+     {ar:'عَلِيمًا', q:S.ui==='ru'?'Останавливаемся. Как прочитать?':'You stop. How do you read it?', opts:['ʿалӣман','ʿалӣмā','ʿалӣм','ʿалӣму'], ok:1},
+     {ar:'سَمِيعٌ', q:S.ui==='ru'?'Останавливаемся. Как прочитать?':'You stop. How do you read it?', opts:['самӣʿун','самӣʿ','самӣʿā','самӣʿин'], ok:1},
+     {ar:'رَحْمَةٌ', q:S.ui==='ru'?'Останавливаемся. Как прочитать?':'You stop. How do you read it?', opts:['рахматун','рахмат','рахмах','рахмā'], ok:2}
+   ] },
+
+ { id:'l11', ru:['Читаем «Аль-Фатиху»','Всё вместе на настоящей суре'], en:['Reading Al-Fatiha','Everything together on a real surah'],
+   body: () => {
+     const ru = S.ui==='ru';
+     let h = '<p>'+(ru?'Теперь в руках всё нужное: буквы, огласовки, соединение, танвин, сукун, шадда, мадд, хамза, артикль и остановки. Разберём первую суру слово за словом — в ней встречается почти всё изученное.'
+                      :'You now have everything you need: letters, vowels, joining, tanween, sukun, shadda, madd, hamza, the article and stopping. Let us go through the first surah word by word — nearly everything you have learned appears in it.')+'</p>';
+     h += '<table class="ltable">'+
+       '<tr><td class="ar">بِسْمِ ٱللَّهِ</td><td>'+(ru?'«бисмилляхи» — соединительная хамза в ٱللَّهِ пропадает':'“bismillāhi” — the joining hamza in ٱللَّهِ drops')+'</td></tr>'+
+       '<tr><td class="ar">ٱلرَّحْمَٰنِ</td><td>'+(ru?'«ар-рахмāни» — ر солнечная, ل молчит, малый алиф тянет «ā»':'“ar-raḥmāni” — ر is a sun letter, ل is silent, the small alef holds “ā”')+'</td></tr>'+
+       '<tr><td class="ar">ٱلْحَمْدُ</td><td>'+(ru?'«аль-хамду» — ح лунная, ل слышно, سْ с сукуном':'“al-ḥamdu” — ح is a moon letter, the ل is heard, مْ carries sukun')+'</td></tr>'+
+       '<tr><td class="ar">لِلَّهِ</td><td>'+(ru?'«лилляхи» — шадда на ل, держим букву дольше':'“lillāhi” — shadda on ل, hold the letter longer')+'</td></tr>'+
+       '<tr><td class="ar">رَبِّ ٱلْعَٰلَمِينَ</td><td>'+(ru?'«рабби-ль-ʿāламӣн» — шадда на ب, مَ тянется малым алифом':'“rabbi-l-ʿālamīn” — shadda on ب, the small alef holds “ā”')+'</td></tr>'+
+       '<tr><td class="ar">مَٰلِكِ يَوْمِ ٱلدِّينِ</td><td>'+(ru?'«мāлики яуми-д-дӣн» — د солнечная, ل молчит':'“māliki yawmi-d-dīn” — د is a sun letter, the ل is silent')+'</td></tr>'+
+       '<tr><td class="ar">إِيَّاكَ نَعْبُدُ</td><td>'+(ru?'«иййāка наʿбуду» — разделительная хамза, шадда на ي':'“iyyāka naʿbudu” — a cutting hamza, shadda on ي')+'</td></tr>'+
+       '<tr><td class="ar">ٱهْدِنَا</td><td>'+(ru?'с начала аята — «ихдинā», слитно с предыдущим — «-хдинā»':'at the start of a verse — “ihdinā”; joined to the word before — “-hdinā”')+'</td></tr></table>';
+     h += '<div class="note">'+(ru?'Откройте суру «Аль-Фатиха» в разделе «Коран», включите режим обучения и нажмите воспроизведение: слово будет подсвечиваться вместе с чтением. Слушайте и повторяйте вслух за чтецом — медленно, не догоняя.'
+                                  :'Open Al-Fatiha in the Quran tab, switch on learning mode and press play: each word lights up as it is recited. Listen and repeat aloud after the reciter — slowly, without rushing to keep up.')+'</div>';
+     h += '<div class="note">'+(ru?'На этом заканчивается азбука. Дальше — правила таджвида: они подсвечены цветом прямо в тексте, и нажатие на цветной участок открывает пояснение. Но произношение букв ставят с преподавателем: ни одно приложение не услышит, как вы читаете.'
+                                  :'That is the end of the alphabet course. Next come the tajweed rules: they are coloured in the text, and tapping a coloured part opens an explanation. But pronunciation is set with a teacher: no app can hear how you recite.')+'</div>';
+     return h;
+   },
+   quiz: () => [
+     {ar:'بِسْمِ ٱللَّهِ', q:S.ui==='ru'?'Как читается?':'How is it read?', opts:['бисми аллахи','бисмилляхи','бисм аллахи','би-исмилляхи'], ok:1},
+     {ar:'مَٰلِكِ يَوْمِ ٱلدِّينِ', q:S.ui==='ru'?'Буква ل в ٱلدِّينِ:':'The ل in ٱلدِّينِ is:', opts:['произносится','молчит'], ok:1},
+     {ar:'ٱلْحَمْدُ', q:S.ui==='ru'?'Почему здесь «ль» слышно?':'Why is the “l” heard here?', opts:['ح лунная буква','ح солнечная буква','так короче','случайно'], ok:0},
+     {ar:'إِيَّاكَ', q:S.ui==='ru'?'Что даёт шадда на ي?':'What does the shadda on ي give?', opts:['долгий гласный','удвоение буквы','остановку','ничего'], ok:1}
    ] }
 ];
 
