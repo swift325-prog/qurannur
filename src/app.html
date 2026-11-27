@@ -106,6 +106,28 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+.fhint{margin:8px 0 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.cont{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;margin-bottom:10px;
+  padding:13px 16px;border-radius:14px;border:1px solid var(--accent);background:var(--accent-soft);text-align:left}
+html[data-theme="dark"] .cont{background:var(--ayah-bg);border-color:#2f5d45}
+.clabel{font-size:12px;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
+html[data-theme="dark"] .clabel{color:#7fd1a6}
+.cwhere{font-size:16px;color:var(--ink)}
+.shdr{margin:16px 0 8px;font-size:13px;color:var(--muted)}
+.arow{display:flex;align-items:flex-start;gap:11px;width:100%;margin-bottom:8px;padding:12px 14px;
+  border-radius:14px;border:1px solid var(--line);background:var(--panel);text-align:left;color:var(--ink)}
+.abadge{flex:0 0 auto;padding:2px 8px;border-radius:8px;background:var(--accent-soft);color:var(--accent);
+  font-size:12px;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .abadge{background:var(--ayah-bg);color:#7fd1a6}
+.atexts{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.atexts b{font-size:14px;font-weight:600}
+.atexts span{font-size:13px;line-height:1.45;color:var(--muted)}
+.arm{flex:0 0 auto;width:26px;height:26px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center}
+.arm svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.bmb svg{fill:none}
+.bmb.on{color:var(--accent)}
+.bmb.on svg{fill:currentColor}
+html[data-theme="dark"] .bmb.on{color:#7fd1a6}
 .wq{color:#6B6256;font-size:.95em;margin:0 .14em;vertical-align:.08em;cursor:pointer}
 .wqbig{flex:0 0 26px;font-family:'Scheherazade New',serif;font-size:22px;color:#6B6256;text-align:center}
 html[data-theme="dark"] .wqbig{color:#BDB6A8}
@@ -343,6 +365,18 @@ const TJ = {
 };
 const I18N = {
   ru:{
+      mode:'Режим чтения',
+      modeLearn:'Обучение',
+      modeRead:'Чтение',
+      modeHint:'В режиме обучения включены цвета таджвида и подсветка слова при чтении вслух. В режиме чтения текст чистый, как в мусхафе. Знаки остановки и перевод остаются в обоих режимах.',
+      suras:'Суры',
+      bookmarks:'Закладки',
+      bmNone:'Закладок пока нет. Откройте аят и нажмите на флажок справа от его номера.',
+      continue:'Продолжить чтение',
+      ayah:'аят',
+      foundInText:'Найдено в тексте',
+      bmAdded:'Добавлено в закладки',
+      bmRemoved:'Убрано из закладок',
       wqAll:'Все знаки остановки',
       wqSrc:'Знаки взяты из текста Танзиль (вариант со знаками пауз) и расставлены по тем же словам. Пояснения даны кратко, для ориентира при чтении; тонкости вакфа разбирают с преподавателем.',
       tabDua:'Дуа',
@@ -412,6 +446,18 @@ const I18N = {
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
   en:{
+      mode:'Reading mode',
+      modeLearn:'Learning',
+      modeRead:'Reading',
+      modeHint:'Learning mode turns on tajweed colours and word-by-word highlighting during recitation. Reading mode shows the plain text, as in a mushaf. Pause marks and the translation stay in both modes.',
+      suras:'Surahs',
+      bookmarks:'Bookmarks',
+      bmNone:'No bookmarks yet. Open a verse and tap the flag next to its number.',
+      continue:'Continue reading',
+      ayah:'verse',
+      foundInText:'Found in the text',
+      bmAdded:'Bookmarked',
+      bmRemoved:'Bookmark removed',
       wqAll:'All pause marks',
       wqSrc:'The marks come from the Tanzil text (the variant with pause marks) and are placed at the same words. These notes are a short guide for reading; the finer points of waqf are learned with a teacher.',
       tabDua:'Duas',
@@ -481,6 +527,18 @@ const I18N = {
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
   ar:{
+      mode:'وضع القراءة',
+      modeLearn:'التعلّم',
+      modeRead:'القراءة',
+      modeHint:'في وضع التعلّم تظهر ألوان التجويد وتضاء الكلمة أثناء التلاوة. وفي وضع القراءة يظهر النص مجرّدًا كما في المصحف. وعلامات الوقف والترجمة باقية في الوضعين.',
+      suras:'السور',
+      bookmarks:'العلامات',
+      bmNone:'لا توجد علامات بعد. افتح آية واضغط على العلامة بجوار رقمها.',
+      continue:'متابعة القراءة',
+      ayah:'آية',
+      foundInText:'وُجد في النص',
+      bmAdded:'أُضيفت علامة',
+      bmRemoved:'أُزيلت العلامة',
       wqAll:'جميع علامات الوقف',
       wqSrc:'العلامات مأخوذة من نص تنزيل (النسخة التي فيها علامات الوقف) وموضوعة عند الكلمات نفسها. والشرح مختصر للاستئناس عند القراءة، ودقائق الوقف تُؤخذ عن المعلّم.',
       tabDua:'أدعية',
@@ -569,6 +627,8 @@ const S = {
   prHighLat: store.get('prHighLat','angle'),
   prSection: store.get('prSection','times'),
   duaCat: store.get('duaCat', null),
+  bm: store.get('bm', []),
+  qSec: store.get('qSec','suras'),
   lat: store.get('lat', null),
   lon: store.get('lon', null),
   city: store.get('city', null),
@@ -747,13 +807,119 @@ function legendSheet(){
 window.__legend = legendSheet;
 
 /* ================= list ================= */
+
+/* ---------- закладки, поиск по тексту, продолжение чтения ---------- */
+function bmKey(si, ai){ return si + ':' + ai; }
+function isBm(si, ai){ return S.bm.indexOf(bmKey(si, ai)) !== -1; }
+function toggleBm(si, ai){
+  const k = bmKey(si, ai), i = S.bm.indexOf(k);
+  if(i === -1) S.bm.unshift(k); else S.bm.splice(i, 1);
+  store.set('bm', S.bm);
+  return i === -1;
+}
+
+let SIDX = null;
+function normAr(x){
+  return x.replace(/[\u064B-\u0655\u0670\u0640\u06D6-\u06ED]/g, '')
+          .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
+          .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647');
+}
+function normRu(x){ return x.toLowerCase().replace(/\u0451/g, '\u0435'); }
+function buildIndex(){
+  if(SIDX) return SIDX;
+  const a = [], t = [];
+  for(let si = 0; si < ar.length; si++){
+    const ra = [], rt = [];
+    for(let ai = 0; ai < ar[si].length; ai++){
+      ra.push(normAr(ar[si][ai]));
+      rt.push(normRu((tr[si] && tr[si][ai]) || ''));
+    }
+    a.push(ra); t.push(rt);
+  }
+  SIDX = {a, t};
+  return SIDX;
+}
+const ARABIC_RE = /[\u0600-\u06FF]/;
+function searchAyahs(q, limit){
+  const idx = buildIndex(), out = [];
+  const arabic = ARABIC_RE.test(q);
+  const needle = arabic ? normAr(q) : normRu(q);
+  if(needle.length < (arabic ? 2 : 3)) return out;
+  const src = arabic ? idx.a : idx.t;
+  for(let si = 0; si < src.length; si++){
+    for(let ai = 0; ai < src[si].length; ai++){
+      const pos = src[si][ai].indexOf(needle);
+      if(pos !== -1){
+        out.push([si, ai, arabic ? -1 : pos]);
+        if(out.length >= limit) return out;
+      }
+    }
+  }
+  return out;
+}
+function snippet(si, ai, pos, len){
+  const text = (tr[si] && tr[si][ai]) || '';
+  if(pos < 0 || !text) return text.slice(0, 120);
+  const from = Math.max(0, pos - 45);
+  return (from ? '\u2026' : '') + text.slice(from, pos + len + 75) + '\u2026';
+}
+function ayahRow(si, ai, sub){
+  const s = surahs[si];
+  const b = document.createElement('button');
+  b.className = 'arow';
+  b.innerHTML = '<span class="abadge"></span><span class="atexts"><b></b><span></span></span>';
+  b.querySelector('.abadge').textContent = s[0] + ':' + (ai + 1);
+  b.querySelector('b').textContent = s[1];
+  b.querySelector('.atexts span').textContent = sub || '';
+  b.onclick = () => openSurah(si, ai);
+  return b;
+}
+function renderBookmarks(){
+  const box = $('surahList'); box.innerHTML = '';
+  if(!S.bm.length){ box.innerHTML = '<div class="empty">'+t('bmNone')+'</div>'; return; }
+  const frag = document.createDocumentFragment();
+  for(const k of S.bm){
+    const [si, ai] = k.split(':').map(Number);
+    if(!ar[si] || !ar[si][ai]) continue;
+    const row = ayahRow(si, ai, ((tr[si] && tr[si][ai]) || '').slice(0, 110));
+    const x = document.createElement('button');
+    x.className = 'arm'; x.setAttribute('aria-label', 'remove');
+    x.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    x.onclick = ev => { ev.stopPropagation(); toggleBm(si, ai); renderBookmarks(); };
+    row.appendChild(x);
+    frag.appendChild(row);
+  }
+  box.appendChild(frag);
+}
+function continueCard(){
+  const last = store.get('last', null);
+  if(!last || !surahs[last.s]) return null;
+  const s = surahs[last.s];
+  const b = document.createElement('button');
+  b.className = 'cont';
+  b.innerHTML = '<span class="clabel"></span><span class="cwhere"></span>';
+  b.querySelector('.clabel').textContent = t('continue');
+  b.querySelector('.cwhere').textContent = s[1] + ' \u00B7 ' + t('ayah') + ' ' + (last.a + 1);
+  b.onclick = () => openSurah(last.s, last.a);
+  return b;
+}
+function showQSection(sec){
+  S.qSec = sec; store.set('qSec', sec);
+  document.querySelectorAll('#qSeg button').forEach(b => b.classList.toggle('on', b.dataset.q === sec));
+  const sb = $('qSearch'); if(sb) sb.hidden = sec !== 'suras';
+  if(sec === 'bm') renderBookmarks(); else renderList($('q').value);
+}
+
 function renderList(filter){
   if(S.surah === null && S.lesson === null && $('btnBack')) $('btnBack').hidden = true;
+  if(S.qSec === 'bm' && !(filter||'').trim()){ renderBookmarks(); return; }
   const box = $('surahList'); box.innerHTML='';
   const f = (filter||'').trim().toLowerCase();
   const items = surahs.filter(s => !f || String(s[0])===f || s[1].toLowerCase().includes(f) || s[2].includes(f));
-  if(!items.length){ box.innerHTML = '<div class="empty">'+t('nothing')+'</div>'; return; }
+  const hits = f ? searchAyahs(filter.trim(), 60) : [];
+  if(!items.length && !hits.length){ box.innerHTML = '<div class="empty">'+t('nothing')+'</div>'; return; }
   const frag = document.createDocumentFragment();
+  if(!f){ const c = continueCard(); if(c) frag.appendChild(c); }
   for(const s of items){
     const b = document.createElement('button'); b.className='srow';
     b.innerHTML = '<span class="num">'+s[0]+'</span>'+
@@ -763,6 +929,13 @@ function renderList(filter){
     b.querySelector('.sar').textContent = s[2];
     b.onclick = () => openSurah(s[0]-1, 0);
     frag.appendChild(b);
+  }
+  if(hits.length){
+    const h = document.createElement('div');
+    h.className = 'shdr';
+    h.textContent = t('foundInText') + ': ' + hits.length + (hits.length >= 60 ? '+' : '');
+    frag.appendChild(h);
+    for(const [si, ai, pos] of hits) frag.appendChild(ayahRow(si, ai, snippet(si, ai, pos, filter.trim().length)));
   }
   box.appendChild(frag);
 }
@@ -786,6 +959,7 @@ function openSurah(si, ai){
       '<div class="ayah-top"><span class="badge">'+(S.ui==='ar' ? arNum(s[0])+':'+arNum(i+1) : s[0]+':'+(i+1))+'</span><span class="sp"></span>'+
       '<button class="mini" data-act="play" data-i="'+i+'" aria-label="play"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>'+
       '<button class="mini" data-act="copy" data-i="'+i+'" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>'+
+      '<button class="mini bmb'+(isBm(si,i)?' on':'')+'" data-act="bm" data-i="'+i+'" aria-label="bookmark"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1z"/></svg></button>'+
       '</div><div class="ar"></div>'+
       (S.showTr?'<div class="tr'+(meta.rtl?' rtl':'')+'"></div>':'')+'</div>';
   }
@@ -817,6 +991,11 @@ function openSurah(si, ai){
     const b = e.target.closest('button[data-act]'); if(!b) return;
     const i = +b.dataset.i;
     if(b.dataset.act==='play'){ S.ayah=i; play(true); }
+    else if(b.dataset.act==='bm'){
+      const on = toggleBm(si, i);
+      b.classList.toggle('on', on);
+      flash(t(on ? 'bmAdded' : 'bmRemoved'));
+    }
     else {
       const txt = ar[si][i]+'\n\n'+((tr[si]&&tr[si][i])||'')+'\n\n('+s[1]+' '+s[0]+':'+(i+1)+')';
       navigator.clipboard.writeText(txt).then(()=>flash(t('copied'))).catch(()=>{});
@@ -838,6 +1017,7 @@ function backToList(){
     if(S.tab === 'lessons' && $('paneLessons')) $('paneLessons').innerHTML = renderLessons();
     if(S.tab === 'namaz' && $('paneNamaz')) renderPrayer();
     if(S.tab === 'dua' && $('paneDua')) renderDuas();
+    if(S.tab === 'quran'){ if(S.qSec === 'bm') renderBookmarks(); else renderList($('q') ? $('q').value : ''); }
     return;
   }
   S.surah = null;
@@ -845,6 +1025,7 @@ function backToList(){
   $('btnBack').hidden = true; $('player').hidden = true;
   $('title').firstChild.textContent = 'Quran Nur';
   $('subtitle').textContent = t('appsub');
+  if(S.qSec === 'bm') renderBookmarks(); else renderList($('q') ? $('q').value : '');
 }
 
 function highlight(scroll){
@@ -1010,10 +1191,25 @@ function initSheetUX(){
   head.addEventListener('touchend', end); head.addEventListener('touchcancel', end);
 }
 
+function readMode(){
+  if(S.tajweed && S.wordSync) return 'learn';
+  if(!S.tajweed && !S.wordSync) return 'read';
+  return '';   // настройки выставлены вручную — ни один режим не подсвечен
+}
+function setReadMode(m){
+  S.tajweed = (m === 'learn');
+  S.wordSync = (m === 'learn');
+  store.set('tajweed', S.tajweed); store.set('wordSync', S.wordSync);
+  if(S.tajweed) ensureTajweed();
+  if(S.wordSync) ensureTimings();
+}
 function settingsSheet(){
   const seg = (items, cur) => items.map(([v,l])=>'<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+l+'</button>').join('');
   openSheet(
     '<h2>'+t('settings')+'</h2>'+
+    '<div class="fld"><label>'+t('mode')+'</label><div class="seg" id="segMode">'+
+      seg([['learn',t('modeLearn')],['read',t('modeRead')]], readMode())+'</div>'+
+      '<p class="fhint">'+t('modeHint')+'</p></div>'+
     '<div class="fld"><label>'+t('uiLang')+'</label><div class="seg" id="segUi">'+
       seg([['ru','Русский'],['en','English'],['ar','العربية']], S.ui)+'</div></div>'+
     '<div class="fld"><label>'+t('translation')+'</label><select id="selTr">'+
@@ -1042,6 +1238,13 @@ function settingsSheet(){
       S[key] = num? +b.dataset.v : b.dataset.v; store.set(key, S[key]);
       el.querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b));
       after && after(); };
+  };
+  const segModeEl = $('segMode');
+  if(segModeEl) segModeEl.onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    setReadMode(b.dataset.v);
+    settingsSheet();
+    if(S.surah !== null) openSurah(S.surah, S.ayah);
   };
   bindSeg('segAr','arSize',true,applyVars);
   bindSeg('segTrS','trSize',true,applyVars);
@@ -1907,11 +2110,17 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   }
   $('viewList').innerHTML =
     '<div class="tabs"><button data-tab="quran" class="on" id="tabQ"></button><button data-tab="namaz" id="tabN"></button><button data-tab="dua" id="tabD"></button><button data-tab="lessons" id="tabL"></button></div>'+
-    '<div id="paneQuran"><div class="search"><input id="q" type="search" autocomplete="off"></div><div class="list" id="surahList"></div></div>'+
+    '<div id="paneQuran">'+
+      '<div class="pseg" id="qSeg"><button data-q="suras" class="on"></button><button data-q="bm"></button></div>'+
+      '<div class="search" id="qSearch"><input id="q" type="search" autocomplete="off"></div>'+
+      '<div class="list" id="surahList"></div></div>'+
     '<div id="paneNamaz" hidden></div>'+
     '<div id="paneDua" hidden></div>'+
     '<div id="paneLessons" hidden></div>';
   $('tabQ').textContent = t('tabQuran');
+  $('qSeg').children[0].textContent = t('suras');
+  $('qSeg').children[1].textContent = t('bookmarks');
+  $('qSeg').onclick = e => { const b = e.target.closest('button[data-q]'); if(b) showQSection(b.dataset.q); };
   $('tabN').textContent = t('tabNamaz');
   $('tabD').textContent = t('tabDua');
   $('tabL').textContent = t('tabLessons');

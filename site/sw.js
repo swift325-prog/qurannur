@@ -1,7 +1,7 @@
 /* Quran Nur — offline cache.
    Text, translations, tajweed and timings are cached; audio is always taken
    from the network so the cache does not fill up with hundreds of megabytes. */
-const CACHE = 'qurannur-v14';
+const CACHE = 'qurannur-v16';
 const SHELL = [
   './',
   'index.html',

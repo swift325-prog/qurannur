@@ -203,5 +203,40 @@ console.log('после «В Коране»:', d.getElementById('title').firstCh
             '| аятов на экране:', d.querySelectorAll('#viewRead .ayah').length);
 console.log('ERRORS6:', errors.length ? errors.slice(0,6) : 'none');
 
+
+// --- закладки, поиск, продолжение
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 200));
+d.getElementById('tabQ').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+console.log('карточка продолжения:', (d.querySelector('.cont .cwhere')||{textContent:'нет'}).textContent);
+// поиск по переводу
+const qi = d.getElementById('q');
+qi.value = 'милосерд'; qi.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 900));
+console.log('поиск «милосерд»:', (d.querySelector('.shdr')||{textContent:'нет заголовка'}).textContent,
+            '| первый:', (d.querySelector('.arow .abadge')||{textContent:'—'}).textContent);
+// поиск по арабскому
+qi.value = 'الرحمن'; qi.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 900));
+console.log('поиск по-арабски:', (d.querySelector('.shdr')||{textContent:'нет'}).textContent,
+            '| первый:', (d.querySelector('.arow .abadge')||{textContent:'—'}).textContent);
+qi.value = ''; qi.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+// закладка
+d.querySelectorAll('.srow')[1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 400));
+const bmBtn = d.querySelector('#a0 .bmb');
+bmBtn.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 200));
+console.log('закладка поставлена:', bmBtn.classList.contains('on'));
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+[...d.querySelectorAll('#qSeg button')].find(b=>b.dataset.q==='bm').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+console.log('в закладках:', d.querySelectorAll('#surahList .arow').length,
+            '| первая:', (d.querySelector('#surahList .arow .abadge')||{textContent:'—'}).textContent);
+console.log('ERRORS7:', errors.length ? errors.slice(0,6) : 'none');
+
 console.log("DONE");
 process.exit(0);
