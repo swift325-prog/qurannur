@@ -438,7 +438,7 @@ const I18N = {
       qNote:'Пока компас выключен, стрелка показывает угол от севера — сверьтесь с обычным компасом. При включённом компасе телефон держите горизонтально, подальше от металла и магнитов: датчик легко сбивается. Если сомневаетесь, ориентируйтесь по углу в градусах.',
       qDenied:'Доступ к компасу не разрешён',
       qNoSensor:'Компас на этом устройстве недоступен — пользуйтесь углом в градусах',
-      appsub:'Коран · чтение и слушание',search:'Поиск суры',settings:'Настройки',sources:'Источники',
+      appsub:'Коран · чтение и слушание',search:'Поиск: сура, аят, слово в переводе',settings:'Настройки',sources:'Источники',
       ayahs:'аятов',mecca:'Мекканская',medina:'Мединская',uiLang:'Язык интерфейса',translation:'Перевод',
       showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
       auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Автоматически следующий аят',
@@ -519,7 +519,7 @@ const I18N = {
       qNote:'While the compass is off, the arrow shows the angle from north — check it against an ordinary compass. With the compass on, hold the phone flat and away from metal and magnets: the sensor is easily thrown off. When in doubt, go by the angle in degrees.',
       qDenied:'Compass access was not granted',
       qNoSensor:'No compass on this device — use the angle in degrees',
-      appsub:'Quran · read and listen',search:'Search surah',settings:'Settings',sources:'Sources',
+      appsub:'Quran · read and listen',search:'Search: surah, verse, word in the translation',settings:'Settings',sources:'Sources',
       ayahs:'ayahs',mecca:'Meccan',medina:'Medinan',uiLang:'Interface language',translation:'Translation',
       showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
       auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Auto-advance to next ayah',
@@ -600,7 +600,7 @@ const I18N = {
       qNote:'ما دامت البوصلة مطفأة فالسهم يبيّن الزاوية من الشمال — قارنها ببوصلة عادية. وعند تشغيلها أمسك الهاتف أفقيًا بعيدًا عن المعادن والمغناطيس، فالحسّاس يضطرب بسهولة. وإذا شككت فاعتمد الزاوية بالدرجات.',
       qDenied:'لم يُسمح بالوصول إلى البوصلة',
       qNoSensor:'لا توجد بوصلة في هذا الجهاز — اعتمد الزاوية بالدرجات',
-      appsub:'القرآن · قراءة وسماع',search:'ابحث عن سورة',settings:'الإعدادات',sources:'المصادر',
+      appsub:'القرآن · قراءة وسماع',search:'بحث: سورة أو آية أو كلمة في الترجمة',settings:'الإعدادات',sources:'المصادر',
       ayahs:'آية',mecca:'مكية',medina:'مدنية',uiLang:'لغة الواجهة',translation:'الترجمة',
       showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
       auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
@@ -1026,6 +1026,7 @@ function backToList(){
   $('title').firstChild.textContent = 'Quran Nur';
   $('subtitle').textContent = t('appsub');
   if(S.qSec === 'bm') renderBookmarks(); else renderList($('q') ? $('q').value : '');
+  window.scrollTo(0, 0);
 }
 
 function highlight(scroll){
