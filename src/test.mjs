@@ -72,6 +72,8 @@ console.log('first span rule:', spans[0] && spans[0].dataset.rule, '| text:', sp
 const plain = [...d.querySelectorAll('#viewRead .ayah .ar')].map(n => {
   const c = n.cloneNode(true); c.querySelectorAll('.aend').forEach(x=>x.remove()); return c.textContent; }).join('|');
 console.log('медальон конца аята:', (d.querySelector('#viewRead .ayah .aend')||{textContent:'нет'}).textContent);
+console.log('знаков остановки на экране:', d.querySelectorAll('#viewRead .wq').length,
+            '| пример:', (d.querySelector('#viewRead .wq')||{textContent:'нет'}).textContent);
 console.log('text intact after colouring:', plain.split('|')[0]);
 spans[0] && spans[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 120));

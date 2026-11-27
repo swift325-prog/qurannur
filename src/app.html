@@ -106,6 +106,8 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+.wq{color:var(--muted);font-size:.78em;margin:0 .08em;vertical-align:.12em}
+.wq.sj{color:#C8A24A;font-size:.9em}
 .aend{display:inline-block;min-width:1.65em;height:1.65em;line-height:1.6em;margin:0 .25em;
   padding:0 .12em;border:1.5px solid var(--accent);border-radius:50%;box-shadow:0 0 0 2px var(--panel),0 0 0 3.2px var(--accent);
   font-family:'Scheherazade New',serif;font-size:.62em;text-align:center;color:var(--accent);
@@ -597,9 +599,10 @@ function ayahEnd(n){ return '<span class="aend" aria-hidden="true">'+arNum(n)+'<
 
 function arabicHTML(si, ai){
   const text = ar[si][ai];
-  if(!tj) return wordsPlain(text);
-  if(!S.tajweed) return wordsHTML(text, []);
-  return wordsHTML(text, (tj.data[si] && tj.data[si][ai]) || []);
+  const marks = waqfFor(si, ai);
+  if(!tj) return wordsPlain(text, marks);
+  if(!S.tajweed) return wordsHTML(text, [], marks);
+  return wordsHTML(text, (tj.data[si] && tj.data[si][ai]) || [], marks);
 }
 function runsHTML(text, runs, from, to){
   from = from||0; to = (to===undefined) ? text.length : to;
@@ -620,22 +623,29 @@ function wordBounds(text){
   while((m = re.exec(text))) out.push([m.index, m.index + m[0].length]);
   return out;
 }
-function wordsHTML(text, runs){
+function waqfHTML(marks, i){
+  if(!marks || !marks[i]) return '';
+  return marks[i].map(function(ch){
+    return '<span class="wq'+(ch==='\u06E9'?' sj':'')+'">'+esc(ch)+'</span>'; }).join('');
+}
+function wordsHTML(text, runs, marks){
   const words = wordBounds(text);
   let out='', pos=0;
   words.forEach((wr, i) => {
     if(wr[0] > pos) out += esc(text.slice(pos, wr[0]));
     out += '<span class="w" data-w="'+i+'">' + (tj ? runsHTML(text, runs, wr[0], wr[1]) : esc(text.slice(wr[0], wr[1]))) + '</span>';
+    out += waqfHTML(marks, i);
     pos = wr[1];
   });
   return out + esc(text.slice(pos));
 }
-function wordsPlain(text){
+function wordsPlain(text, marks){
   const words = wordBounds(text);
   let out='', pos=0;
   words.forEach((wr, i) => {
     if(wr[0] > pos) out += esc(text.slice(pos, wr[0]));
     out += '<span class="w" data-w="'+i+'">'+esc(text.slice(wr[0], wr[1]))+'</span>';
+    out += waqfHTML(marks, i);
     pos = wr[1];
   });
   return out + esc(text.slice(pos));
@@ -643,6 +653,19 @@ function wordsPlain(text){
 function bismHTML(){
   if(!tj) return BISM;
   return S.tajweed ? runsHTML(tj.bism, tj.bismRuns) : esc(tj.bism);
+}
+let wq = null;
+async function ensureWaqf(){
+  if(wq) return;
+  try{ wq = await getJSON('waqf'); }catch(e){ wq = {}; }
+}
+function waqfFor(si, ai){
+  if(!wq) return null;
+  const list = wq[(si+1)+':'+(ai+1)];
+  if(!list) return null;
+  const m = {};
+  for(const pair of list){ (m[pair[0]] = m[pair[0]] || []).push(pair[1]); }
+  return m;
 }
 async function ensureTajweed(){
   if(tj || !S.tajweed) return;
@@ -987,6 +1010,7 @@ function sourcesSheet(){
    '<p><b>Переводы смыслов</b><br>Русский — Абу Адель, английский — M. M. Pickthall. Тексты взяты с Tanzil.net и публикуются без изменений. Переводы Tanzil разрешены к использованию в некоммерческих целях: это приложение бесплатное, без рекламы, без платных функций и без сбора данных.</p>'+
    '<p><b>Чтение</b><br>Аудио — EveryAyah.com. Права на записи принадлежат чтецам и правообладателям записей.</p>'+
    '<p><b>Разметка</b><br>Правила таджвида — проект quran-tajweed; тайминги слов — проект quran-align. Оба набора данных под лицензией CC BY 4.0, автор Collin Fair.</p>'+
+   '<p><b>Знаки остановки</b><br>Знаки вакфа и саджды взяты из варианта текста Танзиль со знаками пауз и расставлены по тем же словам. Сам текст не изменён.</p>'+
    '<p><b>Времена намаза и кибла</b><br>Считаются на вашем устройстве: положение солнца — по алгоритму PrayTimes, кибла — по дуге большого круга. Внешние сервисы не используются. Список городов — GeoNames (CC BY 4.0), русские названия городов России — проект ru-cities. Место хранится только в вашем браузере.</p>'+
    '<p><b>О приложении</b><br>Садака-проект. Без рекламы, без платных функций, без сбора данных и аналитики. Настройки и место чтения хранятся только в вашем браузере.</p>'+
    '<p>Перевод — это передача смыслов, а не Коран. Слово Аллаха — только арабский текст.</p>'+
@@ -1799,7 +1823,18 @@ document.addEventListener('keydown', e => {
 });
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  const hadSW = !!navigator.serviceWorker.controller;
+  let swReloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if(!hadSW || swReloaded) return;
+    swReloaded = true; location.reload();
+  });
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').then(reg => {
+      reg.update().catch(()=>{});
+      setInterval(() => reg.update().catch(()=>{}), 60*60*1000);
+    }).catch(()=>{});
+  });
 }
 
 (async function init(){
@@ -1808,6 +1843,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   try{
     [surahs, ar, tr] = await Promise.all([getJSON('surahs'), getJSON('ar'), getJSON(S.tr)]);
     await ensureTajweed();
+    await ensureWaqf();
   }catch(e){
     $('viewList').innerHTML = '<div class="empty">Не удалось загрузить данные.</div>'; return;
   }
