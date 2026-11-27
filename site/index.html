@@ -19,7 +19,7 @@
 :root{
   --bg:#FBFAF6; --panel:#FFFFFF; --ink:#1B1A17; --muted:#7A766C; --line:#E7E3D8;
   --accent:#0F5132; --accent-soft:#E8F1EC; --ayah-bg:#F3F8F5; --word-bg:#D6EFE0; --shadow:0 1px 2px rgba(20,18,12,.05),0 8px 24px rgba(20,18,12,.05);
-  --ar-size:30px; --tr-size:16px;
+  --ar-size:34px; --tr-size:18px;
 }
 html[data-theme="dark"]{
   --bg:#121210; --panel:#1A1A17; --ink:#EDEAE2; --muted:#9A958A; --line:#2A2A26;
@@ -39,7 +39,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bar h1{font-size:17px;font-weight:600;margin:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar .sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 [hidden]{display:none !important}
-.ico{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
 .ico:hover{background:var(--accent-soft)}
 .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -74,7 +74,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
        border-radius:999px;padding:3px 9px}
 
 .ayah-top .sp{flex:1}
-.mini{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;color:var(--muted)}
+.mini{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--muted)}
 .mini:hover{background:var(--bg);color:var(--accent)}
 .mini svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ar{font-family:"Scheherazade New",serif;direction:rtl;text-align:right;font-size:var(--ar-size);
@@ -107,6 +107,10 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
 .lbig{font-family:'Scheherazade New',serif;font-size:27px;line-height:1.9;direction:rtl;text-align:center;margin:8px 0;letter-spacing:.04em}
+.bigrow{display:block;width:100%;text-align:left;margin-top:10px;padding:16px 16px;border-radius:14px;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px}
+.bigrow.on{border-color:var(--accent);color:var(--accent)}
+html[data-theme="dark"] .bigrow.on{border-color:#7fd1a6;color:#7fd1a6}
 .hzbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;
   padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
 .hzn{font-size:13px;color:var(--muted)}
@@ -118,6 +122,7 @@ html[data-theme="dark"] .hzb.on{color:#7fd1a6}
 .hzst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;
   padding:10px 14px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px}
 html[data-theme="dark"] .hzst{background:#1d3f2e;color:#cfe9db}
+.hzbtns{display:flex;gap:8px;flex:none}
 .hzst button{padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.5);background:none;color:inherit;font-size:13px}
 .hzhide .ayah .ar{filter:blur(8px);cursor:pointer}
 .hzfirst .ayah .ar .w ~ .w{filter:blur(8px)}
@@ -188,7 +193,7 @@ html[data-theme="dark"] .dbtn.on{color:#10281b}
 
 /* намаз и кибла */
 .pseg{display:flex;gap:6px;padding:10px 14px 2px;max-width:760px;margin:0 auto}
-.pseg button{flex:1;padding:9px 10px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14px;color:var(--ink)}
+.pseg button{flex:1;padding:13px 10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:15px;color:var(--ink)}
 .pseg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 html[data-theme="dark"] .pseg button.on{color:#10281b}
 .pcard{max-width:760px;margin:12px auto;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
@@ -276,10 +281,10 @@ html[data-theme="dark"] .qfringe line{stroke:#7fd1a6}
 .sheet h2{font-size:17px}
 .fld{padding:12px 0;border-bottom:1px solid var(--line)}
 .fld:last-child{border-bottom:0}
-.fld label{display:block;font-size:13px;color:var(--muted);margin-bottom:7px}
+.fld label{display:block;font-size:14.5px;color:var(--muted);margin-bottom:7px}
 .fld select{width:100%;padding:11px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
-.seg button{padding:9px 13px;border-radius:11px;border:1px solid var(--line);background:var(--panel);font-size:14px}
+.seg button{padding:13px 16px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:15px}
 .seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 html[data-theme="dark"] .seg button.on{color:#10281b}
 .row2{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -292,7 +297,7 @@ html[data-theme="dark"] .seg button.on{color:#10281b}
 .src p{margin:0 0 12px}
 .src a{color:var(--accent)}
 .tabs{display:flex;gap:6px;padding:12px 14px 0}
-.tabs button{flex:1;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:14.5px;font-weight:500}
+.tabs button{flex:1;padding:14px 8px;border-radius:13px;border:1px solid var(--line);background:var(--panel);font-size:15.5px;font-weight:500}
 .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 html[data-theme="dark"] .tabs button.on{color:#10281b}
 .lcard{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);text-align:left;width:100%}
@@ -405,9 +410,9 @@ const I18N = {
       open:'Открыть',
       pageBad:'Страница с 1 по 604',
       pagesFail:'Разметка страниц не загрузилась',
-      mode:'Режим чтения',
-      modeLearn:'Обучение',
-      modeRead:'Чтение',
+      mode:'Как показывать текст',
+      modeLearn:'Учусь читать',
+      modeRead:'Умею читать',
       modeHint:'В режиме обучения включены цвета таджвида и подсветка слова при чтении вслух. В режиме чтения текст чистый, как в мусхафе. Знаки остановки и перевод остаются в обоих режимах.',
       suras:'Суры',
       bookmarks:'Закладки',
@@ -417,6 +422,9 @@ const I18N = {
       foundInText:'Найдено в тексте',
       bmAdded:'Добавлено в закладки',
       bmRemoved:'Убрано из закладок',
+      more:'Ещё',moreSettings:'Другие настройки',copyAyah:'Скопировать аят',
+      bmOn:'Добавить в закладки',bmOff:'Убрать из закладок',
+      hzOn:'Отметить: выучил',hzOff:'Снять отметку «выучил»',hzTune:'Настроить',
       learned:'выучено',
       hzTrain:'Заучивание',
       hzTitle:'Заучивание отрывка',
@@ -471,11 +479,11 @@ const I18N = {
       prTomorrow:'завтра',
       prHlNote:'На вашей широте солнце не опускается достаточно низко, поэтому фаджр и иша рассчитаны по выбранному правилу для высоких широт, а не по углу солнца. Это общепринятое приближение, но муфтии расходятся в выборе правила — уточните у своей общины.',
       prAsrNote:'Солнце сегодня поднимается слишком низко, аср по тени не определяется.',
-      prMethod:'Метод расчёта',
-      prMadhab:'Аср',
+      prMethod:'По какому расчёту считать',
+      prMadhab:'Когда наступает аср',
       prStd:'Шафиитский',
       prHanafi:'Ханафитский',
-      prHighLat:'Правило для высоких широт',
+      prHighLat:'Если летом нет полной темноты',
       prHlAngle:'По углу',
       prHlSeventh:'1/7 ночи',
       prHlMiddle:'Середина ночи',
@@ -497,11 +505,11 @@ const I18N = {
       qNote:'Пока компас выключен, стрелка показывает угол от севера — сверьтесь с обычным компасом. При включённом компасе телефон держите горизонтально, подальше от металла и магнитов: датчик легко сбивается. Если сомневаетесь, ориентируйтесь по углу в градусах.',
       qDenied:'Доступ к компасу не разрешён',
       qNoSensor:'Компас на этом устройстве недоступен — пользуйтесь углом в градусах',
-      appsub:'Коран · чтение и слушание',search:'Поиск: сура, аят, слово в переводе',settings:'Настройки',sources:'Источники',
+      appsub:'Коран · чтение и слушание',search:'Найти суру или слово',settings:'Настройки',sources:'Источники',
       ayahs:'аятов',mecca:'Мекканская',medina:'Мединская',uiLang:'Язык интерфейса',translation:'Перевод',
       showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
-      auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Автоматически следующий аят',
-      repeat:'Повторять каждый аят',times:'раз',off:'нет',continue:'Продолжить',copy:'Скопировать',copied:'Скопировано',tajweed:'Правила таджвида (цветом)',wordSync:'Подсвечивать слово при чтении',legend:'Что значат цвета',
+      auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Сразу читать следующий аят',
+      repeat:'Повторять каждый аят',times:'раз',off:'нет',continue:'Продолжить',copy:'Скопировать',copied:'Скопировано',tajweed:'Раскрашивать буквы по правилам чтения',wordSync:'Подсвечивать слово, которое читают',legend:'Что значит каждый цвет',
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
   en:{
@@ -514,9 +522,9 @@ const I18N = {
       open:'Open',
       pageBad:'Page from 1 to 604',
       pagesFail:'Page data could not be loaded',
-      mode:'Reading mode',
-      modeLearn:'Learning',
-      modeRead:'Reading',
+      mode:'How to show the text',
+      modeLearn:'I am learning',
+      modeRead:'I can read',
       modeHint:'Learning mode turns on tajweed colours and word-by-word highlighting during recitation. Reading mode shows the plain text, as in a mushaf. Pause marks and the translation stay in both modes.',
       suras:'Surahs',
       bookmarks:'Bookmarks',
@@ -526,6 +534,9 @@ const I18N = {
       foundInText:'Found in the text',
       bmAdded:'Bookmarked',
       bmRemoved:'Bookmark removed',
+      more:'More',moreSettings:'Other settings',copyAyah:'Copy the ayah',
+      bmOn:'Add a bookmark',bmOff:'Remove the bookmark',
+      hzOn:'Mark as memorised',hzOff:'Remove the memorised mark',hzTune:'Adjust',
       learned:'memorised',
       hzTrain:'Memorise',
       hzTitle:'Memorise a passage',
@@ -580,11 +591,11 @@ const I18N = {
       prTomorrow:'tomorrow',
       prHlNote:'At your latitude the sun does not dip low enough, so Fajr and Isha are derived from the selected high-latitude rule rather than a sun angle. This is a widely used approximation, but scholars differ on which rule to apply — check with your local community.',
       prAsrNote:'The sun stays too low today for the Asr shadow to be determined.',
-      prMethod:'Calculation method',
-      prMadhab:'Asr',
+      prMethod:'Which calculation to use',
+      prMadhab:'When Asr begins',
       prStd:'Standard',
       prHanafi:'Hanafi',
-      prHighLat:'High-latitude rule',
+      prHighLat:'If summer nights never get dark',
       prHlAngle:'Angle-based',
       prHlSeventh:'1/7 of night',
       prHlMiddle:'Middle of night',
@@ -606,11 +617,11 @@ const I18N = {
       qNote:'While the compass is off, the arrow shows the angle from north — check it against an ordinary compass. With the compass on, hold the phone flat and away from metal and magnets: the sensor is easily thrown off. When in doubt, go by the angle in degrees.',
       qDenied:'Compass access was not granted',
       qNoSensor:'No compass on this device — use the angle in degrees',
-      appsub:'Quran · read and listen',search:'Search: surah, verse, word in the translation',settings:'Settings',sources:'Sources',
+      appsub:'Quran · read and listen',search:'Find a surah or a word',settings:'Settings',sources:'Sources',
       ayahs:'ayahs',mecca:'Meccan',medina:'Medinan',uiLang:'Interface language',translation:'Translation',
       showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
-      auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Auto-advance to next ayah',
-      repeat:'Repeat each ayah',times:'times',off:'off',continue:'Continue',copy:'Copy',copied:'Copied',tajweed:'Tajweed rules (coloured)',wordSync:'Highlight the word being recited',legend:'What the colours mean',
+      auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Go straight to the next ayah',
+      repeat:'Repeat each ayah',times:'times',off:'off',continue:'Continue',copy:'Copy',copied:'Copied',tajweed:'Colour the letters by reading rules',wordSync:'Highlight the word being recited',legend:'What the colours mean',
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
   ar:{
@@ -635,6 +646,9 @@ const I18N = {
       foundInText:'وُجد في النص',
       bmAdded:'أُضيفت علامة',
       bmRemoved:'أُزيلت العلامة',
+      more:'المزيد',moreSettings:'إعدادات أخرى',copyAyah:'نسخ الآية',
+      bmOn:'إضافة علامة',bmOff:'إزالة العلامة',
+      hzOn:'تعليم كمحفوظ',hzOff:'إزالة علامة الحفظ',hzTune:'تعديل',
       learned:'محفوظ',
       hzTrain:'الحفظ',
       hzTitle:'حفظ مقطع',
@@ -729,8 +743,8 @@ const S = {
   ui: store.get('ui','ru'),
   tr: (function(){ const v = store.get('tr','ru-abuadel'); return (v==='ru-abuadel'||v==='en-pickthall') ? v : 'ru-abuadel'; })(),
   showTr: store.get('showTr',true),
-  arSize: store.get('arSize',30),
-  trSize: store.get('trSize',16),
+  arSize: store.get('arSize',34),
+  trSize: store.get('trSize',18),
   theme: store.get('theme','auto'),
   reciter: store.get('reciter','Alafasy_128kbps'),
   wordSync: store.get('wordSync',true),
@@ -1130,9 +1144,7 @@ function ayahNode(si, ai){
   return '<div class="ayah" id="a'+si+'_'+ai+'" data-s="'+si+'" data-i="'+ai+'">'+
     '<div class="ayah-top"><span class="badge">'+(S.ui==='ar' ? arNum(s[0])+':'+arNum(ai+1) : s[0]+':'+(ai+1))+'</span><span class="sp"></span>'+
     '<button class="mini" data-act="play" aria-label="play"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>'+
-    '<button class="mini" data-act="copy" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>'+
-    '<button class="mini bmb'+(isBm(si,ai)?' on':'')+'" data-act="bm" aria-label="bookmark"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1z"/></svg></button>'+
-    '<button class="mini hzb'+(isHz(si,ai)?' on':'')+'" data-act="hz" aria-label="memorised"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>'+
+    '<button class="mini'+((isBm(si,ai)||isHz(si,ai))?' on':'')+'" data-act="more" aria-label="'+t('more')+'"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
     '</div><div class="ar"></div>'+
     (S.showTr?'<div class="tr'+(meta.rtl?' rtl':'')+'"></div>':'')+'</div>';
 }
@@ -1177,6 +1189,7 @@ function wireReader(box){
     const b = e.target.closest('button[data-act]'); if(!b || !ayEl) return;
     const si = +ayEl.dataset.s, i = +ayEl.dataset.i;
     if(b.dataset.act==='play'){ S.surah = si; S.ayah = i; play(true); }
+    else if(b.dataset.act==='more'){ ayahSheet(si, i); }
     else if(b.dataset.act==='bm'){
       const on = toggleBm(si, i);
       b.classList.toggle('on', on);
@@ -1188,12 +1201,33 @@ function wireReader(box){
       const bar = document.querySelector('.hzn');
       if(bar) bar.textContent = t('learned')+': '+hzCount(si)+' / '+ar[si].length;
     }
-    else {
-      const s = surahs[si];
-      const txt = ar[si][i]+'\n\n'+((tr[si]&&tr[si][i])||'')+'\n\n('+s[1]+' '+s[0]+':'+(i+1)+')';
-      navigator.clipboard.writeText(txt).then(()=>flash(t('copied'))).catch(()=>{});
-    }
   };
+}
+
+function copyAyah(si, ai){
+  const s = surahs[si];
+  const txt = ar[si][ai]+'\n\n'+((tr[si]&&tr[si][ai])||'')+'\n\n('+s[1]+' '+s[0]+':'+(ai+1)+')';
+  navigator.clipboard.writeText(txt).then(()=>flash(t('copied'))).catch(()=>{});
+}
+function ayahSheet(si, ai){
+  const row = (act, label, on) => '<button class="bigrow'+(on?' on':'')+'" data-a="'+act+'">'+label+'</button>';
+  openSheet('<h2>'+surahs[si][1]+' '+surahs[si][0]+':'+(ai+1)+'</h2>'+
+    row('copy', t('copyAyah')) +
+    row('bm', isBm(si,ai) ? t('bmOff') : t('bmOn'), isBm(si,ai)) +
+    row('hz', isHz(si,ai) ? t('hzOff') : t('hzOn'), isHz(si,ai)));
+  document.querySelectorAll('#sheetBody .bigrow').forEach(btn => {
+    btn.onclick = () => {
+      const a = btn.dataset.a;
+      if(a === 'copy'){ copyAyah(si, ai); }
+      else if(a === 'bm'){ flash(t(toggleBm(si, ai) ? 'bmAdded' : 'bmRemoved')); }
+      else { toggleHz(si, ai); const n = document.querySelector('.hzn');
+             if(n) n.textContent = t('learned')+': '+hzCount(si)+' / '+ar[si].length; }
+      closeSheet();
+      const node = $('a'+si+'_'+ai);
+      if(node){ const m = node.querySelector('.mini[data-act="more"]');
+        if(m) m.classList.toggle('on', isBm(si,ai) || isHz(si,ai)); }
+    };
+  });
 }
 
 /* ---------- хифз: отметки и тренировка ---------- */
@@ -1216,22 +1250,28 @@ function hzBarHTML(si){
   return '<div class="hzbar"><span class="hzn">'+t('learned')+': '+n+' / '+total+'</span>'+
          '<button class="hzgo" id="hzOpen">'+t('hzTrain')+'</button></div>';
 }
+function hzQuick(){
+  const n = ar[S.surah].length;
+  const from = Math.min(S.ayah, n - 1), to = Math.min(n - 1, from + 4);
+  hzStart(from, to, 3, 0, 'no');
+}
 function hzSheet(){
   const si = S.surah, n = ar[si].length;
-  const from = S.ayah + 1, to = Math.min(n, S.ayah + 5);
+  const from = HZ ? HZ.from + 1 : S.ayah + 1;
+  const to = HZ ? HZ.to + 1 : Math.min(n, S.ayah + 5);
+  let per = HZ ? HZ.per : 3, rounds = HZ ? HZ.rounds : 0, hide = HZ ? HZ.hide : 'no';
   const seg = (id, items, cur) => '<div class="seg" id="'+id+'">'+items.map(([v,l]) =>
     '<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+l+'</button>').join('')+'</div>';
   openSheet('<h2>'+t('hzTitle')+'</h2>'+
     '<div class="fld"><label>'+t('hzRange')+'</label><div class="prow2">'+
       '<label>'+t('hzFrom')+'<input id="hzFrom" type="number" min="1" max="'+n+'" value="'+from+'"></label>'+
       '<label>'+t('hzTo')+'<input id="hzTo" type="number" min="1" max="'+n+'" value="'+to+'"></label></div></div>'+
-    '<div class="fld"><label>'+t('hzPer')+'</label>'+seg('hzPer', [[1,'1'],[3,'3'],[5,'5'],[10,'10']], 3)+'</div>'+
-    '<div class="fld"><label>'+t('hzRounds')+'</label>'+seg('hzRounds', [[1,'1'],[3,'3'],[5,'5'],[0,'\u221E']], 3)+'</div>'+
+    '<div class="fld"><label>'+t('hzPer')+'</label>'+seg('hzPer', [[1,'1'],[3,'3'],[5,'5'],[10,'10']], per)+'</div>'+
+    '<div class="fld"><label>'+t('hzRounds')+'</label>'+seg('hzRounds', [[1,'1'],[3,'3'],[5,'5'],[0,'\u221E']], rounds)+'</div>'+
     '<div class="fld"><label>'+t('hzHide')+'</label>'+
-      seg('hzHide', [['no',t('hzHideNo')],['first',t('hzHideFirst')],['all',t('hzHideAll')]], 'no')+
+      seg('hzHide', [['no',t('hzHideNo')],['first',t('hzHideFirst')],['all',t('hzHideAll')]], hide)+
       '<p class="fhint">'+t('hzHint')+'</p></div>'+
     '<button class="pbtn" id="hzStart">'+t('hzStart')+'</button>');
-  let per = 3, rounds = 3, hide = 'no';
   const bind = (id, set) => { const el = $(id); if(!el) return;
     el.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return;
       el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.v); }; };
@@ -1277,8 +1317,10 @@ function renderHzStatus(){
   const s = surahs[S.surah];
   bar.innerHTML = '<span>'+t('hzNow')+' '+s[0]+':'+(HZ.from+1)+'\u2013'+(HZ.to+1)+
     ' \u00B7 '+t('hzRound')+' '+HZ.round+(HZ.rounds ? ' / '+HZ.rounds : '')+'</span>'+
-    '<button id="hzStopBtn">'+t('hzStop')+'</button>';
+    '<span class="hzbtns"><button id="hzTune">'+t('hzTune')+'</button>'+
+    '<button id="hzStopBtn">'+t('hzStop')+'</button></span>';
   $('hzStopBtn').onclick = hzStop;
+  $('hzTune').onclick = hzSheet;
 }
 
 function openSurah(si, ai){
@@ -1301,7 +1343,7 @@ function openSurah(si, ai){
   }
   box.innerHTML = html;
   fillAyahs(box); wireReader(box);
-  const ho = $('hzOpen'); if(ho) ho.onclick = hzSheet;
+  const ho = $('hzOpen'); if(ho) ho.onclick = hzQuick;
   highlight(false);
   updatePlayerInfo();
   ensureTimings();
@@ -1566,8 +1608,6 @@ function settingsSheet(){
     '<div class="fld"><label>'+t('mode')+'</label><div class="seg" id="segMode">'+
       seg([['learn',t('modeLearn')],['read',t('modeRead')]], readMode())+'</div>'+
       '<p class="fhint">'+t('modeHint')+'</p></div>'+
-    '<div class="fld"><label>'+t('uiLang')+'</label><div class="seg" id="segUi">'+
-      seg([['ru','Русский'],['en','English'],['ar','العربية']], S.ui)+'</div></div>'+
     '<div class="fld"><label>'+t('translation')+'</label><select id="selTr">'+
       Object.entries(TRANSLATIONS).map(([k,v])=>'<option value="'+k+'"'+(k===S.tr?' selected':'')+'>'+v.label+'</option>').join('')+
       '</select></div>'+
@@ -1581,13 +1621,23 @@ function settingsSheet(){
       seg([[14,'A'],[16,'A+'],[19,'A++'],[22,'A+++']], S.trSize)+'</div></div>'+
     '<div class="fld"><label>'+t('theme')+'</label><div class="seg" id="segTheme">'+
       seg([['auto',t('auto')],['light',t('light')],['dark',t('dark')]], S.theme)+'</div></div>'+
-    '<div class="fld row2"><label style="margin:0">'+t('wordSync')+'</label><div class="sw'+(S.wordSync?' on':'')+'" id="swWs"></div></div>'+
-    '<div class="fld row2"><label style="margin:0">'+t('tajweed')+'</label><div class="sw'+(S.tajweed?' on':'')+'" id="swTj"></div></div>'+
-    '<div class="fld"><button id="btnLegend" style="color:var(--accent);font-size:14.5px;padding:0">'+t('legend')+' →</button></div>'+
-    '<div class="fld row2"><label style="margin:0">'+t('autoplay')+'</label><div class="sw'+(S.autoplay?' on':'')+'" id="swAuto"></div></div>'+
-    '<div class="fld"><label>'+t('repeat')+'</label><div class="seg" id="segRep">'+
-      seg([[1,t('off')],[2,'2 '+t('times')],[3,'3 '+t('times')],[5,'5 '+t('times')]], S.repeat)+'</div></div>'
+    '<button class="bigrow" id="btnMore">'+t('moreSettings')+'</button>'+
+    '<div id="moreWrap" hidden>'+
+      '<div class="fld"><label>'+t('uiLang')+'</label><div class="seg" id="segUi">'+
+        seg([['ru','Русский'],['en','English'],['ar','العربية']], S.ui)+'</div></div>'+
+      '<div class="fld row2"><label style="margin:0">'+t('autoplay')+'</label><div class="sw'+(S.autoplay?' on':'')+'" id="swAuto"></div></div>'+
+      '<div class="fld"><label>'+t('repeat')+'</label><div class="seg" id="segRep">'+
+        seg([[1,t('off')],[2,'2 '+t('times')],[3,'3 '+t('times')],[5,'5 '+t('times')]], S.repeat)+'</div></div>'+
+      '<div class="fld row2"><label style="margin:0">'+t('wordSync')+'</label><div class="sw'+(S.wordSync?' on':'')+'" id="swWs"></div></div>'+
+      '<div class="fld row2"><label style="margin:0">'+t('tajweed')+'</label><div class="sw'+(S.tajweed?' on':'')+'" id="swTj"></div></div>'+
+      '<div class="fld"><button id="btnLegend" style="color:var(--accent);font-size:15px;padding:0">'+t('legend')+' →</button></div>'+
+    '</div>'
   );
+  $('btnMore').onclick = () => {
+    const w = $('moreWrap'); w.hidden = !w.hidden;
+    $('btnMore').classList.toggle('on', !w.hidden);
+    if(!w.hidden) $('moreWrap').scrollIntoView({block:'nearest', behavior:'smooth'});
+  };
   const bindSeg = (id, key, num, after) => {
     const el = $(id); if(!el) return;
     el.onclick = e => { const b=e.target.closest('button'); if(!b) return;

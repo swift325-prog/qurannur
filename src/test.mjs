@@ -239,10 +239,15 @@ await new Promise(r => setTimeout(r, 300));
 // закладка
 d.querySelectorAll('.srow')[1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 400));
-const bmBtn = d.querySelector('.ayah .bmb');
-bmBtn.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
-await new Promise(r => setTimeout(r, 200));
-console.log('закладка поставлена:', bmBtn.classList.contains('on'));
+const moreBtn = d.querySelector('.ayah .mini[data-act="more"]');
+console.log('кнопок у аята:', d.querySelector('.ayah').querySelectorAll('.mini').length);
+moreBtn.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+const arows = [...d.querySelectorAll('#sheetBody .bigrow')];
+console.log('в листе действий:', arows.map(r=>r.textContent).join(' / '));
+arows.find(r=>r.dataset.a==='bm').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+console.log('закладка поставлена:', moreBtn.classList.contains('on'));
 d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 300));
 [...d.querySelectorAll('#qSeg button')].find(b=>b.dataset.q==='bm').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
@@ -281,15 +286,18 @@ console.log('ERRORS8:', errors.length ? errors.slice(0,6) : 'none');
 
 // --- хифз
 console.log('панель хифза:', (d.querySelector('#viewRead .hzn')||{textContent:'нет'}).textContent);
-const hzBtn = d.querySelector('#viewRead .ayah .hzb');
-hzBtn.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
-await new Promise(r => setTimeout(r, 150));
-console.log('аят отмечен выученным:', hzBtn.classList.contains('on'),
-            '| в панели:', d.querySelector('#viewRead .hzn').textContent);
-d.getElementById('hzOpen').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+d.querySelector('#viewRead .ayah .mini[data-act="more"]').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 250));
-console.log('форма заучивания:', !!d.getElementById('hzStart'),
-            '| отрывок по умолчанию:', d.getElementById('hzFrom').value, '-', d.getElementById('hzTo').value);
+[...d.querySelectorAll('#sheetBody .bigrow')].find(r=>r.dataset.a==='hz').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+console.log('аят отмечен выученным | в панели:', d.querySelector('#viewRead .hzn').textContent);
+d.getElementById('hzOpen').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 400));
+console.log('тренировка началась одной кнопкой:', !!d.getElementById('hzStatus'));
+d.getElementById('hzTune').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+console.log('форма настройки:', !!d.getElementById('hzStart'),
+            '| отрывок:', d.getElementById('hzFrom').value, '-', d.getElementById('hzTo').value);
 [...d.querySelectorAll('#hzHide button')].find(b=>b.dataset.v==='first').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 d.getElementById('hzTo').value = '3';
 d.getElementById('hzStart').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
