@@ -107,6 +107,22 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
 .lbig{font-family:'Scheherazade New',serif;font-size:27px;line-height:1.9;direction:rtl;text-align:center;margin:8px 0;letter-spacing:.04em}
+.hzbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px;
+  padding:10px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.hzn{font-size:13px;color:var(--muted)}
+.hzgo{padding:7px 13px;border-radius:10px;border:1px solid var(--accent);background:none;color:var(--accent);font-size:13px}
+html[data-theme="dark"] .hzgo{border-color:#7fd1a6;color:#7fd1a6}
+.hzb svg{fill:none;stroke-width:2.4}
+.hzb.on{color:var(--accent)}
+html[data-theme="dark"] .hzb.on{color:#7fd1a6}
+.hzst{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;
+  padding:10px 14px;border-radius:12px;background:var(--accent);color:#fff;font-size:13px}
+html[data-theme="dark"] .hzst{background:#1d3f2e;color:#cfe9db}
+.hzst button{padding:6px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.5);background:none;color:inherit;font-size:13px}
+.hzhide .ayah .ar{filter:blur(8px);cursor:pointer}
+.hzfirst .ayah .ar .w ~ .w{filter:blur(8px)}
+.hzfirst .ayah .ar{cursor:pointer}
+.ayah.hzrv .ar,.ayah.hzrv .ar .w ~ .w{filter:none}
 .pbreak{display:flex;align-items:center;gap:10px;margin:18px 0 14px;color:var(--muted);font-size:12px}
 .pbreak:before,.pbreak:after{content:'';flex:1;height:1px;background:var(--line)}
 .scont{margin:16px 0 8px;font-size:14px;font-weight:600;color:var(--accent);text-align:center}
@@ -401,6 +417,25 @@ const I18N = {
       foundInText:'Найдено в тексте',
       bmAdded:'Добавлено в закладки',
       bmRemoved:'Убрано из закладок',
+      learned:'выучено',
+      hzTrain:'Заучивание',
+      hzTitle:'Заучивание отрывка',
+      hzRange:'Отрывок',
+      hzFrom:'с аята',
+      hzTo:'по аят',
+      hzPer:'Повторов каждого аята',
+      hzRounds:'Кругов',
+      hzHide:'Скрывать текст',
+      hzHideNo:'Нет',
+      hzHideFirst:'Кроме первого слова',
+      hzHideAll:'Полностью',
+      hzHint:'Нажми на аят, чтобы посмотреть текст и проверить себя.',
+      hzStart:'Начать',
+      hzBad:'Проверь номера аятов',
+      hzNow:'Заучиваю',
+      hzRound:'круг',
+      hzStop:'Закончить',
+      hzDone:'Круги пройдены. Поставь галочку у выученных аятов.',
       wqAll:'Все знаки остановки',
       wqSrc:'Знаки взяты из текста Танзиль (вариант со знаками пауз) и расставлены по тем же словам. Пояснения даны кратко, для ориентира при чтении; тонкости вакфа разбирают с преподавателем.',
       tabDua:'Дуа',
@@ -491,6 +526,25 @@ const I18N = {
       foundInText:'Found in the text',
       bmAdded:'Bookmarked',
       bmRemoved:'Bookmark removed',
+      learned:'memorised',
+      hzTrain:'Memorise',
+      hzTitle:'Memorise a passage',
+      hzRange:'Passage',
+      hzFrom:'from ayah',
+      hzTo:'to ayah',
+      hzPer:'Repeats per ayah',
+      hzRounds:'Rounds',
+      hzHide:'Hide the text',
+      hzHideNo:'No',
+      hzHideFirst:'All but the first word',
+      hzHideAll:'Completely',
+      hzHint:'Tap an ayah to reveal the text and check yourself.',
+      hzStart:'Start',
+      hzBad:'Check the ayah numbers',
+      hzNow:'Memorising',
+      hzRound:'round',
+      hzStop:'Finish',
+      hzDone:'Rounds complete. Tick the ayahs you have memorised.',
       wqAll:'All pause marks',
       wqSrc:'The marks come from the Tanzil text (the variant with pause marks) and are placed at the same words. These notes are a short guide for reading; the finer points of waqf are learned with a teacher.',
       tabDua:'Duas',
@@ -581,6 +635,25 @@ const I18N = {
       foundInText:'وُجد في النص',
       bmAdded:'أُضيفت علامة',
       bmRemoved:'أُزيلت العلامة',
+      learned:'محفوظ',
+      hzTrain:'الحفظ',
+      hzTitle:'حفظ مقطع',
+      hzRange:'المقطع',
+      hzFrom:'من الآية',
+      hzTo:'إلى الآية',
+      hzPer:'تكرار كل آية',
+      hzRounds:'الأشواط',
+      hzHide:'إخفاء النص',
+      hzHideNo:'لا',
+      hzHideFirst:'إلا الكلمة الأولى',
+      hzHideAll:'كاملًا',
+      hzHint:'اضغط على الآية لإظهار النص واختبار نفسك.',
+      hzStart:'ابدأ',
+      hzBad:'تحقق من أرقام الآيات',
+      hzNow:'أحفظ',
+      hzRound:'شوط',
+      hzStop:'إنهاء',
+      hzDone:'انتهت الأشواط. علّم الآيات التي حفظتها.',
       wqAll:'جميع علامات الوقف',
       wqSrc:'العلامات مأخوذة من نص تنزيل (النسخة التي فيها علامات الوقف) وموضوعة عند الكلمات نفسها. والشرح مختصر للاستئناس عند القراءة، ودقائق الوقف تُؤخذ عن المعلّم.',
       tabDua:'أدعية',
@@ -670,6 +743,7 @@ const S = {
   prSection: store.get('prSection','times'),
   duaCat: store.get('duaCat', null),
   bm: store.get('bm', []),
+  hz: store.get('hz', []),
   qSec: store.get('qSec','suras'),
   page: null,
   lat: store.get('lat', null),
@@ -1003,6 +1077,9 @@ function renderList(filter){
       '<span class="sar"></span>';
     b.querySelector('b').textContent = s[1];
     b.querySelector('.sar').textContent = s[2];
+    const n = hzCount(s[0]-1);
+    if(n){ const m = b.querySelector('.sname span');
+      if(m) m.textContent += ' · ' + t('learned') + ' ' + n; }
     b.onclick = () => openSurah(s[0]-1, 0);
     frag.appendChild(b);
   }
@@ -1055,6 +1132,7 @@ function ayahNode(si, ai){
     '<button class="mini" data-act="play" aria-label="play"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>'+
     '<button class="mini" data-act="copy" aria-label="copy"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg></button>'+
     '<button class="mini bmb'+(isBm(si,ai)?' on':'')+'" data-act="bm" aria-label="bookmark"><svg viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 0 1 1 1v17l-7-5-7 5V4a1 1 0 0 1 1-1z"/></svg></button>'+
+    '<button class="mini hzb'+(isHz(si,ai)?' on':'')+'" data-act="hz" aria-label="memorised"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></button>'+
     '</div><div class="ar"></div>'+
     (S.showTr?'<div class="tr'+(meta.rtl?' rtl':'')+'"></div>':'')+'</div>';
 }
@@ -1089,6 +1167,9 @@ function wireReader(box){
         }
       }
     }
+    if(HZ && HZ.hide !== 'no' && ayEl && !e.target.closest('button')){
+      ayEl.classList.toggle('hzrv'); return;
+    }
     const wqEl = e.target.closest('.wq');
     if(wqEl){ waqfSheet(wqEl.dataset.wq); return; }
     const tjEl = e.target.closest('.tj');
@@ -1101,12 +1182,103 @@ function wireReader(box){
       b.classList.toggle('on', on);
       flash(t(on ? 'bmAdded' : 'bmRemoved'));
     }
+    else if(b.dataset.act==='hz'){
+      const on = toggleHz(si, i);
+      b.classList.toggle('on', on);
+      const bar = document.querySelector('.hzn');
+      if(bar) bar.textContent = t('learned')+': '+hzCount(si)+' / '+ar[si].length;
+    }
     else {
       const s = surahs[si];
       const txt = ar[si][i]+'\n\n'+((tr[si]&&tr[si][i])||'')+'\n\n('+s[1]+' '+s[0]+':'+(i+1)+')';
       navigator.clipboard.writeText(txt).then(()=>flash(t('copied'))).catch(()=>{});
     }
   };
+}
+
+/* ---------- хифз: отметки и тренировка ---------- */
+let HZ = null;            // текущая тренировка
+function isHz(si, ai){ return S.hz.indexOf(bmKey(si, ai)) !== -1; }
+function toggleHz(si, ai){
+  const k = bmKey(si, ai), i = S.hz.indexOf(k);
+  if(i === -1) S.hz.push(k); else S.hz.splice(i, 1);
+  store.set('hz', S.hz);
+  return i === -1;
+}
+function hzCount(si){
+  const pre = si + ':';
+  let n = 0;
+  for(const k of S.hz) if(k.indexOf(pre) === 0) n++;
+  return n;
+}
+function hzBarHTML(si){
+  const n = hzCount(si), total = ar[si].length;
+  return '<div class="hzbar"><span class="hzn">'+t('learned')+': '+n+' / '+total+'</span>'+
+         '<button class="hzgo" id="hzOpen">'+t('hzTrain')+'</button></div>';
+}
+function hzSheet(){
+  const si = S.surah, n = ar[si].length;
+  const from = S.ayah + 1, to = Math.min(n, S.ayah + 5);
+  const seg = (id, items, cur) => '<div class="seg" id="'+id+'">'+items.map(([v,l]) =>
+    '<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  openSheet('<h2>'+t('hzTitle')+'</h2>'+
+    '<div class="fld"><label>'+t('hzRange')+'</label><div class="prow2">'+
+      '<label>'+t('hzFrom')+'<input id="hzFrom" type="number" min="1" max="'+n+'" value="'+from+'"></label>'+
+      '<label>'+t('hzTo')+'<input id="hzTo" type="number" min="1" max="'+n+'" value="'+to+'"></label></div></div>'+
+    '<div class="fld"><label>'+t('hzPer')+'</label>'+seg('hzPer', [[1,'1'],[3,'3'],[5,'5'],[10,'10']], 3)+'</div>'+
+    '<div class="fld"><label>'+t('hzRounds')+'</label>'+seg('hzRounds', [[1,'1'],[3,'3'],[5,'5'],[0,'\u221E']], 3)+'</div>'+
+    '<div class="fld"><label>'+t('hzHide')+'</label>'+
+      seg('hzHide', [['no',t('hzHideNo')],['first',t('hzHideFirst')],['all',t('hzHideAll')]], 'no')+
+      '<p class="fhint">'+t('hzHint')+'</p></div>'+
+    '<button class="pbtn" id="hzStart">'+t('hzStart')+'</button>');
+  let per = 3, rounds = 3, hide = 'no';
+  const bind = (id, set) => { const el = $(id); if(!el) return;
+    el.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return;
+      el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.v); }; };
+  bind('hzPer', v => per = +v); bind('hzRounds', v => rounds = +v); bind('hzHide', v => hide = v);
+  $('hzStart').onclick = () => {
+    let a = parseInt($('hzFrom').value, 10) - 1, b = parseInt($('hzTo').value, 10) - 1;
+    if(isNaN(a) || isNaN(b)){ flash(t('hzBad')); return; }
+    a = Math.max(0, Math.min(n-1, a)); b = Math.max(0, Math.min(n-1, b));
+    if(b < a){ const x = a; a = b; b = x; }
+    closeSheet();
+    hzStart(a, b, per, rounds, hide);
+  };
+}
+function hzStart(from, to, per, rounds, hide){
+  HZ = {from, to, per, rounds, round: 1, hide};
+  S.ayah = from;
+  applyHzHide();
+  renderHzStatus();
+  repeatLeft = per;
+  play(true);
+}
+function hzStop(){
+  HZ = null;
+  stop();
+  document.querySelectorAll('.hzrv').forEach(n => n.classList.remove('hzrv'));
+  const v = $('viewRead'); if(v) v.classList.remove('hzhide', 'hzfirst');
+  renderHzStatus();
+}
+function applyHzHide(){
+  const v = $('viewRead'); if(!v) return;
+  v.classList.remove('hzhide', 'hzfirst');
+  if(!HZ || HZ.hide === 'no') return;
+  v.classList.add(HZ.hide === 'all' ? 'hzhide' : 'hzfirst');
+}
+function renderHzStatus(){
+  let bar = $('hzStatus');
+  if(!HZ){ if(bar) bar.remove(); return; }
+  if(!bar){
+    bar = document.createElement('div');
+    bar.id = 'hzStatus'; bar.className = 'hzst';
+    $('viewRead').prepend(bar);
+  }
+  const s = surahs[S.surah];
+  bar.innerHTML = '<span>'+t('hzNow')+' '+s[0]+':'+(HZ.from+1)+'\u2013'+(HZ.to+1)+
+    ' \u00B7 '+t('hzRound')+' '+HZ.round+(HZ.rounds ? ' / '+HZ.rounds : '')+'</span>'+
+    '<button id="hzStopBtn">'+t('hzStop')+'</button>';
+  $('hzStopBtn').onclick = hzStop;
 }
 
 function openSurah(si, ai){
@@ -1119,7 +1291,7 @@ function openSurah(si, ai){
   $('viewList').hidden = true; $('viewRead').hidden = false;
   $('btnBack').hidden = false; $('player').hidden = false;
   const box = $('viewRead');
-  let html = surahHead(si);
+  let html = surahHead(si) + hzBarHTML(si);
   for(let i=0;i<ar[si].length;i++){
     if(PG && i > 0){
       const p = pageOf(si, i);
@@ -1129,6 +1301,7 @@ function openSurah(si, ai){
   }
   box.innerHTML = html;
   fillAyahs(box); wireReader(box);
+  const ho = $('hzOpen'); if(ho) ho.onclick = hzSheet;
   highlight(false);
   updatePlayerInfo();
   ensureTimings();
@@ -1180,6 +1353,7 @@ async function openPage(p){
 
 function backToList(){
   stop();
+  if(HZ){ HZ = null; }
   if(S.lesson !== null){
     S.lesson = null;
     $('viewLesson').hidden = true; $('viewList').hidden = false; $('btnBack').hidden = true;
@@ -1276,6 +1450,15 @@ function play(fromTap){
     audio = new Audio(); audio.preload='auto';
     audio.onended = () => {
       if(repeatLeft>1){ repeatLeft--; audio.currentTime=0; audio.play().catch(()=>{}); return; }
+      if(HZ){
+        document.querySelectorAll('.hzrv').forEach(n => n.classList.remove('hzrv'));
+        if(S.ayah < HZ.to){ S.ayah++; repeatLeft = HZ.per; startSrc(); highlight(true); updatePlayerInfo(); return; }
+        if(!HZ.rounds || HZ.round < HZ.rounds){
+          HZ.round++; S.ayah = HZ.from; repeatLeft = HZ.per;
+          renderHzStatus(); startSrc(); highlight(true); updatePlayerInfo(); return;
+        }
+        S.playing=false; paintPlay(); stopSync(); flash(t('hzDone')); HZ = null; applyHzHide(); renderHzStatus(); return;
+      }
       if(S.autoplay && S.ayah < ar[S.surah].length-1){ S.ayah++; repeatLeft=S.repeat; startSrc(); highlight(true); updatePlayerInfo(); store.set('last',{s:S.surah,a:S.ayah}); }
       else { S.playing=false; paintPlay(); stopSync(); }
     };
@@ -1291,7 +1474,7 @@ function play(fromTap){
       showHint('Звук не загружается ни с одного источника. Проверь интернет или VPN.');
     };
   }
-  repeatLeft = S.repeat;
+  repeatLeft = HZ ? HZ.per : S.repeat;
   S.playing = true; startSrc(); paintPlay(); highlight(!!fromTap); updatePlayerInfo();
   store.set('last',{s:S.surah,a:S.ayah});
 }

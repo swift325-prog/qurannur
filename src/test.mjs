@@ -278,5 +278,35 @@ console.log('в суре видны разрывы страниц:', d.querySele
             '| подзаголовок:', d.getElementById('subtitle').textContent);
 console.log('ERRORS8:', errors.length ? errors.slice(0,6) : 'none');
 
+
+// --- хифз
+console.log('панель хифза:', (d.querySelector('#viewRead .hzn')||{textContent:'нет'}).textContent);
+const hzBtn = d.querySelector('#viewRead .ayah .hzb');
+hzBtn.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+console.log('аят отмечен выученным:', hzBtn.classList.contains('on'),
+            '| в панели:', d.querySelector('#viewRead .hzn').textContent);
+d.getElementById('hzOpen').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+console.log('форма заучивания:', !!d.getElementById('hzStart'),
+            '| отрывок по умолчанию:', d.getElementById('hzFrom').value, '-', d.getElementById('hzTo').value);
+[...d.querySelectorAll('#hzHide button')].find(b=>b.dataset.v==='first').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+d.getElementById('hzTo').value = '3';
+d.getElementById('hzStart').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 400));
+console.log('тренировка идёт:', (d.getElementById('hzStatus')||{textContent:'нет'}).textContent.slice(0,60));
+console.log('текст скрыт:', d.getElementById('viewRead').classList.contains('hzfirst'));
+d.querySelector('#viewRead .ayah .ar').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 120));
+console.log('аят раскрыт по нажатию:', d.querySelectorAll('#viewRead .ayah.hzrv').length);
+d.getElementById('hzStopBtn').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 200));
+console.log('после «Закончить»: панель', !!d.getElementById('hzStatus'),
+            '| класс скрытия', d.getElementById('viewRead').classList.contains('hzfirst'));
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+console.log('в списке сур:', d.querySelectorAll('.srow')[17].querySelector('.sname span').textContent);
+console.log('ERRORS9:', errors.length ? errors.slice(0,6) : 'none');
+
 console.log("DONE");
 process.exit(0);
