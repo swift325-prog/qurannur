@@ -106,7 +106,9 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
-.wq{color:#6B6256;font-size:.95em;margin:0 .14em;vertical-align:.08em}
+.wq{color:#6B6256;font-size:.95em;margin:0 .14em;vertical-align:.08em;cursor:pointer}
+.wqbig{flex:0 0 26px;font-family:'Scheherazade New',serif;font-size:22px;color:#6B6256;text-align:center}
+html[data-theme="dark"] .wqbig{color:#BDB6A8}
 html[data-theme="dark"] .wq{color:#BDB6A8}
 .wq.sj{color:#C8A24A;font-size:1em}
 .aend{display:inline-block;min-width:1.65em;height:1.65em;line-height:1.6em;margin:0 .25em;
@@ -341,6 +343,8 @@ const TJ = {
 };
 const I18N = {
   ru:{
+      wqAll:'Все знаки остановки',
+      wqSrc:'Знаки взяты из текста Танзиль (вариант со знаками пауз) и расставлены по тем же словам. Пояснения даны кратко, для ориентира при чтении; тонкости вакфа разбирают с преподавателем.',
       tabDua:'Дуа',
       duaPlay:'Слушать',
       duaStop:'Стоп',
@@ -408,6 +412,8 @@ const I18N = {
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
   en:{
+      wqAll:'All pause marks',
+      wqSrc:'The marks come from the Tanzil text (the variant with pause marks) and are placed at the same words. These notes are a short guide for reading; the finer points of waqf are learned with a teacher.',
       tabDua:'Duas',
       duaPlay:'Listen',
       duaStop:'Stop',
@@ -475,6 +481,8 @@ const I18N = {
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
   ar:{
+      wqAll:'جميع علامات الوقف',
+      wqSrc:'العلامات مأخوذة من نص تنزيل (النسخة التي فيها علامات الوقف) وموضوعة عند الكلمات نفسها. والشرح مختصر للاستئناس عند القراءة، ودقائق الوقف تُؤخذ عن المعلّم.',
       tabDua:'أدعية',
       duaPlay:'استماع',
       duaStop:'إيقاف',
@@ -627,7 +635,7 @@ function wordBounds(text){
 function waqfHTML(marks, i){
   if(!marks || !marks[i]) return '';
   return marks[i].map(function(ch){
-    return '<span class="wq'+(ch==='\u06E9'?' sj':'')+'">'+esc(ch)+'</span>'; }).join('');
+    return '<span class="wq'+(ch==='\u06E9'?' sj':'')+'" data-wq="'+esc(ch)+'">'+esc(ch)+'</span>'; }).join('');
 }
 function wordsHTML(text, runs, marks){
   const words = wordBounds(text);
@@ -672,6 +680,53 @@ async function ensureTajweed(){
   if(tj || !S.tajweed) return;
   try{ tj = await getJSON('tajweed'); }catch(e){ tj = null; }
 }
+
+// Знаки остановки: что каждый значит и что делать при чтении
+const WQ_INFO = {
+  '\u06D6': {ar:'\u0635\u0644\u0649',
+    ru:['Остановка возможна, но лучше продолжить','Знак صلى — «аль-васлю аўля»: продолжить чтение предпочтительнее, хотя остановиться здесь не будет ошибкой.'],
+    en:['Pausing is allowed, continuing is better','The sign صلى — al-waslu awla: it is permissible to pause here, but continuing is preferred.']},
+  '\u06D7': {ar:'\u0642\u0644\u0649',
+    ru:['Лучше остановиться','Знак قلى — «аль-вакфу аўля»: остановка предпочтительнее, хотя продолжить тоже допустимо.'],
+    en:['Pausing is better','The sign قلى — al-waqfu awla: pausing is preferred here, though continuing is also allowed.']},
+  '\u06D8': {ar:'\u0645',
+    ru:['Обязательная остановка','Знак مـ — «вакф лязим»: здесь нужно остановиться. Если продолжить без паузы, смысл меняется.'],
+    en:['Compulsory stop','The sign مـ — waqf lazim: you must pause here. Continuing without a pause changes the meaning.']},
+  '\u06D9': {ar:'\u0644\u0627',
+    ru:['Останавливаться не следует','Знак لا — «ля вакф»: здесь останавливаться не нужно. Если дыхания не хватило и пришлось остановиться, вернитесь на несколько слов назад и прочитайте снова.'],
+    en:['Do not stop','The sign لا — la waqf: do not pause here. If you had to stop for breath, go back a few words and read on from there.']},
+  '\u06DA': {ar:'\u062C',
+    ru:['Остановка допустима','Знак ج — «вакф джаиз»: можно и остановиться, и продолжить, оба варианта равноценны.'],
+    en:['Pausing is permissible','The sign ج — waqf jaiz: you may either pause or continue; both are equally sound.']},
+  '\u06DB': {ar:'\u0645\u0639\u0627\u0646\u0642\u0629',
+    ru:['Остановка в одном месте из двух','Знак стоит дважды подряд — «муанака». Остановиться нужно в одном из двух мест, но не в обоих сразу.'],
+    en:['Stop at one of the two places','This sign appears twice — muanaqah. Pause at one of the two spots, but not at both.']},
+  '\u06DC': {ar:'\u0633',
+    ru:['Короткая пауза без вдоха','Знак س — «сакта»: короткая остановка голоса без нового вдоха, чтение сразу продолжается.'],
+    en:['Brief pause without breathing','The sign س — saktah: a short break in the voice without taking a breath; reading continues at once.']},
+  '\u06E9': {ar:'\u0633\u062C\u062F\u0629',
+    ru:['Место земного поклона','Аят земного поклона (саджда тилява). Прочитав его, совершают земной поклон — и читающий, и слушающий.'],
+    en:['Place of prostration','A verse of prostration (sajdat at-tilawah). After reciting it, both the reciter and the listener perform a prostration.']}
+};
+function waqfSheet(ch){
+  const info = WQ_INFO[ch]; if(!info) return;
+  const loc = (S.ui === 'ru') ? info.ru : info.en;
+  openSheet('<h2><span class="tjar">'+esc(ch)+'</span> '+esc(loc[0])+'</h2>'+
+    '<div class="src"><p>'+esc(loc[1])+'</p></div>'+
+    '<div class="fld"><button class="seg" style="display:block" onclick="window.__waqfLegend()">'+
+      '<span style="color:var(--accent);font-size:14px">'+t('wqAll')+' \u2192</span></button></div>');
+}
+function waqfLegend(){
+  let h = '<h2>'+t('wqAll')+'</h2>';
+  for(const ch of Object.keys(WQ_INFO)){
+    const info = WQ_INFO[ch], loc = (S.ui === 'ru') ? info.ru : info.en;
+    h += '<div class="tjrow"><span class="wqbig">'+esc(ch)+'</span>'+
+         '<span style="flex:1"><b>'+esc(loc[0])+' <span class="tjar">'+esc(info.ar)+'</span></b><span>'+esc(loc[1])+'</span></span></div>';
+  }
+  h += '<div class="src" style="margin-top:14px"><p>'+t('wqSrc')+'</p></div>';
+  openSheet(h);
+}
+window.__waqfLegend = waqfLegend;
 function ruleSheet(rule){
   const info = TJ[rule]; if(!info) return;
   const loc = (S.ui==='en') ? info.en : (S.ui==='ar' ? info.en : info.ru);
@@ -755,6 +810,8 @@ function openSurah(si, ai){
         }
       }
     }
+    const wqEl = e.target.closest('.wq');
+    if(wqEl){ waqfSheet(wqEl.dataset.wq); return; }
     const tjEl = e.target.closest('.tj');
     if(tjEl){ ruleSheet(tjEl.dataset.rule); return; }
     const b = e.target.closest('button[data-act]'); if(!b) return;
