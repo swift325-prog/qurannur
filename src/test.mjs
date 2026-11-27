@@ -239,7 +239,7 @@ await new Promise(r => setTimeout(r, 300));
 // закладка
 d.querySelectorAll('.srow')[1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 400));
-const bmBtn = d.querySelector('#a0 .bmb');
+const bmBtn = d.querySelector('.ayah .bmb');
 bmBtn.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 200));
 console.log('закладка поставлена:', bmBtn.classList.contains('on'));
@@ -250,6 +250,33 @@ await new Promise(r => setTimeout(r, 300));
 console.log('в закладках:', d.querySelectorAll('#surahList .arow').length,
             '| первая:', (d.querySelector('#surahList .arow .abadge')||{textContent:'—'}).textContent);
 console.log('ERRORS7:', errors.length ? errors.slice(0,6) : 'none');
+
+
+// --- страницы и джузы
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+[...d.querySelectorAll('#qSeg button')].find(b=>b.dataset.q==='pages').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 400));
+const juzRows = [...d.querySelectorAll('#surahList .arow')];
+console.log('джузов в списке:', juzRows.length, '|', juzRows[0].textContent.slice(0,40), '|', juzRows[14].textContent.slice(0,40));
+d.getElementById('pgInput').value = '299';
+d.getElementById('pgGo').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 600));
+console.log('открыта страница:', d.getElementById('title').firstChild.textContent, '/', d.getElementById('subtitle').textContent);
+const pgAyahs = [...d.querySelectorAll('#viewRead .ayah')].map(n => (+n.dataset.s+1)+':'+(+n.dataset.i+1));
+console.log('аятов на странице 299:', pgAyahs.length, '| с', pgAyahs[0], 'по', pgAyahs[pgAyahs.length-1]);
+d.getElementById('pgNext').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 500));
+console.log('после «следующая»:', d.getElementById('title').firstChild.textContent);
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+[...d.querySelectorAll('#qSeg button')].find(b=>b.dataset.q==='suras').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
+d.querySelectorAll('.srow')[17].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 500));
+console.log('в суре видны разрывы страниц:', d.querySelectorAll('#viewRead .pbreak').length,
+            '| подзаголовок:', d.getElementById('subtitle').textContent);
+console.log('ERRORS8:', errors.length ? errors.slice(0,6) : 'none');
 
 console.log("DONE");
 process.exit(0);
