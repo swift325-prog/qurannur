@@ -1,7 +1,7 @@
 /* Quran Nur — offline cache.
    Text, translations, tajweed and timings are cached; audio is always taken
    from the network so the cache does not fill up with hundreds of megabytes. */
-const CACHE = 'qurannur-v23';
+const CACHE = 'qurannur-v24';
 const SHELL = [
   './',
   'index.html',
@@ -10,7 +10,9 @@ const SHELL = [
   'data/surahs.json',
   'data/ar.json',
   'data/tajweed.json',
-  'data/ru-abuadel.json'
+  'data/ru-abuadel.json',
+  'fonts/ScheherazadeNew-Regular.woff2',
+  'fonts/ScheherazadeNew-Bold.woff2'
 ];
 
 self.addEventListener('install', e => {
