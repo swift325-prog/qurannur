@@ -369,6 +369,10 @@ html[data-theme="dark"] .opts button.no{background:#3A2222;border-color:#E03131}
 <script>
 /* ================= data ================= */
 const INLINE = window.__QDATA__ || null;
+// Раньше «это превью» определялось по способу сборки, из-за чего на живом сайте
+// при сбое звука показывалось сообщение про превью и запасной источник не пробовался.
+const PREVIEW = /(^|\.)claude\.(ai|com)$|^localhost$|^127\./.test(location.hostname) ||
+                location.protocol === 'file:';
 const store = {
   get(k, d){ try{ const v = localStorage.getItem('qurannur.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('qurannur.'+k, JSON.stringify(v)); }catch(e){} }
@@ -428,6 +432,8 @@ const I18N = {
       foundInText:'Найдено в тексте',
       bmAdded:'Добавлено в закладки',
       bmRemoved:'Убрано из закладок',
+      audioSlow:'Основной источник звука отвечает медленно — перешёл на запасной. Подсветка слов может немного расходиться со звуком.',
+      audioBoth:'Звук не загружается ни с одного источника. Проверь интернет.',
       more:'Ещё',moreSettings:'Другие настройки',copyAyah:'Скопировать аят',
       bmOn:'Добавить в закладки',bmOff:'Убрать из закладок',
       hzOn:'Отметить: выучил',hzOff:'Снять отметку «выучил»',hzTune:'Настроить',
@@ -540,6 +546,8 @@ const I18N = {
       foundInText:'Found in the text',
       bmAdded:'Bookmarked',
       bmRemoved:'Bookmark removed',
+      audioSlow:'The main audio source is slow to respond — switched to the backup one. Word highlighting may drift slightly from the sound.',
+      audioBoth:'The audio will not load from either source. Check your internet connection.',
       more:'More',moreSettings:'Other settings',copyAyah:'Copy the ayah',
       bmOn:'Add a bookmark',bmOff:'Remove the bookmark',
       hzOn:'Mark as memorised',hzOff:'Remove the memorised mark',hzTune:'Adjust',
@@ -652,6 +660,8 @@ const I18N = {
       foundInText:'وُجد في النص',
       bmAdded:'أُضيفت علامة',
       bmRemoved:'أُزيلت العلامة',
+      audioSlow:'مصدر الصوت الأساسي بطيء — تحوّلنا إلى المصدر البديل. وقد يختلف إبراز الكلمة قليلًا عن الصوت.',
+      audioBoth:'الصوت لا يُحمَّل من أي مصدر. تحقّق من الاتصال بالإنترنت.',
       more:'المزيد',moreSettings:'إعدادات أخرى',copyAyah:'نسخ الآية',
       bmOn:'إضافة علامة',bmOff:'إزالة العلامة',
       hzOn:'تعليم كمحفوظ',hzOff:'إزالة علامة الحفظ',hzTune:'تعديل',
@@ -1510,32 +1520,56 @@ function play(fromTap){
       if(S.autoplay && S.ayah < ar[S.surah].length-1){ S.ayah++; repeatLeft=S.repeat; startSrc(); highlight(true); updatePlayerInfo(); store.set('last',{s:S.surah,a:S.ayah}); }
       else { S.playing=false; paintPlay(); stopSync(); }
     };
-    audio.onerror = () => {
-      if(!INLINE){ S.playing=false; paintPlay(); showHint(t('noAudio')); return; }
-      if(!useFallback){
-        useFallback = true;
-        showHint('Основной аудио-сервер не отвечает, перешёл на запасной — подсветка слов может немного расходиться со звуком.');
-        startSrc();
-        return;
-      }
-      audioBroken=true; S.playing=false; paintPlay();
-      showHint('Звук не загружается ни с одного источника. Проверь интернет или VPN.');
-    };
+    audio.onerror = () => switchSrc(true);
   }
   repeatLeft = HZ ? HZ.per : S.repeat;
   S.playing = true; startSrc(); paintPlay(); highlight(!!fromTap); updatePlayerInfo();
   store.set('last',{s:S.surah,a:S.ayah});
 }
+// Звук лежит на чужих серверах, и из некоторых стран они отвечают медленно.
+// Поэтому ждём начала воспроизведения ограниченное время и уходим на запасной
+// источник не только при ошибке, но и при долгом молчании.
+let stallTimer = null;
+function clearStall(){ if(stallTimer){ clearTimeout(stallTimer); stallTimer = null; } }
+function switchSrc(hard){
+  clearStall();
+  if(!S.playing && hard !== true) return;
+  if(!useFallback){
+    useFallback = true;
+    showHint(t('audioSlow'));
+    startSrc();
+    return;
+  }
+  if(hard === true){
+    audioBroken = true; S.playing = false; paintPlay(); stopSync();
+    showHint(PREVIEW ? t('noAudio') : t('audioBoth'));
+  }
+}
+// Пока звучит текущий аят, тихо подтягиваем следующий: к моменту перехода
+// он уже лежит в кэше браузера, и пауза между аятами не слышна.
+let warm = null;
+function warmNext(){
+  const n = ar[S.surah] ? ar[S.surah].length : 0;
+  const next = (HZ && S.ayah >= HZ.to) ? HZ.from : S.ayah + 1;
+  if(next >= n || next < 0) return;
+  try{
+    if(!warm){ warm = new Audio(); warm.preload = 'auto'; warm.muted = true; }
+    warm.src = audioURL(S.surah, next);
+  }catch(e){}
+}
 function startSrc(){
+  clearStall();
   audio.src = audioURL(S.surah, S.ayah);
   lastSeg = -1;
+  stallTimer = setTimeout(() => { if(S.playing && audio.currentTime === 0) switchSrc(false); }, 7000);
+  audio.oncanplay = () => { clearStall(); warmNext(); };
   if(tm[S.reciter]) startSync();
   else ensureTimings().then(()=>{ if(S.playing) startSync(); });
   const p = audio.play();
   if(p&&p.catch) p.catch(()=>{ S.playing=false; paintPlay(); showHint(INLINE?t('audioErr'):t('noAudio')); });
 }
-function toggle(){ if(S.playing){ audio&&audio.pause(); S.playing=false; paintPlay(); stopSync(); } else play(false); }
-function stop(){ if(audio){ audio.pause(); } S.playing=false; paintPlay(); stopSync(); }
+function toggle(){ if(S.playing){ clearStall(); audio&&audio.pause(); S.playing=false; paintPlay(); stopSync(); } else play(false); }
+function stop(){ clearStall(); if(audio){ audio.pause(); } S.playing=false; paintPlay(); stopSync(); }
 function step(d){
   const n = ar[S.surah].length;
   S.ayah = Math.max(0, Math.min(n-1, S.ayah+d));
