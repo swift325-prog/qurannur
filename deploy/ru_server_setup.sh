@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
-# Разовая настройка российской машины для Quran Nur.
-# Запускать на свежей Ubuntu 24.04 от root:
-#   bash ru_server_setup.sh /путь/к/gcore.ini
-# В gcore.ini одна строка: dns_gcore_apitoken = <токен из панели Gcore>
+# Установка российской половины Quran Nur. Безопасна на занятой машине:
+# ничего существующего не выключает, не удаляет и не трогает фаервол.
+#
+# Запуск на сервере от root:
+#   git clone --depth 1 https://github.com/swift325-prog/qurannur /opt/qurannur-src
+#   printf 'dns_gcore_apitoken = ТОКЕН\n' > /root/gcore.ini
+#   bash /opt/qurannur-src/deploy/ru_server_setup.sh /root/gcore.ini
 #
 # Домен один — qurannur.com. Сертификат выпускается подтверждением через
 # DNS-запись (DNS-01), а не обращением к сайту: при геобалансировке проверяющий
@@ -12,56 +15,67 @@ set -euo pipefail
 DOMAIN=qurannur.com
 GCORE_INI="${1:?укажи путь к gcore.ini}"
 [ -f "$GCORE_INI" ] || { echo "нет файла $GCORE_INI"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "нужен root"; exit 1; }
+HERE="$(cd "$(dirname "$0")" && pwd)"
 
-echo "== пакеты =="
+echo "== проверки перед установкой =="
+if command -v apache2 >/dev/null && systemctl is-active --quiet apache2; then
+  echo "на машине работает apache2 и занимает порты. Останови его или скажи мне —"
+  echo "сделаю конфиг под apache. Ничего не меняю, выхожу."; exit 1
+fi
+if [ -e /etc/nginx/sites-enabled/"$DOMAIN" ]; then
+  echo "сайт уже настроен, просто обновляю файлы"; SKIP_SETUP=1
+else SKIP_SETUP=0; fi
+
+echo "== пакеты (ставим только то, чего нет) =="
 export DEBIAN_FRONTEND=noninteractive
-apt-get update -qq
-apt-get install -y -qq nginx git rsync python3-venv python3-pip ufw
+need=""
+for p in nginx git rsync python3-venv; do dpkg -s "$p" >/dev/null 2>&1 || need="$need $p"; done
+if [ -n "$need" ]; then apt-get update -qq; apt-get install -y -qq $need; else echo "всё уже стоит"; fi
 
-echo "== certbot и плагин Gcore в отдельном окружении =="
-python3 -m venv /opt/certbot
-/opt/certbot/bin/pip install -q --upgrade pip
-/opt/certbot/bin/pip install -q certbot certbot-dns-gcore
-ln -sf /opt/certbot/bin/certbot /usr/local/bin/certbot
-
+echo "== certbot с плагином Gcore в отдельном окружении =="
+# в своё окружение, чтобы не тронуть тот certbot, которым выпущены сертификаты других сайтов
+if [ ! -x /opt/certbot-gcore/bin/certbot ]; then
+  python3 -m venv /opt/certbot-gcore
+  /opt/certbot-gcore/bin/pip install -q --upgrade pip
+fi
+/opt/certbot-gcore/bin/pip install -q certbot certbot-dns-gcore
 install -d -m 700 /etc/letsencrypt
 install -m 600 "$GCORE_INI" /etc/letsencrypt/gcore.ini
 
-echo "== сайт =="
+echo "== файлы сайта =="
 install -d -o www-data -g www-data /var/www/qurannur
-cp -f "$(dirname "$0")/mirror_deploy.sh" /usr/local/bin/qurannur-update
-chmod +x /usr/local/bin/qurannur-update
+install -m 755 "$HERE/mirror_deploy.sh" /usr/local/bin/qurannur-update
 /usr/local/bin/qurannur-update
 
-echo "== сертификат (DNS-01, без обращения к сайту) =="
-certbot certonly --non-interactive --agree-tos --register-unsafely-without-email \
-  --authenticator dns-gcore \
-  --dns-gcore-credentials /etc/letsencrypt/gcore.ini \
-  --dns-gcore-propagation-seconds 120 \
-  -d "$DOMAIN" -d "www.$DOMAIN"
+if [ "$SKIP_SETUP" = 0 ]; then
+  echo "== сертификат (DNS-01, без обращения к сайту) =="
+  /opt/certbot-gcore/bin/certbot certonly --non-interactive --agree-tos \
+    --register-unsafely-without-email \
+    --authenticator dns-gcore \
+    --dns-gcore-credentials /etc/letsencrypt/gcore.ini \
+    --dns-gcore-propagation-seconds 120 \
+    -d "$DOMAIN" -d "www.$DOMAIN"
 
-echo "== nginx =="
-cp -f "$(dirname "$0")/nginx-qurannur.conf" /etc/nginx/sites-available/"$DOMAIN"
-sed -i "s|# ssl_certificate |ssl_certificate |; s|# ssl_certificate_key |ssl_certificate_key |" \
-  /etc/nginx/sites-available/"$DOMAIN"
-ln -sf /etc/nginx/sites-available/"$DOMAIN" /etc/nginx/sites-enabled/"$DOMAIN"
-rm -f /etc/nginx/sites-enabled/default
-nginx -t && systemctl reload nginx
+  echo "== наш сайт добавляется рядом с существующими =="
+  cp -f "$HERE/nginx-qurannur.conf" /etc/nginx/sites-available/"$DOMAIN"
+  sed -i "s|# ssl_certificate |ssl_certificate |; s|# ssl_certificate_key |ssl_certificate_key |" \
+    /etc/nginx/sites-available/"$DOMAIN"
+  ln -sf /etc/nginx/sites-available/"$DOMAIN" /etc/nginx/sites-enabled/"$DOMAIN"
+  # ВАЖНО: sites-enabled/default не удаляем — там может жить другой сайт
+  nginx -t && systemctl reload nginx
 
-echo "== обновление сайта раз в 15 минут и продление сертификата =="
-cat > /etc/cron.d/qurannur <<'CRON'
-*/15 * * * * root /usr/local/bin/qurannur-update >/var/log/qurannur-update.log 2>&1
-CRON
-systemctl enable --now certbot.timer 2>/dev/null || \
-  printf '17 3 * * * root certbot renew --quiet\n' > /etc/cron.d/qurannur-cert
-
-echo "== простая защита =="
-ufw allow OpenSSH >/dev/null
-ufw allow 80,443/tcp >/dev/null
-ufw --force enable >/dev/null
+  echo "== обновление сайта раз в 15 минут и продление сертификата =="
+  printf '*/15 * * * * root /usr/local/bin/qurannur-update >/var/log/qurannur-update.log 2>&1\n' \
+    > /etc/cron.d/qurannur
+  printf '17 3 * * * root /opt/certbot-gcore/bin/certbot renew --quiet --deploy-hook "systemctl reload nginx"\n' \
+    > /etc/cron.d/qurannur-cert
+else
+  nginx -t && systemctl reload nginx
+fi
 
 echo
-echo "готово. Проверь машину по её адресу, не трогая DNS:"
-echo "  curl -ki --resolve $DOMAIN:443:\$(curl -s ifconfig.me) https://$DOMAIN/ | head -1"
-echo "После этого в Gcore ставь геобалансировку: Россия — на этот адрес,"
-echo "всё остальное — на адреса GitHub Pages."
+echo "Фаервол не трогал намеренно: на занятой машине это рискованно."
+echo "Проверка самой машины, не затрагивая DNS:"
+echo "  IP=\$(hostname -I | awk '{print \$1}')"
+echo "  curl -ks --resolve $DOMAIN:443:\$IP https://$DOMAIN/ | head -c 200; echo"
