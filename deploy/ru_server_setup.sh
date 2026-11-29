@@ -13,6 +13,12 @@
 set -euo pipefail
 
 DOMAIN=qurannur.com
+# Свои папки для сертификата: на машине может уже работать системный certbot
+# с сертификатами других сайтов. Общая /etc/letsencrypt привела бы к тому, что
+# при продлении каждый certbot трогал бы чужие сертификаты — без нужных плагинов.
+CD=/etc/letsencrypt-gcore
+WD=/var/lib/letsencrypt-gcore
+LD=/var/log/letsencrypt-gcore
 GCORE_INI="${1:?укажи путь к gcore.ini}"
 [ -f "$GCORE_INI" ] || { echo "нет файла $GCORE_INI"; exit 1; }
 [ "$(id -u)" = 0 ] || { echo "нужен root"; exit 1; }
@@ -40,8 +46,8 @@ if [ ! -x /opt/certbot-gcore/bin/certbot ]; then
   /opt/certbot-gcore/bin/pip install -q --upgrade pip
 fi
 /opt/certbot-gcore/bin/pip install -q certbot certbot-dns-gcore
-install -d -m 700 /etc/letsencrypt
-install -m 600 "$GCORE_INI" /etc/letsencrypt/gcore.ini
+install -d -m 700 "$CD" "$WD" "$LD"
+install -m 600 "$GCORE_INI" "$CD"/gcore.ini
 
 echo "== файлы сайта =="
 install -d -o www-data -g www-data /var/www/qurannur
@@ -52,15 +58,16 @@ if [ "$SKIP_SETUP" = 0 ]; then
   echo "== сертификат (DNS-01, без обращения к сайту) =="
   /opt/certbot-gcore/bin/certbot certonly --non-interactive --agree-tos \
     --register-unsafely-without-email \
+    --config-dir "$CD" --work-dir "$WD" --logs-dir "$LD" \
     --authenticator dns-gcore \
-    --dns-gcore-credentials /etc/letsencrypt/gcore.ini \
+    --dns-gcore-credentials "$CD"/gcore.ini \
     --dns-gcore-propagation-seconds 120 \
     -d "$DOMAIN" -d "www.$DOMAIN"
 
   echo "== наш сайт добавляется рядом с существующими =="
   cp -f "$HERE/nginx-qurannur.conf" /etc/nginx/sites-available/"$DOMAIN"
-  sed -i "s|# ssl_certificate |ssl_certificate |; s|# ssl_certificate_key |ssl_certificate_key |" \
-    /etc/nginx/sites-available/"$DOMAIN"
+  sed -i "s|# ssl_certificate |ssl_certificate |; s|# ssl_certificate_key |ssl_certificate_key |; \
+          s|/etc/letsencrypt/live/|$CD/live/|" /etc/nginx/sites-available/"$DOMAIN"
   ln -sf /etc/nginx/sites-available/"$DOMAIN" /etc/nginx/sites-enabled/"$DOMAIN"
   # ВАЖНО: sites-enabled/default не удаляем — там может жить другой сайт
   nginx -t && systemctl reload nginx
@@ -68,14 +75,16 @@ if [ "$SKIP_SETUP" = 0 ]; then
   echo "== обновление сайта раз в 15 минут и продление сертификата =="
   printf '*/15 * * * * root /usr/local/bin/qurannur-update >/var/log/qurannur-update.log 2>&1\n' \
     > /etc/cron.d/qurannur
-  printf '17 3 * * * root /opt/certbot-gcore/bin/certbot renew --quiet --deploy-hook "systemctl reload nginx"\n' \
-    > /etc/cron.d/qurannur-cert
+  printf '17 3 * * * root /opt/certbot-gcore/bin/certbot renew --quiet --cert-name %s --config-dir %s --work-dir %s --logs-dir %s --deploy-hook "systemctl reload nginx"\n' \
+    "$DOMAIN" "$CD" "$WD" "$LD" > /etc/cron.d/qurannur-cert
 else
   nginx -t && systemctl reload nginx
 fi
 
 echo
-echo "Фаервол не трогал намеренно: на занятой машине это рискованно."
+echo "Фаервол и системный certbot не тронуты намеренно: на машине работают"
+echo "другие сайты. Наш сертификат живёт отдельно, в $CD."
+echo
 echo "Проверка самой машины, не затрагивая DNS:"
 echo "  IP=\$(hostname -I | awk '{print \$1}')"
 echo "  curl -ks --resolve $DOMAIN:443:\$IP https://$DOMAIN/ | head -c 200; echo"
