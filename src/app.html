@@ -113,6 +113,11 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
 .lbig{font-family:'Scheherazade New',serif;font-size:27px;line-height:1.9;direction:rtl;text-align:center;margin:8px 0;letter-spacing:.04em}
+.buf{color:var(--muted);display:flex;align-items:center;gap:8px}
+.buf::before{content:'';width:13px;height:13px;border-radius:50%;flex:none;
+  border:2px solid var(--line);border-top-color:var(--accent);animation:bufspin .9s linear infinite}
+@keyframes bufspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.buf::before{animation:none}}
 .bigrow{display:block;width:100%;text-align:left;margin-top:10px;padding:16px 16px;border-radius:14px;
   border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:16px}
 .bigrow.on{border-color:var(--accent);color:var(--accent)}
@@ -361,7 +366,7 @@ html[data-theme="dark"] .opts button.no{background:#3A2222;border-color:#E03131}
   <button class="pbtn main" id="pPlay" aria-label="play"><svg viewBox="0 0 24 24" id="pIcon"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>
   <button class="pbtn" id="pNext" aria-label="next"><svg viewBox="0 0 24 24"><path d="M19 5v14M16 12L8 6v12z" fill="currentColor" stroke="none"/></svg></button>
   <div class="pinfo"><b id="pTitle">—</b><span id="pSub">—</span></div>
-</div><div class="hint" id="pHint" hidden></div></div>
+</div><div class="hint buf" id="bufHint" hidden></div><div class="hint" id="pHint" hidden></div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-head" id="sheetHead"><div class="grip"></div><div class="sheet-bar"><h2 id="sheetTitle"></h2><button class="xbtn" id="sheetClose" aria-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="sheet-body" id="sheetBody"></div></div>
@@ -432,6 +437,7 @@ const I18N = {
       foundInText:'Найдено в тексте',
       bmAdded:'Добавлено в закладки',
       bmRemoved:'Убрано из закладок',
+      buffering:'Загружается звук…',
       audioSlow:'Основной источник звука отвечает медленно — перешёл на запасной. Подсветка слов может немного расходиться со звуком.',
       audioBoth:'Звук не загружается ни с одного источника. Проверь интернет.',
       more:'Ещё',moreSettings:'Другие настройки',copyAyah:'Скопировать аят',
@@ -546,6 +552,7 @@ const I18N = {
       foundInText:'Found in the text',
       bmAdded:'Bookmarked',
       bmRemoved:'Bookmark removed',
+      buffering:'Loading the audio…',
       audioSlow:'The main audio source is slow to respond — switched to the backup one. Word highlighting may drift slightly from the sound.',
       audioBoth:'The audio will not load from either source. Check your internet connection.',
       more:'More',moreSettings:'Other settings',copyAyah:'Copy the ayah',
@@ -660,6 +667,7 @@ const I18N = {
       foundInText:'وُجد في النص',
       bmAdded:'أُضيفت علامة',
       bmRemoved:'أُزيلت العلامة',
+      buffering:'جارٍ تحميل الصوت…',
       audioSlow:'مصدر الصوت الأساسي بطيء — تحوّلنا إلى المصدر البديل. وقد يختلف إبراز الكلمة قليلًا عن الصوت.',
       audioBoth:'الصوت لا يُحمَّل من أي مصدر. تحقّق من الاتصال بالإنترنت.',
       more:'المزيد',moreSettings:'إعدادات أخرى',copyAyah:'نسخ الآية',
@@ -1501,7 +1509,12 @@ function startSync(){
     if(gen === syncGen) rafId = requestAnimationFrame(tick);
   };
   rafId = requestAnimationFrame(tick);
-  audio.ontimeupdate = tick;
+  audio.ontimeupdate = () => {
+    tick();
+    if(S.playing && audio.duration && audio.currentTime > audio.duration / 2 && warmedFor !== S.ayah){
+      warmedFor = S.ayah; warmNext();
+    }
+  };
 }
 function play(fromTap){
   if(!audio){
@@ -1549,6 +1562,7 @@ function switchSrc(hard){
 // он уже лежит в кэше браузера, и пауза между аятами не слышна.
 let warm = null;
 function warmNext(){
+  if(audio && audio.readyState < 4) return;   // текущий ещё качается — не мешаем
   const n = ar[S.surah] ? ar[S.surah].length : 0;
   const next = (HZ && S.ayah >= HZ.to) ? HZ.from : S.ayah + 1;
   if(next >= n || next < 0) return;
@@ -1561,12 +1575,38 @@ function startSrc(){
   clearStall();
   audio.src = audioURL(S.surah, S.ayah);
   lastSeg = -1;
-  stallTimer = setTimeout(() => { if(S.playing && audio.currentTime === 0) switchSrc(false); }, 7000);
-  audio.oncanplay = () => { clearStall(); warmNext(); };
+  // Ждём, пока наберётся достаточно звука, и только потом начинаем. Иначе на
+  // медленной сети чтение начинается и обрывается через пару секунд — браузеру
+  // просто нечего играть дальше. Лучше подождать молча, чем рвать аят.
+  showBuffering(true);
+  audio.oncanplaythrough = () => { showBuffering(false); clearStall(); startPlayback(); };
+  // Если «достаточно» так и не набралось, через 12 секунд начинаем с тем, что
+  // есть: на совсем узком канале ждать до бесконечности хуже, чем играть рвано.
+  stallTimer = setTimeout(() => {
+    if(!S.playing) return;
+    if(audio.readyState >= 2){ showBuffering(false); startPlayback(); }
+    else switchSrc(false);
+  }, 12000);
+  // Канал узкий: следующий аят подтягиваем не сразу, а когда текущий отзвучал
+  // наполовину — иначе две загрузки делят скорость, и рвётся как раз текущая.
+  audio.onwaiting = () => showBuffering(true);
+  audio.onplaying = () => showBuffering(false);
   if(tm[S.reciter]) startSync();
   else ensureTimings().then(()=>{ if(S.playing) startSync(); });
+}
+let warmedFor = -1;
+function startPlayback(){
   const p = audio.play();
-  if(p&&p.catch) p.catch(()=>{ S.playing=false; paintPlay(); showHint(INLINE?t('audioErr'):t('noAudio')); });
+  if(p && p.catch) p.catch(() => {
+    S.playing = false; paintPlay(); showBuffering(false);
+    showHint(PREVIEW ? t('noAudio') : t('audioErr'));
+  });
+}
+function showBuffering(on){
+  const el = $('bufHint');
+  if(!el) return;
+  if(on) el.textContent = t('buffering');
+  el.hidden = !on;
 }
 function toggle(){ if(S.playing){ clearStall(); audio&&audio.pause(); S.playing=false; paintPlay(); stopSync(); } else play(false); }
 function stop(){ clearStall(); if(audio){ audio.pause(); } S.playing=false; paintPlay(); stopSync(); }
