@@ -437,6 +437,7 @@ const I18N = {
       foundInText:'Найдено в тексте',
       bmAdded:'Добавлено в закладки',
       bmRemoved:'Убрано из закладок',
+      audioSlowNet:'Звук не успевает загружаться — сеть слишком медленная. Попробуй другого чтеца в настройках или вернись позже.',
       buffering:'Загружается звук…',
       audioSlow:'Основной источник звука отвечает медленно — перешёл на запасной. Подсветка слов может немного расходиться со звуком.',
       audioBoth:'Звук не загружается ни с одного источника. Проверь интернет.',
@@ -552,6 +553,7 @@ const I18N = {
       foundInText:'Found in the text',
       bmAdded:'Bookmarked',
       bmRemoved:'Bookmark removed',
+      audioSlowNet:'The audio cannot keep up — the connection is too slow. Try a reciter with a smaller recording in settings, or try again later.',
       buffering:'Loading the audio…',
       audioSlow:'The main audio source is slow to respond — switched to the backup one. Word highlighting may drift slightly from the sound.',
       audioBoth:'The audio will not load from either source. Check your internet connection.',
@@ -667,6 +669,7 @@ const I18N = {
       foundInText:'وُجد في النص',
       bmAdded:'أُضيفت علامة',
       bmRemoved:'أُزيلت العلامة',
+      audioSlowNet:'الصوت لا يلحق بالتحميل — الشبكة بطيئة. جرّب قارئًا بتسجيل أصغر من الإعدادات أو أعد المحاولة لاحقًا.',
       buffering:'جارٍ تحميل الصوت…',
       audioSlow:'مصدر الصوت الأساسي بطيء — تحوّلنا إلى المصدر البديل. وقد يختلف إبراز الكلمة قليلًا عن الصوت.',
       audioBoth:'الصوت لا يُحمَّل من أي مصدر. تحقّق من الاتصال بالإنترنت.',
@@ -1579,14 +1582,21 @@ function startSrc(){
   // медленной сети чтение начинается и обрывается через пару секунд — браузеру
   // просто нечего играть дальше. Лучше подождать молча, чем рвать аят.
   showBuffering(true);
-  audio.oncanplaythrough = () => { showBuffering(false); clearStall(); startPlayback(); };
-  // Если «достаточно» так и не набралось, через 12 секунд начинаем с тем, что
-  // есть: на совсем узком канале ждать до бесконечности хуже, чем играть рвано.
+  // Начинаем, как только браузеру есть что играть. Ждать полной загрузки аята
+  // нельзя: на узком канале это «достаточно» может не наступить никогда, и
+  // человек остаётся с крутящимся колесом вместо чтения.
+  audio.oncanplay = () => { clearStall(); startPlayback(); };
+  startPlayback();
+  // Последний рубеж: если за 15 секунд не прозвучало ни мгновения, пробуем
+  // второй источник, а если и он молчит — честно говорим об этом и гасим
+  // колесо. Молчащее колесо навсегда — худший исход из возможных.
   stallTimer = setTimeout(() => {
-    if(!S.playing) return;
-    if(audio.readyState >= 2){ showBuffering(false); startPlayback(); }
-    else switchSrc(false);
-  }, 12000);
+    if(!S.playing || audio.currentTime > 0) return;
+    if(!useFallback){ switchSrc(false); return; }
+    showBuffering(false);
+    S.playing = false; paintPlay(); stopSync();
+    showHint(t('audioSlowNet'));
+  }, 15000);
   // Канал узкий: следующий аят подтягиваем не сразу, а когда текущий отзвучал
   // наполовину — иначе две загрузки делят скорость, и рвётся как раз текущая.
   audio.onwaiting = () => showBuffering(true);
@@ -1596,6 +1606,7 @@ function startSrc(){
 }
 let warmedFor = -1;
 function startPlayback(){
+  if(!S.playing) return;
   const p = audio.play();
   if(p && p.catch) p.catch(() => {
     S.playing = false; paintPlay(); showBuffering(false);
