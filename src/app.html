@@ -2704,6 +2704,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   $('viewList').innerHTML = '<div class="spinner">'+t('loading')+'</div>';
   try{
     [surahs, ar, tr] = await Promise.all([getJSON('surahs'), getJSON('ar'), getJSON(S.tr)]);
+    // Остальное подтягиваем позже и молча: к первому показу оно не нужно, но
+    // без него приложение было бы неполным в офлайне.
+    setTimeout(() => { ensureTajweed().catch(()=>{}); ensureWaqf().catch(()=>{}); }, 5000);
     await ensureTajweed();
     await ensureWaqf();
     await ensurePages();

@@ -1,16 +1,18 @@
 /* Quran Nur — offline cache.
    Text, translations, tajweed and timings are cached; audio is always taken
    from the network so the cache does not fill up with hundreds of megabytes. */
-const CACHE = 'qurannur-v25';
+const CACHE = 'qurannur-v26';
+// При установке берём только лёгкое. Крупные файлы — текст Корана, перевод,
+// таджвид — страница запрашивает сама при первом открытии, и обработчик ниже
+// кладёт их в тот же кэш. Раньше они стояли здесь, и браузер качал их дважды:
+// один раз для показа, другой для запаса. На медленной сети это и есть то
+// самое «первая загрузка была долгой».
 const SHELL = [
   './',
   'index.html',
   'manifest.webmanifest',
   'icon-192.png',
   'data/surahs.json',
-  'data/ar.json',
-  'data/tajweed.json',
-  'data/ru-abuadel.json',
   'fonts/ScheherazadeNew-Regular.woff2',
   'fonts/ScheherazadeNew-Bold.woff2'
 ];
