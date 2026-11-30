@@ -112,6 +112,14 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+.drill{margin:14px 0}
+.drow{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;align-items:center;gap:6px;
+  padding:7px 6px;border-bottom:1px solid var(--line);direction:rtl}
+.drow:last-child{border-bottom:none}
+.dar{font-family:'Scheherazade New',serif;font-size:36px;line-height:1.45;text-align:center;direction:rtl}
+.dsub{font-size:12px;color:var(--muted);text-align:center;direction:ltr}
+.dhead{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:6px;direction:rtl;
+  padding:0 6px 6px;font-size:12px;color:var(--muted);text-align:center}
 .lsnd{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
   vertical-align:middle;margin-inline-start:6px;border:none;background:none;color:var(--accent);padding:0}
 .lsnd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -1791,6 +1799,29 @@ function retitle(){
 
 /* ================= lessons ================= */
 const ZWJ = '‍';
+/* ---------- прогонка: много примеров, как в бумажных букварях ----------
+   Объяснение даёт понимание, а чтение вслух даёт навык. Поэтому к каждому
+   правилу идёт таблица, которую проходят глазами и голосом, строка за строкой.
+   Каждая клетка нажимается и озвучивается, когда записи готовы. */
+function drillBox(title, note, inner){
+  return '<h3>'+title+'</h3>' + (note ? '<p>'+note+'</p>' : '') + '<div class="drill">'+inner+'</div>';
+}
+function drillHarakat(){
+  const ru = S.ui === 'ru';
+  const F='\u064E', K='\u0650', D='\u064F';
+  const rows = LETTERS.map(L => {
+    const b = (L[0] === '\u0627') ? '\u0623' : L[0];
+    const bi = (L[0] === '\u0627') ? '\u0625' : L[0];
+    return '<div class="drow">'+
+      '<span class="dar">'+b+F+'</span><span class="dar">'+bi+K+'</span><span class="dar">'+b+D+'</span>'+
+      '<span class="dsub">'+(ru?L[1]:L[2])+'</span></div>';
+  }).join('');
+  return drillBox(ru ? 'Прогонка: каждая буква с тремя огласовками' : 'Drill: every letter with the three vowels',
+    ru ? 'Читай строку слева направо: «а», «и», «у». Это главное упражнение всего курса — пройди его несколько раз в разные дни.'
+       : 'Read each row: “a”, “i”, “u”. This is the central exercise of the whole course — repeat it on several different days.',
+    '<div class="dhead"><span>'+(ru?'«а»':'“a”')+'</span><span>'+(ru?'«и»':'“i”')+'</span>'+
+    '<span>'+(ru?'«у»':'“u”')+'</span><span></span></div>'+rows);
+}
 const LETTERS = [
  ['ا','алиф','alif',0],['ب','ба','ba',1],['ت','та','ta',1],['ث','са','tha',1],
  ['ج','джим','jim',1],['ح','ха (твёрдая)','ha',1],['خ','ха (хриплая)','kha',1],
@@ -1846,10 +1877,8 @@ const LESSONS = [
           '<tr><td class="ar">بُ</td><td>'+(ru?'замма — завиток сверху, читается «бу»':'damma — a small loop above, read “bu”')+'</td></tr></table>';
      h += '<div class="note">'+(ru?'Правило одно на все буквы: значок сверху чёрточкой — «а», снизу — «и», завиток сверху — «у». Выучив три значка, ты прочитаешь любую букву алфавита.'
                                   :'The rule is the same for every letter: a stroke above is “a”, below is “i”, a loop above is “u”. Learn three marks and you can read any letter.')+'</div>';
-     h += '<h3>'+(ru?'Потренируйся читать':'Read these')+'</h3><div class="lgrid">';
-     for(const [ar, rd] of [['تَ','та'],['تِ','ти'],['تُ','ту'],['سَ','са'],['سِ','си'],['سُ','су'],['مَ','ма'],['مِ','ми'],['مُ','му'],['كَ','кя'],['كِ','ки'],['كُ','ку']])
-       h += '<div class="lcell"><div class="big">'+ar+'</div><div class="nm">'+rd+'</div></div>';
-     return h+'</div>';
+     h += drillHarakat();
+     return h;
    },
    quiz: () => [
      {ar:'جِ', q:'Как читается?', opts:['джа','джи','джу','дж'], ok:1},

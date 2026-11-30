@@ -131,6 +131,15 @@ await new Promise(r => setTimeout(r, 150));
 const c5 = d.querySelectorAll('#paneLessons .lcard')[4];
 c5.dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 200));
+// второй урок: прогонка всех букв с огласовками
+d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 150));
+d.querySelectorAll('#paneLessons .lcard')[1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+await new Promise(r => setTimeout(r, 250));
+const drows = d.querySelectorAll('#viewLesson .drow');
+console.log('строк прогонки во 2-м уроке:', drows.length,
+            '| первая строка:', drows[0] ? drows[0].textContent.trim().replace(/\s+/g,' ') : 'нет');
+
 // последний урок: открыть и пройти проверку
 const lcards = [...d.querySelectorAll('.lcard')];
 lcards[lcards.length-1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
