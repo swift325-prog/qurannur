@@ -112,6 +112,12 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
+.lsnd{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  vertical-align:middle;margin-inline-start:6px;border:none;background:none;color:var(--accent);padding:0}
+.lsnd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html[data-theme="dark"] .lsnd{color:#7fd1a6}
+.ltap{cursor:pointer;border-bottom:2px dotted var(--accent);padding:0 2px}
+html[data-theme="dark"] .ltap{border-color:#7fd1a6}
 .lbig{font-family:'Scheherazade New',serif;font-size:27px;line-height:1.9;direction:rtl;text-align:center;margin:8px 0;letter-spacing:.04em}
 .buf{color:var(--muted);display:flex;align-items:center;gap:8px}
 .buf::before{content:'';width:13px;height:13px;border-radius:50%;flex:none;
@@ -437,6 +443,7 @@ const I18N = {
       foundInText:'Найдено в тексте',
       bmAdded:'Добавлено в закладки',
       bmRemoved:'Убрано из закладок',
+      listen:'Послушать',
       audioSlowNet:'Звук не успевает загружаться — сеть слишком медленная. Попробуй другого чтеца в настройках или вернись позже.',
       buffering:'Загружается звук…',
       audioSlow:'Основной источник звука отвечает медленно — перешёл на запасной. Подсветка слов может немного расходиться со звуком.',
@@ -553,6 +560,7 @@ const I18N = {
       foundInText:'Found in the text',
       bmAdded:'Bookmarked',
       bmRemoved:'Bookmark removed',
+      listen:'Listen',
       audioSlowNet:'The audio cannot keep up — the connection is too slow. Try a reciter with a smaller recording in settings, or try again later.',
       buffering:'Loading the audio…',
       audioSlow:'The main audio source is slow to respond — switched to the backup one. Word highlighting may drift slightly from the sound.',
@@ -669,6 +677,7 @@ const I18N = {
       foundInText:'وُجد في النص',
       bmAdded:'أُضيفت علامة',
       bmRemoved:'أُزيلت العلامة',
+      listen:'استمع',
       audioSlowNet:'الصوت لا يلحق بالتحميل — الشبكة بطيئة. جرّب قارئًا بتسجيل أصغر من الإعدادات أو أعد المحاولة لاحقًا.',
       buffering:'جارٍ تحميل الصوت…',
       audioSlow:'مصدر الصوت الأساسي بطيء — تحوّلنا إلى المصدر البديل. وقد يختلف إبراز الكلمة قليلًا عن الصوت.',
@@ -2084,6 +2093,56 @@ function renderLessons(){
   return h;
 }
 let quizState = null;
+/* ---------- озвучка уроков ----------
+   Клипы начитывает живой человек по сценарию записи; приложение само находит,
+   к какому слову какой клип относится. Пока клипов нет, кнопок «послушать»
+   не видно вовсе — уроки работают как работали. */
+let LA = null, laAudio = null;
+async function ensureLessonAudio(){
+  if(LA === null){ try{ LA = await getJSON('lesson-audio'); }catch(e){ LA = {have:[], map:{}}; } }
+  return LA;
+}
+function laPlay(id){
+  if(!laAudio) laAudio = new Audio();
+  laAudio.src = LA.base + id + '.mp3';
+  laAudio.play().catch(()=>{});
+}
+function laButton(clip){
+  return '<button class="lsnd" data-clip="'+clip+'" aria-label="'+t('listen')+'">'+
+         '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>'+
+         '<path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>';
+}
+async function wireLessonAudio(box){
+  const la = await ensureLessonAudio();
+  if(!la.have || !la.have.length) return;          // записи ещё нет
+  const ready = new Set(la.have);
+  const clipFor = txt => { const c = la.map[txt.trim()]; return (c && ready.has(c)) ? c : null; };
+
+  // отдельные арабские слова в таблицах уроков
+  box.querySelectorAll('td.ar').forEach(td => {
+    const c = clipFor(td.textContent);
+    if(c) td.insertAdjacentHTML('beforeend', ' ' + laButton(c));
+  });
+  // строки из отдельных букв: каждая буква озвучивается своим клипом
+  box.querySelectorAll('.lbig').forEach(p => {
+    const parts = p.textContent.trim().split(/\s+/);
+    if(parts.length < 2) {
+      const c = clipFor(p.textContent);
+      if(c) p.insertAdjacentHTML('beforeend', ' ' + laButton(c));
+      return;
+    }
+    if(!parts.some(w => clipFor(w))) return;
+    p.innerHTML = parts.map(w => {
+      const c = clipFor(w);
+      return c ? '<span class="ltap" data-clip="'+c+'">'+w+'</span>' : w;
+    }).join(' ');
+  });
+  box.onclick = e => {
+    const b = e.target.closest('[data-clip]');
+    if(b) laPlay(b.dataset.clip);
+  };
+}
+
 function openLesson(i){
   const L = LESSONS[i], t = (S.ui==='ru') ? L.ru : L.en;
   S.lesson = i;
@@ -2093,6 +2152,7 @@ function openLesson(i){
   $('subtitle').textContent = t[1];
   quizState = { items: L.quiz(), idx: 0, score: 0 };
   $('viewLesson').innerHTML = '<div class="lesson">' + L.body() + '<div id="quizBox"></div></div>';
+  wireLessonAudio($('viewLesson'));
   renderQuiz();
   window.scrollTo(0,0);
 }

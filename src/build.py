@@ -7,7 +7,7 @@ os.makedirs(OUT, exist_ok=True)
 open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(html)
 
 # 2) standalone single file with inlined data
-names = ['surahs', 'ar', 'ru-abuadel', 'en-pickthall', 'tajweed', 'waqf', 'pages', 'duas',
+names = ['surahs', 'ar', 'ru-abuadel', 'en-pickthall', 'tajweed', 'waqf', 'pages', 'duas', 'lesson-audio',
          'time-Alafasy_128kbps', 'time-Husary_Muallim_128kbps']
 blob = {n: json.load(open(os.path.join(DATA, n + '.json'), encoding='utf-8')) for n in names}
 js = json.dumps(blob, ensure_ascii=False, separators=(',', ':'))
