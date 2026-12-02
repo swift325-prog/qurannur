@@ -136,9 +136,35 @@ d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true
 await new Promise(r => setTimeout(r, 150));
 d.querySelectorAll('#paneLessons .lcard')[1].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 250));
-const drows = d.querySelectorAll('#viewLesson .drow');
+const drows = d.querySelectorAll('#viewLesson .drl-row');
 console.log('строк прогонки во 2-м уроке:', drows.length,
             '| первая строка:', drows[0] ? drows[0].textContent.trim().replace(/\s+/g,' ') : 'нет');
+
+// прогонки словами из Корана: урок 6 (мадд) и урок 8 (солнечные и лунные)
+async function openLessonN(n){
+  d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+  await new Promise(r => setTimeout(r, 150));
+  d.querySelectorAll('#paneLessons .lcard')[n].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+  await new Promise(r => setTimeout(r, 400));
+}
+await openLessonN(5);
+let dw = d.querySelectorAll('#viewLesson .drl-w');
+console.log('слов в прогонках урока «мадд»:', dw.length,
+            '| первое:', dw[0] ? dw[0].textContent.trim().replace(/\s+/g,' ') : 'нет',
+            '| подсвечено:', d.querySelectorAll('#viewLesson .drl-wa .hl').length);
+await openLessonN(7);
+dw = d.querySelectorAll('#viewLesson .drl-w');
+console.log('слов в прогонке «солнечные и лунные»:', dw.length,
+            '| первое:', dw[0] ? dw[0].textContent.trim().replace(/\s+/g,' ') : 'нет');
+if(dw[0]){
+  dw[0].dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
+  await new Promise(r => setTimeout(r, 300));
+  console.log('нажатие на слово открыло:', d.getElementById('title').firstChild.textContent,
+              '| скрыт ли урок:', d.getElementById('viewLesson').hidden);
+}
+await openLessonN(9);
+console.log('знаков остановки в 10-м уроке:', d.querySelectorAll('#viewLesson .ltable tr').length,
+            '| примеров обязательной остановки:', d.querySelectorAll('#viewLesson [data-waqf] .drl-w').length);
 
 // последний урок: открыть и пройти проверку
 const lcards = [...d.querySelectorAll('.lcard')];

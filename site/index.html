@@ -113,13 +113,22 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
 
 .drill{margin:14px 0}
-.drow{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;align-items:center;gap:6px;
+.drl-row{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;align-items:center;gap:6px;
   padding:7px 6px;border-bottom:1px solid var(--line);direction:rtl}
-.drow:last-child{border-bottom:none}
-.dar{font-family:'Scheherazade New',serif;font-size:36px;line-height:1.45;text-align:center;direction:rtl}
-.dsub{font-size:12px;color:var(--muted);text-align:center;direction:ltr}
-.dhead{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:6px;direction:rtl;
+.drl-row:last-child{border-bottom:none}
+.drl-ar{font-family:'Scheherazade New',serif;font-size:36px;line-height:1.45;text-align:center;direction:rtl}
+.drl-sub{font-size:12px;color:var(--muted);text-align:center;direction:ltr}
+.drl-head{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:6px;direction:rtl;
   padding:0 6px 6px;font-size:12px;color:var(--muted);text-align:center}
+.drl-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0;direction:rtl}
+.drl-words.wide{grid-template-columns:1fr}
+.drl-w{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  padding:8px 10px;border:none;border-bottom:1px solid var(--line);background:none;
+  color:var(--ink);text-align:right;direction:rtl}
+.drl-wa{font-family:'Scheherazade New',serif;font-size:30px;line-height:1.5;direction:rtl}
+.drl-wa .hl{color:var(--accent)}
+.drl-wr{font-size:11px;color:var(--muted);direction:ltr;flex:0 0 auto}
+.drl-sign{font-family:'Scheherazade New',serif;font-size:26px;flex:0 0 34px;text-align:center}
 .lsnd{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
   vertical-align:middle;margin-inline-start:6px;border:none;background:none;color:var(--accent);padding:0}
 .lsnd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
@@ -1374,7 +1383,7 @@ function openSurah(si, ai){
   const s = surahs[si];
   $('title').firstChild.textContent = s[1];
   $('subtitle').textContent = s[2]+' · '+s[3]+' '+t('ayahs') + pageSuffix(si, S.ayah);
-  $('viewList').hidden = true; $('viewRead').hidden = false;
+  $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
   $('btnBack').hidden = false; $('player').hidden = false;
   const box = $('viewRead');
   let html = surahHead(si) + hzBarHTML(si);
@@ -1416,7 +1425,7 @@ async function openPage(p){
   $('title').firstChild.textContent = t('page') + ' ' + (S.ui==='ar'?arNum(p):p);
   $('subtitle').textContent = t('juz') + ' ' + (S.ui==='ar'?arNum(juzOf(S.surah,S.ayah)):juzOf(S.surah,S.ayah)) +
     ' · ' + surahs[S.surah][1];
-  $('viewList').hidden = true; $('viewRead').hidden = false;
+  $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
   $('btnBack').hidden = false; $('player').hidden = false;
   const box = $('viewRead');
   let html = '', prev = -1;
@@ -1806,20 +1815,69 @@ const ZWJ = '‍';
 function drillBox(title, note, inner){
   return '<h3>'+title+'</h3>' + (note ? '<p>'+note+'</p>' : '') + '<div class="drill">'+inner+'</div>';
 }
+/* ---------- прогонки словами ----------
+   Слова не выдуманы: они взяты из текста Корана (Tanzil) вместе с их
+   огласовками, а подсвечена в них та часть, где срабатывает правило урока.
+   Нажатие открывает аят, из которого слово взято. Сборка — src/prep7.py. */
+let DRL = null;
+async function ensureDrills(){
+  if(DRL === null){ try{ DRL = await getJSON('drills'); }catch(e){ DRL = {drills:{}}; } }
+  return DRL;
+}
+function drillHint(ru){
+  return ru ? 'Слова взяты из Корана как есть, вместе с огласовками. Подсвечено место, где работает правило. Нажми на слово — откроется аят, в котором оно стоит.'
+            : 'The words are taken from the Quran as they stand, with their vowel marks. The part where the rule applies is highlighted. Tap a word to open the verse it comes from.';
+}
+function drillWords(key, title, note){
+  return drillBox(title, note, '<div class="drl-words" data-drill="'+key+'"></div>');
+}
+function drillWordHTML(it){
+  const w = it.h ? esc(it.w.slice(0, it.h[0])) + '<b class="hl">' + esc(it.w.slice(it.h[0], it.h[1])) +
+                   '</b>' + esc(it.w.slice(it.h[1]))
+                 : esc(it.w);
+  return '<button class="drl-w" data-go="'+it.s+':'+it.a+'">'+
+         '<span class="drl-wa">'+w+'</span>'+
+         '<span class="drl-wr">'+it.s+':'+it.a+'</span></button>';
+}
+async function fillDrills(box){
+  const slots = box.querySelectorAll('[data-drill]'), signs = box.querySelectorAll('[data-waqf]');
+  if(!slots.length && !signs.length) return;
+  const D = (await ensureDrills()).drills || {};
+  slots.forEach(el => {
+    const list = D[el.dataset.drill];
+    const wrap = el.closest('.drill');
+    if(!Array.isArray(list) || !list.length){
+      if(wrap && wrap.previousElementSibling) wrap.previousElementSibling.remove();
+      if(wrap) wrap.remove();
+      return;
+    }
+    el.innerHTML = list.map(drillWordHTML).join('');
+  });
+  signs.forEach(el => {
+    const ex = (D.waqf || {})[el.dataset.waqf] || [];
+    el.innerHTML = ex.map(drillWordHTML).join('');
+  });
+  box.addEventListener('click', e => {
+    const b = e.target.closest('[data-go]');
+    if(!b) return;
+    const p = b.dataset.go.split(':');
+    openSurah(+p[0] - 1, +p[1] - 1);
+  });
+}
 function drillHarakat(){
   const ru = S.ui === 'ru';
   const F='\u064E', K='\u0650', D='\u064F';
   const rows = LETTERS.map(L => {
     const b = (L[0] === '\u0627') ? '\u0623' : L[0];
     const bi = (L[0] === '\u0627') ? '\u0625' : L[0];
-    return '<div class="drow">'+
-      '<span class="dar">'+b+F+'</span><span class="dar">'+bi+K+'</span><span class="dar">'+b+D+'</span>'+
-      '<span class="dsub">'+(ru?L[1]:L[2])+'</span></div>';
+    return '<div class="drl-row">'+
+      '<span class="drl-ar">'+b+F+'</span><span class="drl-ar">'+bi+K+'</span><span class="drl-ar">'+b+D+'</span>'+
+      '<span class="drl-sub">'+(ru?L[1]:L[2])+'</span></div>';
   }).join('');
   return drillBox(ru ? 'Прогонка: каждая буква с тремя огласовками' : 'Drill: every letter with the three vowels',
     ru ? 'Читай строку слева направо: «а», «и», «у». Это главное упражнение всего курса — пройди его несколько раз в разные дни.'
        : 'Read each row: “a”, “i”, “u”. This is the central exercise of the whole course — repeat it on several different days.',
-    '<div class="dhead"><span>'+(ru?'«а»':'“a”')+'</span><span>'+(ru?'«и»':'“i”')+'</span>'+
+    '<div class="drl-head"><span>'+(ru?'«а»':'“a”')+'</span><span>'+(ru?'«и»':'“i”')+'</span>'+
     '<span>'+(ru?'«у»':'“u”')+'</span><span></span></div>'+rows);
 }
 const LETTERS = [
@@ -1900,6 +1958,7 @@ const LESSONS = [
           '<tr><td class="ar">د + ر + س</td><td class="ar">دَرْس</td></tr></table>';
      h += '<div class="note">'+(ru?'Посмотри на третий пример: после د и после ر стоит разрыв — это те самые несоединяющиеся буквы из первого урока. Слово выглядит разорванным, но это одно слово.'
                                   :'Look at the third example: there is a break after د and after ر — these are the non-joining letters from lesson one. The word looks broken up, but it is one word.')+'</div>';
+     h += drillWords('simple', ru?'Прогонка: первые слова':'Drill: your first words', drillHint(ru));
      return h;
    },
    quiz: () => [
@@ -1919,6 +1978,7 @@ const LESSONS = [
           '<tr><td class="ar">بٌ</td><td>'+(ru?'«бун»':'“bun”')+'</td></tr></table>';
      h += '<div class="note">'+(ru?'Буквы «н» на письме нет — её заменяет второй значок. Звук при этом есть.'
                                   :'There is no written letter “n” — the doubled mark stands for it. The sound is there all the same.')+'</div>';
+     h += drillWords('tanween', ru?'Прогонка: танвин':'Drill: tanween', drillHint(ru));
      return h;
    },
    quiz: () => [
@@ -1940,6 +2000,8 @@ const LESSONS = [
      h += '<table class="ltable"><tr><td class="ar">رَبَّ</td><td>'+(ru?'«рабба»':'“rabba”')+'</td></tr><tr><td class="ar">إِنَّ</td><td>'+(ru?'«инна»':'“inna”')+'</td></tr></table>';
      h += '<div class="note">'+(ru?'Шадда на буквах ن и م даёт носовой призвук — гунну. Это уже правило таджвида, и в приложении такие места подсвечены зелёным.'
                                   :'A shadda on ن or م gives a nasal sound — ghunnah. That is already a tajweed rule, and in the reader such places are coloured green.')+'</div>';
+     h += drillWords('sukun', ru?'Прогонка: сукун':'Drill: sukoon', drillHint(ru));
+     h += drillWords('shadda', ru?'Прогонка: шадда':'Drill: shadda', '');
      return h;
    },
    quiz: () => [
@@ -1949,7 +2011,7 @@ const LESSONS = [
      {ar:'مُحَمَّد', q:'Какая буква удвоена?', opts:['م','ح','د','ничего'], ok:0}
    ] }
 ,
- { id:'l6', ru:['Мадд — долгий гласный','Когда гласный тянется в два раза дольше'], en:['Madd — the long vowel','When a vowel is held twice as long'],
+ { id:'l6', ru:['Мадд — долгий гласный','Два, четыре и шесть счётов'], en:['Madd — the long vowel','Two, four and six counts'],
    body: () => {
      const ru = S.ui==='ru';
      let h = '<p>'+(ru?'До сих пор каждая огласовка давала короткий звук. Но три буквы — ا و ي — умеют не звучать сами, а растягивать предыдущий гласный. Такое растягивание называется мадд.'
@@ -1968,15 +2030,26 @@ const LESSONS = [
                       :'Sometimes a long “a” is written not as a full letter but as a small stroke above the line. It reads exactly the same:')+'</p>';
      h += '<table class="ltable"><tr><td class="ar">هَٰذَا</td><td>'+(ru?'«хāзā»':'“hādhā”')+'</td></tr>'+
        '<tr><td class="ar">ٱلرَّحْمَٰنِ</td><td>'+(ru?'«ар-рахмāни»':'“ar-raḥmāni”')+'</td></tr></table>';
-     h += '<div class="note">'+(ru?'Бывает мадд и длиннее — на четыре и шесть счётов. Это уже правила таджвида, и в чтении Корана такие места подсвечены оранжевым и красным. Сейчас достаточно уверенно держать два счёта.'
-                                  :'Madd can also be longer — four or six counts. Those are tajweed rules, and in the reader such places are coloured orange and red. For now, holding two counts confidently is enough.')+'</div>';
+     h += drillWords('madd2', ru?'Прогонка: два счёта':'Drill: two counts', drillHint(ru));
+     h += '<h3>'+(ru?'Четыре счёта':'Four counts')+'</h3>';
+     h += '<p>'+(ru?'Если сразу за буквой продления идёт хамза, звук держат дольше — около четырёх счётов. Случая два: хамза стоит в том же слове или в начале следующего.'
+                      :'When a hamza follows the letter of prolongation, the sound is held longer — about four counts. There are two cases: the hamza stands in the same word, or at the start of the next one.')+'</p>';
+     h += drillWords('maddMut', ru?'Хамза в том же слове':'Hamza inside the word', '');
+     h += drillWords('maddMun', ru?'Хамза в начале следующего слова':'Hamza starting the next word', '');
+     h += '<h3>'+(ru?'Шесть счётов':'Six counts')+'</h3>';
+     h += '<p>'+(ru?'Самая долгая протяжка. Она нужна там, где сразу за буквой продления стоит шадда или сукун. Шесть счётов — это втрое дольше обычного мадда, и на слух разница заметная.'
+                      :'The longest hold. It is needed where a shadda or a sukoon follows the letter of prolongation. Six counts is three times the ordinary madd, and the difference is clearly audible.')+'</p>';
+     h += drillWords('madd6', ru?'Прогонка: шесть счётов':'Drill: six counts', '');
+     h += '<div class="note">'+(ru?'Счёт у каждого свой — важно лишь держать его одинаковым. В чтении Корана эти места подсвечены: два счёта одним цветом, четыре и шесть другими, так что проверить себя можно прямо на странице. Но длительность по-настоящему понимают на слух, а не по описанию: послушай, как её держит чтец.'
+                                  :'Everyone counts at their own pace; what matters is keeping it even. In the reader these places are coloured — two counts in one colour, four and six in others — so you can check yourself on the page. Still, length is learned by ear rather than from a description: listen to how a reciter holds it.')+'</div>';
      return h;
    },
    quiz: () => [
      {ar:'قَالَ', q:S.ui==='ru'?'Как читается?':'How is it read?', opts:['каля','кāля','кала','калаа'], ok:1},
      {ar:'يَقُولُ', q:S.ui==='ru'?'Какая буква тянет звук?':'Which letter holds the sound?', opts:['ي','ق','و','ل'], ok:2},
      {ar:'قِيلَ', q:S.ui==='ru'?'Какой звук тянется?':'Which sound is held?', opts:['а','и','у','ничего'], ok:1},
-     {ar:'هَٰذَا', q:S.ui==='ru'?'Сколько счётов держим первый гласный?':'How many counts for the first vowel?', opts:['один','два','четыре','шесть'], ok:1}
+     {ar:'هَٰذَا', q:S.ui==='ru'?'Сколько счётов держим первый гласный?':'How many counts for the first vowel?', opts:['один','два','четыре','шесть'], ok:1},
+     {ar:'ٱلضَّآلِّينَ', q:S.ui==='ru'?'Сколько счётов здесь?':'How many counts here?', opts:['два','четыре','шесть','ни одного'], ok:2}
    ] },
 
  { id:'l7', ru:['Два вида хамзы','Алиф, который произносят, и алиф, который пропускают'], en:['Two kinds of hamza','The alef you pronounce and the alef you skip'],
@@ -1998,6 +2071,8 @@ const LESSONS = [
        '<tr><td class="ar">وَٱللَّهُ</td><td>'+(ru?'слитно — «уаллāху»':'joined — “wallāhu”')+'</td></tr></table>';
      h += '<div class="note">'+(ru?'В чтении Корана соединительная хамза отмечена серым — это подсказка, что её можно не произносить. Проверить себя просто: мысленно начните читать с этого слова. Если алиф зазвучал — он соединительный.'
                                   :'In the reader, hamzat wasl is coloured grey — a hint that it may be dropped. A simple test: imagine starting your recitation at that word. If the alef sounds, it is a joining hamza.')+'</div>';
+     h += drillWords('hamzaQat', ru?'Прогонка: хамза, которую произносят':'Drill: the hamza you pronounce', drillHint(ru));
+     h += drillWords('hamzaWasl', ru?'Прогонка: соединительный алиф':'Drill: the joining alef', '');
      return h;
    },
    quiz: () => [
@@ -2025,6 +2100,9 @@ const LESSONS = [
        '<tr><td class="ar">ٱلنَّاسِ</td><td>'+(ru?'«ан-нāси»':'“an-nāsi”')+'</td></tr></table>';
      h += '<div class="note">'+(ru?'Запоминать списки не обязательно: всё видно по значкам. Если над ل стоит сукун — её читают. Если сукуна нет, а на следующей букве шадда — ل молчит. Сами названия пошли от слов «солнце» и «луна»: ٱلشَّمْس и ٱلْقَمَر.'
                                   :'You need not memorise the lists: the marks show it. If ل carries a sukun, it is pronounced. If it has none and the next letter carries a shadda, the ل is silent. The names come from the words for sun and moon: ٱلشَّمْس and ٱلْقَمَر.')+'</div>';
+     h += drillWords('lamMix', ru?'Прогонка: вперемешку':'Drill: mixed',
+       ru?'Солнечные и лунные идут вперемешку — смотри на значки, а не на порядок. Нажми на слово, чтобы открыть аят.'
+         :'Sun and moon letters are mixed together — go by the marks, not by the order. Tap a word to open the verse.');
      return h;
    },
    quiz: () => [
@@ -2044,6 +2122,7 @@ const LESSONS = [
        '<tr><td class="ar">رَحْمَةْ</td><td>'+(ru?'останавливаемся — звучит «х»: «рахмах»':'stopping — it sounds as “h”: “raḥmah”')+'</td></tr></table>';
      h += '<div class="note">'+(ru?'Обычная ت в конце слова так не меняется: она остаётся «т» и при остановке. Отличить легко — у та марбуты две точки стоят над кружком ه, а не над «корытцем».'
                                   :'An ordinary ت at the end of a word does not change: it stays “t” even when you stop. They are easy to tell apart — ta marbuta puts its two dots over the round ه shape.')+'</div>';
+     h += drillWords('taMarbuta', ru?'Прогонка: та марбута':'Drill: ta marbuta', drillHint(ru));
      return h;
    },
    quiz: () => [
@@ -2066,8 +2145,19 @@ const LESSONS = [
      h += '<h3>'+(ru?'3. Та марбута звучит как «х»':'3. Ta marbuta sounds as “h”')+'</h3>';
      h += '<p>'+(ru?'Это правило из прошлого урока: رَحْمَةٌ при остановке читается «рахмах».'
                       :'This is the rule from the previous lesson: رَحْمَةٌ read with a stop becomes “raḥmah”.')+'</p>';
-     h += '<div class="note">'+(ru?'Где останавливаться — подсказывают знаки остановки в тексте. Нажмите на любой из них в чтении Корана, и приложение объяснит, что он значит.'
-                                  :'Where to stop is shown by the pause marks in the text. Tap any of them in the reader and the app explains what it means.')+'</div>';
+     h += '<h3>'+(ru?'Знаки остановки':'The pause marks')+'</h3>';
+     h += '<p>'+(ru?'Где останавливаться, в Коране подсказано значками над строкой. Запоминать их все сразу не нужно — достаточно узнавать, а значение всегда можно посмотреть.'
+                      :'Where to stop is shown by small marks above the line. You need not memorise them all at once — it is enough to recognise them; the meaning is always a tap away.')+'</p>';
+     h += '<table class="ltable">' + Object.keys(WQ_INFO).map(function(ch){
+       const loc = ru ? WQ_INFO[ch].ru : WQ_INFO[ch].en;
+       return '<tr><td class="ar">'+ch+'</td><td>'+esc(loc[0])+'</td></tr>';
+     }).join('') + '</table>';
+     h += drillBox(ru?'Обязательная остановка — примеры из Корана':'Compulsory stop — examples from the Quran',
+       ru?'Знак مـ встречается всего в 22 местах, и каждое из них важное: без паузы меняется смысл. Нажми на строку, чтобы открыть аят целиком.'
+         :'The sign مـ appears in only 22 places, and each one matters: without a pause the meaning changes. Tap a line to open the whole verse.',
+       '<div class="drl-words wide" data-waqf="\u06D8"></div>');
+     h += '<div class="note">'+(ru?'Эти же знаки стоят в чтении Корана. Нажми на любой из них прямо на странице — приложение объяснит, что он значит.'
+                                  :'The same marks appear in the reader. Tap any of them on the page and the app explains what it means.')+'</div>';
      return h;
    },
    quiz: () => [
@@ -2181,6 +2271,7 @@ function openLesson(i){
   $('subtitle').textContent = t[1];
   quizState = { items: L.quiz(), idx: 0, score: 0 };
   $('viewLesson').innerHTML = '<div class="lesson">' + L.body() + '<div id="quizBox"></div></div>';
+  fillDrills($('viewLesson'));
   wireLessonAudio($('viewLesson'));
   renderQuiz();
   window.scrollTo(0,0);
