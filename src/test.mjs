@@ -61,6 +61,17 @@ console.log('back -> list visible:', !d.getElementById('viewList').hidden, '| co
 const q = d.getElementById('q'); q.value='nas'; q.dispatchEvent(new w.Event('input',{bubbles:true}));
 await new Promise(r => setTimeout(r, 100));
 console.log('search "nas":', d.querySelectorAll('#surahList .srow').length, 'rows');
+// поиск по тексту теперь догружает весь Коран на лету — ждём и проверяем
+const qbox = d.getElementById('q');
+qbox.value = 'милостив';
+qbox.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 1500));
+console.log('поиск по слову «милостив»:',
+            d.querySelectorAll('#surahList .arow').length, 'аятов |',
+            'первый:', (d.querySelector('#surahList .arow .abadge')||{textContent:'нет'}).textContent);
+qbox.value = 'nas';
+qbox.dispatchEvent(new w.Event('input',{bubbles:true}));
+await new Promise(r => setTimeout(r, 300));
 console.log('ERRORS:', errors.length ? errors : 'none');
 // --- tajweed checks
 const r2 = d.querySelectorAll('#surahList .srow');

@@ -1,7 +1,7 @@
 /* Quran Nur — offline cache.
    Text, translations, tajweed and timings are cached; audio is always taken
    from the network so the cache does not fill up with hundreds of megabytes. */
-const CACHE = 'qurannur-v31';
+const CACHE = 'qurannur-v32';
 // При установке берём только лёгкое. Крупные файлы — текст Корана, перевод,
 // таджвид — страница запрашивает сама при первом открытии, и обработчик ниже
 // кладёт их в тот же кэш. Раньше они стояли здесь, и браузер качал их дважды:
@@ -70,7 +70,10 @@ self.addEventListener('fetch', e => {
           caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match('index.html'));
+      // Раньше здесь отдавалась index.html: страница получала HTML вместо
+      // JSON и падала на разборе. Теперь честная сетевая ошибка, её
+      // приложение показывает понятным сообщением.
+      }).catch(() => caches.match(req));
     })
   );
 });

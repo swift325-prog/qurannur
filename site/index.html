@@ -458,6 +458,14 @@ const I18N = {
       continue:'Продолжить чтение',
       ayah:'аят',
       foundInText:'Найдено в тексте',
+      searchingText:'Ищу по тексту Корана…',
+      offline:'Чтение без интернета',
+      offlineGet:'Скачать Коран целиком →',
+      offlineWait:'Качаю…',
+      offlineDone:'Готово, Коран сохранён',
+      offlineFail:'Не вышло, попробуй ещё раз',
+      offlineWhy:'Обычно приложение подгружает только ту суру, которую открыли. Нажми, чтобы сохранить весь текст и читать без сети.',
+      loadFail:'Не удалось загрузить суру. Проверь связь и попробуй ещё раз.',
       bmAdded:'Добавлено в закладки',
       bmRemoved:'Убрано из закладок',
       listen:'Послушать',
@@ -575,6 +583,14 @@ const I18N = {
       continue:'Continue reading',
       ayah:'verse',
       foundInText:'Found in the text',
+      searchingText:'Searching the text of the Quran…',
+      offline:'Reading offline',
+      offlineGet:'Download the whole Quran →',
+      offlineWait:'Downloading…',
+      offlineDone:'Done, the Quran is saved',
+      offlineFail:'That did not work, try again',
+      offlineWhy:'Normally the app loads only the surah you open. Tap to save the whole text and read without a connection.',
+      loadFail:'Could not load the surah. Check your connection and try again.',
       bmAdded:'Bookmarked',
       bmRemoved:'Bookmark removed',
       listen:'Listen',
@@ -692,6 +708,14 @@ const I18N = {
       continue:'متابعة القراءة',
       ayah:'آية',
       foundInText:'وُجد في النص',
+      searchingText:'جارٍ البحث في نص القرآن…',
+      offline:'القراءة دون إنترنت',
+      offlineGet:'تنزيل القرآن كاملًا →',
+      offlineWait:'جارٍ التنزيل…',
+      offlineDone:'تم حفظ القرآن',
+      offlineFail:'لم ينجح، حاول مرة أخرى',
+      offlineWhy:'عادةً يحمّل التطبيق السورة التي تفتحها فقط. اضغط لحفظ النص كاملًا والقراءة دون اتصال.',
+      loadFail:'تعذّر تحميل السورة. تحقّق من الاتصال وحاول مرة أخرى.',
       bmAdded:'أُضيفت علامة',
       bmRemoved:'أُزيلت العلامة',
       listen:'استمع',
@@ -830,6 +854,71 @@ async function getJSON(name){
   return r.json();
 }
 
+/* ---------- данные по сурам ----------
+   Раньше приложение скачивало весь Коран со всеми переводами до показа
+   списка сур — около пяти мегабайт. Теперь грузится только та сура,
+   которую открыли: «Аль-Фатиха» весит полкилобайта. Целые файлы никуда
+   не делись, их тянет ensureFull() — для поиска по всему Корану и
+   для офлайна. */
+const partCache = {};
+async function getPart(name, si){
+  const key = name+'/'+si;
+  if(partCache[key] !== undefined) return partCache[key];
+  const r = await fetch('data/s/'+name+'/'+(si+1)+'.json');
+  if(!r.ok) throw new Error(key);
+  const v = await r.json();
+  partCache[key] = v;
+  return v;
+}
+const wqLoaded = new Set();
+let fullLoaded = false, fullPromise = null;
+
+// одна сура: арабский, перевод, таджвид, знаки остановки
+const surahPromise = {};
+function ensureSurah(si){
+  const key = si+'|'+S.tr+'|'+(S.tajweed?1:0);
+  if(surahPromise[key]) return surahPromise[key];
+  surahPromise[key] = (async () => {
+    if(INLINE){
+      if(INLINE.ar) ar = INLINE.ar;
+      if(INLINE[S.tr]) tr = INLINE[S.tr];
+      if(INLINE.tajweed) tj = INLINE.tajweed;
+      if(INLINE.waqf) wq = INLINE.waqf;
+      return;
+    }
+    const jobs = [];
+    // Если кусок не пришёл — берём целый файл. Так работает и офлайн: когда
+    // человек скачал Коран целиком, частей в кэше нет, а целые файлы есть.
+    if(!ar[si])  jobs.push(getPart('ar', si).then(v => { ar[si] = v; })
+                            .catch(() => ensureFull()));
+    if(!tr[si])  jobs.push(getPart(S.tr, si).then(v => { tr[si] = v; })
+                            .catch(() => ensureFull().catch(() => { tr[si] = []; })));
+    if(S.tajweed) jobs.push(ensureTajweed().then(() =>
+      (tj && !tj.data[si]) ? getPart('tajweed', si).then(v => { tj.data[si] = v; })
+        .catch(() => getJSON('tajweed').then(f => { tj.data = f.data; }).catch(() => {}))
+      : null));
+    if(!wqLoaded.has(si)) jobs.push(getPart('waqf', si).then(v => {
+      Object.assign(wq = wq || {}, v); wqLoaded.add(si);
+    }).catch(() => getJSON('waqf').then(f => { wq = Object.assign(wq || {}, f); wqLoaded.add(si); })
+                                  .catch(() => { wq = wq || {}; wqLoaded.add(si); })));
+    await Promise.all(jobs);
+  })();
+  return surahPromise[key];
+}
+function ensureSurahs(list){ return Promise.all(list.map(ensureSurah)); }
+
+// весь Коран целиком — только для поиска и офлайна
+function ensureFull(){
+  if(fullLoaded) return Promise.resolve();
+  if(fullPromise) return fullPromise;
+  fullPromise = (async () => {
+    const [a, t] = await Promise.all([getJSON('ar'), getJSON(S.tr).catch(() => [])]);
+    for(let i = 0; i < a.length; i++){ ar[i] = a[i]; if(t[i]) tr[i] = t[i]; }
+    fullLoaded = true;
+  })();
+  return fullPromise;
+}
+
 /* ================= theme ================= */
 function applyTheme(){
   const dark = S.theme==='dark' || (S.theme==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
@@ -908,10 +997,6 @@ function bismHTML(){
   return S.tajweed ? runsHTML(tj.bism, tj.bismRuns) : esc(tj.bism);
 }
 let wq = null;
-async function ensureWaqf(){
-  if(wq) return;
-  try{ wq = await getJSON('waqf'); }catch(e){ wq = {}; }
-}
 function waqfFor(si, ai){
   if(!wq) return null;
   const list = wq[(si+1)+':'+(ai+1)];
@@ -922,7 +1007,12 @@ function waqfFor(si, ai){
 }
 async function ensureTajweed(){
   if(tj || !S.tajweed) return;
-  try{ tj = await getJSON('tajweed'); }catch(e){ tj = null; }
+  try{
+    const meta = await getJSON('tajweed-meta');
+    tj = Object.assign({data: new Array(114)}, meta);
+  }catch(e){
+    try{ tj = await getJSON('tajweed'); }catch(e2){ tj = null; }
+  }
 }
 
 // Знаки остановки: что каждый значит и что делать при чтении
@@ -1011,6 +1101,7 @@ function normAr(x){
 function normRu(x){ return x.toLowerCase().replace(/\u0451/g, '\u0435'); }
 function buildIndex(){
   if(SIDX) return SIDX;
+  if(!fullLoaded) return {a: [], t: []};
   const a = [], t = [];
   for(let si = 0; si < ar.length; si++){
     const ra = [], rt = [];
@@ -1088,9 +1179,11 @@ function renderPages(){
   }
   box.appendChild(frag);
 }
-function renderBookmarks(){
+async function renderBookmarks(){
   const box = $('surahList'); box.innerHTML = '';
   if(!S.bm.length){ box.innerHTML = '<div class="empty">'+t('bmNone')+'</div>'; return; }
+  await ensureSurahs([...new Set(S.bm.map(k => +k.split(':')[0]))]).catch(() => {});
+  if(S.qSec !== 'bm') return;
   const frag = document.createDocumentFragment();
   for(const k of S.bm){
     const [si, ai] = k.split(':').map(Number);
@@ -1133,7 +1226,7 @@ function renderList(filter){
   const box = $('surahList'); box.innerHTML='';
   const f = (filter||'').trim().toLowerCase();
   const items = surahs.filter(s => !f || String(s[0])===f || s[1].toLowerCase().includes(f) || s[2].includes(f));
-  const hits = f ? searchAyahs(filter.trim(), 60) : [];
+  const hits = (f && fullLoaded) ? searchAyahs(filter.trim(), 60) : [];
   if(!items.length && !hits.length){ box.innerHTML = '<div class="empty">'+t('nothing')+'</div>'; return; }
   const frag = document.createDocumentFragment();
   if(!f){ const c = continueCard(); if(c) frag.appendChild(c); }
@@ -1156,6 +1249,16 @@ function renderList(filter){
     h.textContent = t('foundInText') + ': ' + hits.length + (hits.length >= 60 ? '+' : '');
     frag.appendChild(h);
     for(const [si, ai, pos] of hits) frag.appendChild(ayahRow(si, ai, snippet(si, ai, pos, filter.trim().length)));
+  }
+  // Поиск по тексту требует всего Корана. Качаем его только теперь, когда
+  // человек действительно ищет, и дорисовываем список, когда придёт.
+  if(f && !fullLoaded){
+    const note = document.createElement('div');
+    note.className = 'shdr'; note.textContent = t('searchingText');
+    frag.appendChild(note);
+    ensureFull().then(() => {
+      const cur = $('q'); if(cur && cur.value.trim().toLowerCase() === f) renderList(cur.value);
+    }).catch(() => {});
   }
   box.appendChild(frag);
 }
@@ -1187,7 +1290,7 @@ function pageAyahs(p){
   while(gid(si, ai) < endId){
     out.push([si, ai]);
     ai++;
-    if(ai >= ar[si].length){ si++; ai = 0; if(si >= ar.length) break; }
+    if(ai >= (surahs[si] ? surahs[si][3] : 0)){ si++; ai = 0; if(si >= surahs.length) break; }
   }
   return out;
 }
@@ -1376,7 +1479,7 @@ function renderHzStatus(){
   $('hzTune').onclick = hzSheet;
 }
 
-function openSurah(si, ai){
+async function openSurah(si, ai){
   S.page = null;
   S.surah = si; S.ayah = ai||0;
   store.set('last',{s:si,a:S.ayah});
@@ -1386,6 +1489,12 @@ function openSurah(si, ai){
   $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
   $('btnBack').hidden = false; $('player').hidden = false;
   const box = $('viewRead');
+  // Ждём суру всегда, а не только когда нет текста: после поиска текст уже
+  // в памяти, но таджвид и знаки остановки для этой суры ещё не скачаны.
+  if(!ar[si]) box.innerHTML = '<div class="spinner">'+t('loading')+'</div>';
+  try{ await ensureSurah(si); }
+  catch(e){ box.innerHTML = '<div class="empty">'+t('loadFail')+'</div>'; return; }
+  if(S.surah !== si || S.page !== null) return;     // пока грузилось, ушли дальше
   let html = surahHead(si) + hzBarHTML(si);
   for(let i=0;i<ar[si].length;i++){
     if(PG && i > 0){
@@ -1420,6 +1529,9 @@ async function openPage(p){
   S.page = p;
   const list = pageAyahs(p);
   if(!list.length) return;
+  try{ await ensureSurahs([...new Set(list.map(x => x[0]))]); }
+  catch(e){ flash(t('loadFail')); return; }
+  if(S.page !== p && S.page !== null) return;
   S.surah = list[0][0]; S.ayah = list[0][1];
   store.set('last', {s:S.surah, a:S.ayah}); store.set('page', p);
   $('title').firstChild.textContent = t('page') + ' ' + (S.ui==='ar'?arNum(p):p);
@@ -1492,10 +1604,15 @@ function audioURL(si, ai){
   return 'https://everyayah.com/data/'+S.reciter+'/'+pad3(si+1)+pad3(ai+1)+'.mp3';
 }
 async function ensureTimings(){
-  const k = S.reciter;
-  if(tm[k] !== undefined) return tm[k];
-  tm[k] = null;
-  try{ tm[k] = await getJSON('time-'+k); }catch(e){ tm[k] = null; }
+  const k = S.reciter, si = S.surah;
+  if(INLINE){
+    if(tm[k] === undefined){ try{ tm[k] = await getJSON('time-'+k); }catch(e){ tm[k] = null; } }
+    return tm[k];
+  }
+  if(tm[k] === undefined) tm[k] = new Array(114);
+  if(tm[k] && !tm[k][si]){
+    try{ tm[k][si] = await getPart('time-'+k, si); }catch(e){ tm[k][si] = null; }
+  }
   return tm[k];
 }
 function segsFor(si, ai){
@@ -1748,8 +1865,21 @@ function settingsSheet(){
       '<div class="fld row2"><label style="margin:0">'+t('wordSync')+'</label><div class="sw'+(S.wordSync?' on':'')+'" id="swWs"></div></div>'+
       '<div class="fld row2"><label style="margin:0">'+t('tajweed')+'</label><div class="sw'+(S.tajweed?' on':'')+'" id="swTj"></div></div>'+
       '<div class="fld"><button id="btnLegend" style="color:var(--accent);font-size:15px;padding:0">'+t('legend')+' →</button></div>'+
+      '<div class="fld"><label>'+t('offline')+'</label>'+
+        '<button id="btnOffline" style="color:var(--accent);font-size:15px;padding:0;text-align:left">'+t('offlineGet')+'</button>'+
+        '<div class="hint">'+t('offlineWhy')+'</div></div>'+
     '</div>'
   );
+  const ob = $('btnOffline');
+  if(ob) ob.onclick = async () => {
+    ob.disabled = true; ob.textContent = t('offlineWait');
+    try{
+      // тянем целые файлы: их кладёт к себе service worker, и дальше
+      // приложение читает Коран без сети, даже после перезапуска
+      await Promise.all([ensureFull(), getJSON('tajweed'), getJSON('waqf'), ensurePages()]);
+      ob.textContent = t('offlineDone');
+    }catch(e){ ob.textContent = t('offlineFail'); ob.disabled = false; }
+  };
   $('btnMore').onclick = () => {
     const w = $('moreWrap'); w.hidden = !w.hidden;
     $('btnMore').classList.toggle('on', !w.hidden);
@@ -2934,13 +3064,14 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   applyTheme(); applyVars();
   $('viewList').innerHTML = '<div class="spinner">'+t('loading')+'</div>';
   try{
-    [surahs, ar, tr] = await Promise.all([getJSON('surahs'), getJSON('ar'), getJSON(S.tr)]);
-    // Остальное подтягиваем позже и молча: к первому показу оно не нужно, но
-    // без него приложение было бы неполным в офлайне.
-    setTimeout(() => { ensureTajweed().catch(()=>{}); ensureWaqf().catch(()=>{}); }, 5000);
-    await ensureTajweed();
-    await ensureWaqf();
-    await ensurePages();
+    // К первому экрану нужен только список сур — четыре килобайта.
+    // Текст суры, перевод, таджвид и знаки остановки грузятся при её открытии,
+    // а весь Коран целиком — только для поиска по тексту.
+    surahs = await getJSON('surahs');
+    ar = new Array(surahs.length); tr = new Array(surahs.length);
+    // Разметку страниц и общее по таджвиду берём чуть позже: к показу списка
+    // они не нужны, но пригодятся, как только человек что-нибудь откроет.
+    setTimeout(() => { ensurePages().catch(()=>{}); ensureTajweed().catch(()=>{}); }, 1200);
   }catch(e){
     $('viewList').innerHTML = '<div class="empty">Не удалось загрузить данные.</div>'; return;
   }
