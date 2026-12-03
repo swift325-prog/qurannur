@@ -1,7 +1,7 @@
 /* Quran Nur — offline cache.
    Text, translations, tajweed and timings are cached; audio is always taken
    from the network so the cache does not fill up with hundreds of megabytes. */
-const CACHE = 'qurannur-v32';
+const CACHE = 'qurannur-v33';
 // При установке берём только лёгкое. Крупные файлы — текст Корана, перевод,
 // таджвид — страница запрашивает сама при первом открытии, и обработчик ниже
 // кладёт их в тот же кэш. Раньше они стояли здесь, и браузер качал их дважды:

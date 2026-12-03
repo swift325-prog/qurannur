@@ -2005,8 +2005,8 @@ function drillHarakat(){
       '<span class="drl-sub">'+(ru?L[1]:L[2])+'</span></div>';
   }).join('');
   return drillBox(ru ? 'Прогонка: каждая буква с тремя огласовками' : 'Drill: every letter with the three vowels',
-    ru ? 'Читай строку слева направо: «а», «и», «у». Это главное упражнение всего курса — пройди его несколько раз в разные дни.'
-       : 'Read each row: “a”, “i”, “u”. This is the central exercise of the whole course — repeat it on several different days.',
+    ru ? 'Читай строку справа налево, как и сам арабский: «а», «и», «у». Нажми на слог, чтобы услышать его. Это главное упражнение всего курса — пройди его несколько раз в разные дни.'
+       : 'Read each row right to left, as Arabic itself goes: “a”, “i”, “u”. Tap a syllable to hear it. This is the central exercise of the whole course — repeat it on several different days.',
     '<div class="drl-head"><span>'+(ru?'«а»':'“a”')+'</span><span>'+(ru?'«и»':'“i”')+'</span>'+
     '<span>'+(ru?'«у»':'“u”')+'</span><span></span></div>'+rows);
 }
@@ -2371,6 +2371,16 @@ async function wireLessonAudio(box){
   box.querySelectorAll('td.ar').forEach(td => {
     const c = clipFor(td.textContent);
     if(c) td.insertAdjacentHTML('beforeend', ' ' + laButton(c));
+  });
+  // алфавит в первом уроке: кнопка под каждой буквой
+  box.querySelectorAll('.lcell .big').forEach(el => {
+    const c = clipFor(el.textContent);
+    if(c) el.parentNode.insertAdjacentHTML('beforeend', laButton(c));
+  });
+  // прогонка слогов: каждая ячейка — свой клип
+  box.querySelectorAll('.drl-ar').forEach(el => {
+    const c = clipFor(el.textContent);
+    if(c) el.insertAdjacentHTML('beforeend', ' ' + laButton(c));
   });
   // строки из отдельных букв: каждая буква озвучивается своим клипом
   box.querySelectorAll('.lbig').forEach(p => {
