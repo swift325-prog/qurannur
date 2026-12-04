@@ -36,8 +36,16 @@ for key in sorted(base):
         if MARK_ONLY.match(w):
             marks.append((len(src_words) - 1, w))
         elif HAS_MARK.search(w):
-            marks.append((len(src_words), HAS_MARK.findall(w)[0]))
-            src_words.append(HAS_MARK.sub('', w))
+            mk = HAS_MARK.findall(w)[0]
+            # Малая син над садом (2:245, 7:69, 52:37, 88:22) — не сакта, а
+            # указание читать сад как син (Хафс по пути аш-Шатыбийи). Знак тот
+            # же, но стоит внутри слова сразу после ص. Паузой это не считается.
+            i = w.index(mk)
+            if mk == '\u06dc' and i > 0 and w[i - 1] == 'ص':
+                src_words.append(HAS_MARK.sub('', w))
+            else:
+                marks.append((len(src_words), mk))
+                src_words.append(HAS_MARK.sub('', w))
         else:
             src_words.append(w)
     if not marks: continue
