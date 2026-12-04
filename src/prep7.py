@@ -370,6 +370,38 @@ def ra_pick(vowels):
 drills['raHeavy'] = collect(ra_pick({FATHA, DAMMA}), allow=plain | {SUKUN, SHADDA, DAGGER}, maxlet=6)
 drills['raLight'] = collect(ra_pick({KASRA}), allow=plain | {SUKUN, SHADDA, DAGGER}, maxlet=6)
 
+# Отрицательные примеры: без них в тесте нельзя спросить «правило здесь есть?»
+QALQ = set('قطبجد')
+
+def no_qalqalah(w):
+    hit = None
+    for i, ch in enumerate(w):
+        if i + 1 < len(w) and w[i + 1] == SUKUN and (ch in LET or ch in HAMZA):
+            if ch in QALQ:
+                return None
+            hit = span(w, i)
+    return hit
+
+drills['noQalqalah'] = collect(no_qalqalah, allow=plain | {SUKUN, DAGGER}, maxlet=6)
+
+def no_ghunnah(w):
+    """Нун или мим есть, но без шадды — гунна не нужна. Слова, которые
+    кончаются на нун или мим, не берём: там всё решает следующее слово."""
+    core = [k for k, ch in enumerate(w) if ch in LET or ch in HAMZA or ch == TA]
+    if not core or w[core[-1]] in ('ن', 'م'):
+        return None
+    found = False
+    for i, ch in enumerate(w):
+        if ch not in ('ن', 'م'):
+            continue
+        found = True
+        # нужна своя огласовка: с сукуном нун гудит при ихфе, с шаддой — всегда
+        if i + 1 >= len(w) or w[i + 1] not in (FATHA, KASRA, DAMMA):
+            return None
+    return [] if found else None
+
+drills['noGhunnah'] = collect(no_ghunnah, allow=plain | {SUKUN, DAGGER}, maxlet=6)
+
 # вперемешку — чтобы ученик смотрел на огласовку, а не на порядок
 for name, a, b in (('lamMixAllah', 'lamHeavy', 'lamLight'), ('raMix', 'raHeavy', 'raLight')):
     mix = []

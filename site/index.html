@@ -2249,7 +2249,7 @@ const LESSONS = [
      {ar:'قِيلَ', q:S.ui==='ru'?'Какой звук тянется?':'Which sound is held?', opts:['а','и','у','ничего'], ok:1},
      {ar:'هَٰذَا', q:S.ui==='ru'?'Сколько счётов держим первый гласный?':'How many counts for the first vowel?', opts:['один','два','четыре','шесть'], ok:1},
      {ar:'ٱلضَّآلِّينَ', q:S.ui==='ru'?'Сколько счётов здесь?':'How many counts here?', opts:['два','четыре','шесть','ни одного'], ok:2}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Сколько счётов тянуть?':'How many counts?', S.ui==='ru'?['два','четыре-пять','шесть']:['two','four or five','six'], {madd2:0, maddMut:1, maddMun:1, madd6:2}, 4)) },
 
  { id:'l7', ru:['Два вида хамзы','Алиф, который произносят, и алиф, который пропускают'], en:['Two kinds of hamza','The alef you pronounce and the alef you skip'],
    body: () => {
@@ -2297,7 +2297,7 @@ const LESSONS = [
      {ar:'ٱعْبُدُوا', q:S.ui==='ru'?'Начинаем чтение с этого слова:':'You begin reading at this word:', opts:['аʿбудӯ','иʿбудӯ','уʿбудӯ','ʿбудӯ'], ok:2},
      {ar:'ٱهْدِنَا', q:S.ui==='ru'?'Начинаем чтение с этого слова:':'You begin reading at this word:', opts:['ихдинā','ухдинā','ахдинā','хдинā'], ok:0},
      {ar:'ٱثْنَيْنِ', q:S.ui==='ru'?'Начинаем чтение с этого слова:':'You begin reading at this word:', opts:['уснайни','аснайни','иснайни','снайни'], ok:2}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Какая здесь хамза?':'Which hamza is this?', S.ui==='ru'?['разделительная — звучит всегда','соединительная — пропадает при слитном чтении']            :['cutting — always sounded','joining — drops when read on'], {hamzaQat:0, hamzaWasl:1}, 4)) },
 
  { id:'l8', ru:['Солнечные и лунные буквы','Когда «аль-» слышно, а когда нет'], en:['Sun and moon letters','When “al-” is heard and when it is not'],
    body: () => {
@@ -2333,7 +2333,7 @@ const LESSONS = [
      {ar:'ٱلْقَمَرُ', q:S.ui==='ru'?'Буква ل здесь:':'Here the letter ل is:', opts:['произносится','молчит'], ok:0},
      {ar:'ٱلنَّاسِ', q:S.ui==='ru'?'Что подсказывает шадда на ن?':'What does the shadda on ن tell you?', opts:['ل молчит','ل читается','алиф долгий','ничего'], ok:0},
      {ar:'ٱلرَّحْمَٰنِ', q:S.ui==='ru'?'Как читается?':'How is it read?', opts:['аль-рахмāни','ар-рахмāни','арахмāни','аль-рухмани'], ok:1}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Что с буквой ل в артикле?':'What happens to the ل of the article?', S.ui==='ru'?['молчит, следующая буква удваивается','слышно']:['silent, the next letter doubles','heard'], {lamShams:0, lamQamar:1}, 4)) },
 
  { id:'l9', ru:['Та марбута','Буква, которая меняется при остановке'], en:['Ta marbuta','The letter that changes when you stop'],
    body: () => {
@@ -2444,7 +2444,7 @@ const LESSONS = [
      {ar:'ثُمَّ', q:S.ui==='ru'?'Сколько держат гунну?':'How long is the ghunnah held?', opts:['один счёт','два счёта','четыре счёта','шесть счётов'], ok:1},
      {ar:'مُحَمَّدٌ', q:S.ui==='ru'?'Гунна здесь есть?':'Is there a ghunnah here?', opts:['да, на мим с шаддой','нет'], ok:0},
      {ar:'كَتَبَ', q:S.ui==='ru'?'Гунна здесь есть?':'Is there a ghunnah here?', opts:['да','нет'], ok:1}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Гунна здесь нужна?':'Is a ghunnah needed here?', S.ui==='ru'?['да','нет']:['yes','no'], {ghunnah:0, noGhunnah:1}, 5)) },
 
  { id:'l13', ru:['Нун без огласовки и танвин','Четыре правила, которые решает соседняя буква'], en:['Nun sakinah and tanween','Four rules decided by the next letter'],
    body: () => {
@@ -2494,7 +2494,7 @@ const LESSONS = [
      {ar:'مِنۢ بَعْدِ', q:S.ui==='ru'?'Как читается?':'How is it read?', opts:['мин-баʿди','мим-баʿди','ми-баʿди','минн-баʿди'], ok:1},
      {ar:'كُنتُمْ', q:S.ui==='ru'?'Какое правило?':'Which rule?', opts:['изхар','идгам','икляб','ихфа'], ok:3},
      {ar:'غَفُورٌ رَّحِيمٌ', q:S.ui==='ru'?'Гунна здесь есть?':'Is there a ghunnah here?', opts:['да','нет'], ok:1}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Какое правило?':'Which rule?', S.ui==='ru'?['изхар','идгам','икляб','ихфа']:['izhar','idgham','iqlab','ikhfa'], {izhar:0, idghaamGh:1, idghaamNo:1, iqlab:2, ikhfa:3}, 6)) },
 
  { id:'l14', ru:['Мим без огласовки','Три правила для مْ'], en:['Mim sakinah','Three rules for مْ'],
    body: () => {
@@ -2529,7 +2529,7 @@ const LESSONS = [
      {ar:'لَهُم مِّن', q:S.ui==='ru'?'Что делаем с мимом?':'What happens to the mim?', opts:['читаем чисто','сливаем с гунной','превращаем в нун','пропускаем'], ok:1},
      {ar:'ٱلْحَمْدُ', q:S.ui==='ru'?'Гунна на мим здесь нужна?':'Does the mim need a ghunnah here?', opts:['да','нет'], ok:1},
      {ar:'عَلَيْهِمْ', q:S.ui==='ru'?'Перед точкой остановки мим:':'At a stop, the mim is:', opts:['гудит','читается чисто'], ok:1}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Что делаем с мимом?':'What happens to the mim?', S.ui==='ru'?['приглушаем с гунной','сливаем с гунной','читаем чисто']            :['hidden, with ghunnah','merged, with ghunnah','clear'], {ikhfaShaf:0, idghaamShaf:1, izharShaf:2}, 5)) },
 
  { id:'l15', ru:['Калькаля','Лёгкий отскок на пяти буквах'], en:['Qalqalah','A light bounce on five letters'],
    body: () => {
@@ -2553,7 +2553,7 @@ const LESSONS = [
      {ar:'أَحَدْ', q:S.ui==='ru'?'Как прочитать с остановкой?':'How is it read at a stop?', opts:['ахада','ахад с отскоком','ахаду','ахади'], ok:1},
      {ar:'يَجْعَلُونَ', q:S.ui==='ru'?'Какая здесь калькаля?':'Which qalqalah is this?', opts:['малая, в середине слова','большая, на остановке','её здесь нет'], ok:0},
      {ar:'كَتَبَ', q:S.ui==='ru'?'Калькаля здесь есть?':'Is there a qalqalah here?', opts:['да','нет'], ok:1}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Калькаля здесь есть?':'Is there a qalqalah here?', S.ui==='ru'?['да','нет']:['yes','no'], {qalqalah:0, noQalqalah:1}, 5)) },
 
  { id:'l16', ru:['Лям в слове «Аллах»','Когда твёрдо, а когда мягко'], en:['The lam in “Allah”','When it is heavy and when it is light'],
    body: () => {
@@ -2584,7 +2584,7 @@ const LESSONS = [
      {ar:'إِنَّ ٱللَّهَ', q:S.ui==='ru'?'Лям здесь:':'The lam here is:', opts:['твёрдый','мягкий'], ok:0},
      {ar:'لِلَّهِ', q:S.ui==='ru'?'Лям здесь:':'The lam here is:', opts:['твёрдый','мягкий'], ok:1},
      {ar:'ٱللَّهُ', q:S.ui==='ru'?'Что решает, твёрдый лям или мягкий?':'What decides heavy or light?', opts:['огласовка перед лямом','окончание слова','длина слова','место в аяте'], ok:0}
-   ] },
+   ].concat(poolQ(S.ui==='ru'?'Лям здесь:':'The lam here is:', S.ui==='ru'?['твёрдый','мягкий']:['heavy','light'], {lamHeavy:0, lamLight:1}, 5)) },
 
  { id:'l17', ru:['Буква ра','Твёрдая и мягкая'], en:['The letter ra','Heavy and light'],
    body: () => {
@@ -2613,7 +2613,7 @@ const LESSONS = [
      {ar:'رِجَال', q:S.ui==='ru'?'Ра здесь:':'The ra here is:', opts:['твёрдая','мягкая'], ok:1},
      {ar:'مَرْيَمَ', q:S.ui==='ru'?'На ра сукун. Что решает звук?':'The ra has a sukun. What decides?', opts:['предыдущая огласовка','следующая буква','длина слова','ничего'], ok:0},
      {ar:'فِرْعَوْنَ', q:S.ui==='ru'?'Ра здесь:':'The ra here is:', opts:['твёрдая','мягкая'], ok:1}
-   ] }
+   ].concat(poolQ(S.ui==='ru'?'Ра здесь:':'The ra here is:', S.ui==='ru'?['твёрдая','мягкая']:['heavy','light'], {raHeavy:0, raLight:1}, 5)) }
 ];
 
 function lessonProgress(){ return store.get('lprog', {}); }
@@ -2680,8 +2680,9 @@ function renderLessons(){
         : 'Seventeen lessons: eleven on reading and six on tajweed, in the classic Mu’allim Thani order. Beyond them comes reading aloud with a teacher: no app can hear how you recite.')+'</div>';
   return h;
 }
-function openReview(){
+async function openReview(){
   const pr = lessonProgress(), ru = S.ui==='ru';
+  try{ await ensureDrills(); }catch(e){}
   const items = reviewItems(pr);
   if(!items.length) return;
   S.lesson = null;
@@ -2695,6 +2696,22 @@ function openReview(){
   window.scrollTo(0,0);
 }
 let quizState = null;
+// Вопросы из тех же слов Корана, что и прогонки. Каждый заход в урок даёт
+// новые слова — значит ответы нельзя заучить, можно только понять правило.
+function poolQ(q, opts, map, n){
+  const D = (DRL && DRL.drills) || {};
+  const items = [];
+  for(const key in map){
+    const list = D[key];
+    if(!Array.isArray(list)) continue;
+    list.forEach(it => items.push({ ar: it.w, q: q, opts: opts, ok: map[key] }));
+  }
+  for(let i = items.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const x = items[i]; items[i] = items[j]; items[j] = x;
+  }
+  return items.slice(0, n);
+}
 /* ---------- озвучка уроков ----------
    Клипы начитывает живой человек по сценарию записи; приложение само находит,
    к какому слову какой клип относится. Пока клипов нет, кнопок «послушать»
@@ -2761,19 +2778,22 @@ async function wireLessonAudio(box){
   };
 }
 
-function openLesson(i){
+async function openLesson(i){
   const L = LESSONS[i], t = (S.ui==='ru') ? L.ru : L.en;
   S.lesson = i;
   $('viewList').hidden = true; $('viewRead').hidden = true; $('viewLesson').hidden = false;
   $('btnBack').hidden = false; $('player').hidden = true;
   $('title').firstChild.textContent = t[0];
   $('subtitle').textContent = t[1];
-  quizState = { items: L.quiz(), idx: 0, score: 0 };
   $('viewLesson').innerHTML = '<div class="lesson">' + L.body() + '<div id="quizBox"></div></div>';
   fillDrills($('viewLesson'));
   wireLessonAudio($('viewLesson'));
-  renderQuiz();
   window.scrollTo(0,0);
+  // Слова для вопросов берутся из прогонок, поэтому ждём их загрузки.
+  try{ await ensureDrills(); }catch(e){}
+  if(S.lesson !== i || !$('quizBox')) return;
+  quizState = { items: L.quiz(), idx: 0, score: 0 };
+  renderQuiz();
 }
 function renderQuiz(){
   const q = quizState.items[quizState.idx], ru = S.ui==='ru';

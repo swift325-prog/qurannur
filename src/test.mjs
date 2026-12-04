@@ -217,6 +217,24 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
               '| первая:', pane.querySelector('.lsur button').textContent);
   w.localStorage.removeItem('qurannur.lprog');
 }
+
+// --- вопросы из Корана: два захода в урок дают разные слова
+{
+  await w.ensureDrills();
+  const probe = [6, 7, 8, 12, 13, 14, 15, 16, 17];
+  const bad = [];
+  let varies = 0;
+  for(const n of probe){
+    const L = w.eval('LESSONS')[n - 1];
+    const a = L.quiz(), b = L.quiz();
+    if(a.some(q => !q.opts || q.ok == null || q.ok >= q.opts.length || !q.ar)) bad.push(n);
+    if(a.map(q => q.ar).join(' ') !== b.map(q => q.ar).join(' ')) varies++;
+    if(a.length < 8) bad.push('мало вопросов в ' + n);
+  }
+  console.log('уроков с выборкой:', probe.length, '| слова меняются в:', varies,
+              '| плохие вопросы:', bad.length ? bad : 'нет');
+}
+console.log('ERRORS4c:', errors.length ? errors : 'none');
 console.log('ERRORS4b:', errors.length ? errors : 'none');
 console.log('ERRORS4:', errors.length ? errors : 'none');
 
