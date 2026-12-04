@@ -2414,8 +2414,10 @@ async function ensureLessonAudio(){
   return LA;
 }
 function laPlay(id){
-  if(!laAudio) laAudio = new Audio();
-  laAudio.src = LA.base + id + '.mp3';
+  // Каждое нажатие получает свой проигрыватель: если переключать ссылку
+  // у одного и того же, при быстрых нажатиях браузер успевает доиграть прошлый клип.
+  if(laAudio){ try{ laAudio.pause(); }catch(e){} }
+  laAudio = new Audio(LA.base + id + '.mp3');
   laAudio.play().catch(()=>{});
 }
 function laButton(clip){
