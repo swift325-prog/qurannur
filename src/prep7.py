@@ -410,6 +410,214 @@ for name, a, b in (('lamMixAllah', 'lamHeavy', 'lamLight'), ('raMix', 'raHeavy',
         mix.append(dict(y, k='l'))
     drills[name] = mix[:LIMIT]
 
+# --- примеры по буквам: по одному на каждую букву, запускающую правило ---
+# Их печатать руками нельзя: значки в тексте идут в своём порядке
+# (шадда раньше огласовки), и набранное на глаз слово не совпадёт.
+
+def ex_rule(rule_name, letters, maxlet=8):
+    """По примеру на каждую букву-триггер, из разметки таджвида."""
+    ri = RULES.index(rule_name)
+    by, where = {}, {}
+    for si, sura in enumerate(TJD):
+        for ai, runs in enumerate(sura):
+            ayah = AR[si][ai]
+            wp = words_with_pos(ayah)
+            for st, en, r in runs:
+                if r != ri:
+                    continue
+                for k, (w, off) in enumerate(wp):
+                    if not (off <= st < off + len(w)):
+                        continue
+                    if letters(w) > maxlet if False else nlet(w) > maxlet:
+                        break
+                    hl = [st - off, min(en, off + len(w)) - off]
+                    trig = first_letter(w, hl[1])
+                    frag = w
+                    if trig is None and k + 1 < len(wp):
+                        nxt = wp[k + 1][0]
+                        if nlet(nxt) > maxlet:
+                            break
+                        frag = w + ' ' + nxt
+                        trig = first_letter(nxt, 0)
+                    if trig is None:
+                        break
+                    key = (trig, frag)
+                    by.setdefault(trig, collections.Counter())[frag] += 1
+                    where.setdefault(key, (si + 1, ai + 1, hl))
+                    break
+    out = []
+    for L in letters:
+        if L not in by:
+            continue
+        frag = by[L].most_common(1)[0][0]
+        s_, a_, hl = where[(L, frag)]
+        out.append({'w': frag, 's': s_, 'a': a_, 'h': hl, 'n': L})
+    return out
+
+
+def nlet(w):
+    return letters(w)
+
+
+def first_letter(frag, start):
+    for i in range(start, len(frag)):
+        if frag[i] in LET or frag[i] in HAMZA:
+            return frag[i]
+    return None
+
+
+def ex_custom(test, labels, maxlet=8):
+    """То же, но правило ищем сами: test(слово, следующее) -> (метка, фрагмент, подсветка)."""
+    by, where = {}, {}
+    for si, sura in enumerate(AR):
+        for ai, ayah in enumerate(sura):
+            wp = words_with_pos(ayah)
+            for k, (w, _) in enumerate(wp):
+                if nlet(w) > maxlet:
+                    continue
+                nxt = wp[k + 1][0] if k + 1 < len(wp) else None
+                r = test(w, nxt)
+                if not r:
+                    continue
+                lab, frag, hl = r
+                by.setdefault(lab, collections.Counter())[frag] += 1
+                where.setdefault((lab, frag), (si + 1, ai + 1, hl))
+    out = []
+    for lab in labels:
+        if lab not in by:
+            continue
+        frag = by[lab].most_common(1)[0][0]
+        s_, a_, hl = where[(lab, frag)]
+        out.append({'w': frag, 's': s_, 'a': a_, 'h': hl, 'n': labels[lab]})
+    return out
+
+
+THROAT_L = 'ءهعحغخ'
+
+def t_izhar_ex(w, nxt):
+    for i, ch in enumerate(w):
+        if ch != 'ن' or i + 1 >= len(w) or w[i + 1] != SUKUN:
+            continue
+        trig = first_letter(w, i + 2)
+        if trig:
+            return (trig, w, [i, i + 2]) if trig in THROAT_L else None
+        if nxt and nlet(nxt) <= 8:
+            trig = first_letter(nxt, 0)
+            if trig in THROAT_L:
+                return (trig, w + ' ' + nxt, [i, i + 2])
+    return None
+
+def t_mim_izhar_ex(w, nxt):
+    for i, ch in enumerate(w):
+        if ch != 'م' or i + 1 >= len(w) or w[i + 1] != SUKUN:
+            continue
+        trig = first_letter(w, i + 2)
+        if trig and trig not in 'بم':
+            return (trig, w, [i, i + 2])
+    return None
+
+QALQ_L = 'قطبجد'
+
+def t_qalq_mid_ex(w, nxt):
+    core = [k for k, ch in enumerate(w) if ch in LET or ch in HAMZA or ch == TA]
+    for i, ch in enumerate(w):
+        if ch in QALQ_L and i + 1 < len(w) and w[i + 1] == SUKUN and i != core[-1]:
+            return (ch, w, [i, i + 2])
+    return None
+
+def t_qalq_end_ex(w, nxt):
+    core = [k for k, ch in enumerate(w) if ch in LET or ch in HAMZA or ch == TA]
+    if not core:
+        return None
+    last = core[-1]
+    if w[last] not in QALQ_L:
+        return None
+    if any(ch in (FATHA, KASRA, DAMMA, SHADDA) for ch in w[last + 1:]):
+        return None
+    return (w[last], w, span(w, last))
+
+def t_ghunnah_ex(w, nxt):
+    """Шадда на первой букве слова приходит от слияния с предыдущим
+    словом — как пример на гунну это сбивает, берём только внутри слова."""
+    core = [k for k, ch in enumerate(w) if ch in LET or ch in HAMZA or ch == TA]
+    for i, ch in enumerate(w):
+        if ch in 'نم' and i + 1 < len(w) and w[i + 1] == SHADDA:
+            if core and i == core[0]:
+                return None
+            return (ch, w, span(w, i))
+    return None
+
+def t_lam_ex(w, nxt):
+    return None
+
+def t_ra_ex(w, nxt):
+    for i, ch in enumerate(w):
+        if ch != 'ر':
+            continue
+        nx = w[i + 1] if i + 1 < len(w) else ''
+        if nx in (FATHA, DAMMA, KASRA):
+            return ({FATHA: 'f', DAMMA: 'd', KASRA: 'k'}[nx], w, span(w, i))
+        if nx == SUKUN:
+            prev = None
+            for ch2 in w[:i]:
+                if ch2 in (FATHA, KASRA, DAMMA):
+                    prev = ch2
+            if prev == KASRA:
+                return ('sk', w, span(w, i))
+            if prev in (FATHA, DAMMA):
+                return ('sf', w, span(w, i))
+    return None
+
+L_RU = lambda ch: ch
+drills['exIzhar']     = ex_custom(t_izhar_ex, {c: c for c in THROAT_L})
+drills['exMimIzhar']  = ex_custom(t_mim_izhar_ex, {c: c for c in 'دتسوش'})
+drills['exQalqMid']   = ex_custom(t_qalq_mid_ex, {c: c for c in QALQ_L})
+drills['exQalqEnd']   = ex_custom(t_qalq_end_ex, {c: c for c in QALQ_L})
+drills['exGhunnah']   = ex_custom(t_ghunnah_ex, {'ن': 'ن', 'م': 'م'})
+drills['exRa']        = ex_custom(t_ra_ex, {'f': 'фатха', 'd': 'дамма', 'k': 'кясра',
+                                            'sf': 'сукун после фатхи', 'sk': 'сукун после кясры'})
+drills['exIdghGh']    = ex_rule('idghaam_ghunnah', 'ينمو')
+drills['exIdghNo']    = ex_rule('idghaam_no_ghunnah', 'رل')
+drills['exIqlab']     = ex_rule('iqlab', 'ب')
+drills['exIkhfa']     = ex_rule('ikhfa', 'تثجدذزسشصضطظفقك')
+drills['exMimIkhfa']  = ex_rule('ikhfa_shafawi', 'ب')
+drills['exMimIdgh']   = ex_rule('idghaam_shafawi', 'م')
+
+# лям в слове «Аллах»: по примеру на каждую огласовку перед ним
+_lam_ex = {'h': [], 'd': [], 'l': []}
+_lam_cnt = {'h': collections.Counter(), 'd': collections.Counter(), 'l': collections.Counter()}
+_lam_where = {}
+for si, sura in enumerate(AR):
+    for ai, ayah in enumerate(sura):
+        wp = words_with_pos(ayah)
+        for k, (w, _) in enumerate(wp):
+            r = lam_allah_pos(w)
+            if not r:
+                continue
+            i, hl = r
+            before = last_haraka(w[:i])
+            frag, shift = w, 0
+            if before is None:
+                if k == 0:
+                    before = FATHA
+                else:
+                    prev = wp[k - 1][0]
+                    if any(ch in TANW for ch in prev):
+                        continue
+                    before = last_haraka(prev)
+                    if before is None:
+                        continue
+                    frag, shift = prev + ' ' + w, len(prev) + 1
+            kind = {FATHA: 'h', DAMMA: 'd', KASRA: 'l'}[before]
+            _lam_cnt[kind][frag] += 1
+            _lam_where.setdefault((kind, frag), (si + 1, ai + 1, [hl[0] + shift, hl[1] + shift]))
+LAM_RU = {'h': 'после фатхи — твёрдый', 'd': 'после даммы — твёрдый', 'l': 'после кясры — мягкий'}
+drills['exLam'] = []
+for kind in ('h', 'd', 'l'):
+    for frag, _ in _lam_cnt[kind].most_common(1):
+        s_, a_, hl = _lam_where[(kind, frag)]
+        drills['exLam'].append({'w': frag, 's': s_, 'a': a_, 'h': hl, 'n': LAM_RU[kind]})
+
 out = {'note': 'слова взяты из текста Корана (Tanzil), огласовки не изменялись',
        'drills': drills}
 path = os.path.join(SITE, 'drills.json')

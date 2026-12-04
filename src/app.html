@@ -338,6 +338,9 @@ html[data-theme="dark"] .tabs button.on{color:#10281b}
 .lcard b{display:block;font-size:15px}
 .lcard span{font-size:12.5px;color:var(--muted)}
 .lcard .done{color:var(--accent);font-size:19px}
+.drl-w:has(.drl-wn){align-items:baseline}
+.drl-wn{font-size:12px;color:var(--accent);flex:0 0 auto;margin-inline-start:auto;padding-inline:8px;text-align:start}
+.drl-wn.ar{font-family:'Scheherazade New',serif;font-size:21px;direction:rtl}
 .lpath{padding:16px;border-radius:18px;background:var(--accent-soft);border:1px solid var(--line);margin-bottom:14px}
 .lpath .ph{font-size:12.5px;color:var(--muted);margin-bottom:4px}
 .lpath .pn{font-size:17px;font-weight:600;margin-bottom:12px}
@@ -1988,8 +1991,9 @@ function drillHint(ru){
   return ru ? 'Слова взяты из Корана как есть, вместе с огласовками. Подсвечено место, где работает правило. Нажми на слово — откроется аят, в котором оно стоит.'
             : 'The words are taken from the Quran as they stand, with their vowel marks. The part where the rule applies is highlighted. Tap a word to open the verse it comes from.';
 }
-function drillWords(key, title, note){
-  return drillBox(title, note, '<div class="drl-words" data-drill="'+key+'"></div>');
+function drillWords(key, title, note, wide){
+  // wide — когда у примеров длинная подпись: в узкой колонке она обрезается
+  return drillBox(title, note, '<div class="drl-words'+(wide?' wide':'')+'" data-drill="'+key+'"></div>');
 }
 function drillWordHTML(it){
   const w = it.h ? esc(it.w.slice(0, it.h[0])) + '<b class="hl">' + esc(it.w.slice(it.h[0], it.h[1])) +
@@ -1997,6 +2001,7 @@ function drillWordHTML(it){
                  : esc(it.w);
   return '<button class="drl-w" data-go="'+it.s+':'+it.a+'">'+
          '<span class="drl-wa">'+w+'</span>'+
+         (it.n ? '<span class="drl-wn'+(/[\u0600-\u06FF]/.test(it.n)?' ar':'')+'">'+esc(it.n)+'</span>' : '')+
          '<span class="drl-wr">'+it.s+':'+it.a+'</span></button>';
 }
 async function fillDrills(box){
@@ -2459,6 +2464,7 @@ const LESSONS = [
        '<tr><td class="ar">مِنْهُمْ</td><td>'+(ru?'«минхум» — нун слышен полностью':'“minhum” — the nun is fully heard')+'</td></tr>'+
        '<tr><td class="ar">عَلِيمٌ حَكِيمٌ</td><td>'+(ru?'«ʿалӣмун хакӣм» — танвин звучит как чистый «н»':'“ʿalīmun ḥakīm” — the tanween sounds as a clean “n”')+'</td></tr></table>';
      h += drillWords('izhar', ru?'Прогонка: изхар':'Drill: izhar', drillHint(ru));
+     h += drillWords('exIzhar', ru?'Все шесть букв горла':'All six throat letters', ru?'По примеру на каждую букву. Нажми — откроется аят.':'One example per letter. Tap to open the verse.');
 
      h += '<h3>'+(ru?'2. Идгам — нун сливается со следующей буквой':'2. Idgham — the nun merges into the next letter')+'</h3>';
      h += '<p>'+(ru?'Перед шестью буквами — ي ر م ل و ن — нун не произносят отдельно: он уходит в следующую букву, и та удваивается. Четыре из них оставляют гунну (ي ن م و), а две — ر и ل — нет: слияние получается сухим.'
@@ -2468,6 +2474,8 @@ const LESSONS = [
        '<tr><td class="ar">غَفُورٌ رَّحِيمٌ</td><td>'+(ru?'«гафӯрур-рахӣм» — без гунны, сразу в ر':'“ghafūrur-raḥīm” — no ghunnah, straight into ر')+'</td></tr></table>';
      h += drillWords('idghaamGh', ru?'Прогонка: идгам с гунной':'Drill: idgham with ghunnah', '');
      h += drillWords('idghaamNo', ru?'Прогонка: идгам без гунны (ر и ل)':'Drill: idgham without ghunnah (ر and ل)', '');
+     h += drillWords('exIdghGh', ru?'Четыре буквы слияния с гунной':'The four merging letters with ghunnah', '');
+     h += drillWords('exIdghNo', ru?'Две буквы слияния без гунны':'The two merging letters without ghunnah', '');
 
      h += '<h3>'+(ru?'3. Икляб — нун превращается в мим':'3. Iqlab — the nun turns into a mim')+'</h3>';
      h += '<p>'+(ru?'Перед одной-единственной буквой ب нун становится мимом, и его тянут с гунной. В Коране это помечено маленьким мимом над нуном: ۢ — значок сам подсказывает, что делать.'
@@ -2483,6 +2491,7 @@ const LESSONS = [
        '<tr><td class="ar">كُنتُمْ</td><td>'+(ru?'«кунтум» — нун приглушён, гудит в нос':'“kuntum” — the nun is muffled, humming in the nose')+'</td></tr>'+
        '<tr><td class="ar">عِندَ</td><td>'+(ru?'«ʿинда» — то же самое':'“ʿinda” — the same')+'</td></tr></table>';
      h += drillWords('ikhfa', ru?'Прогонка: ихфа':'Drill: ikhfa', '');
+     h += drillWords('exIkhfa', ru?'Все пятнадцать букв ихфы':'All fifteen ikhfa letters', ru?'Заучивать список не нужно — он здесь, чтобы было куда заглянуть.':'No need to memorise the list — it is here to look things up.');
 
      h += '<div class="note">'+(ru?'Запоминать пятнадцать букв ихфы не нужно. Запомни шесть букв горла (изхар), шесть букв слияния ي ر م ل و ن (идгам) и одну ب (икляб) — всё остальное будет ихфа.'
                                   :'You need not memorise the fifteen ikhfa letters. Learn the six throat letters (izhar), the six merging letters ي ر م ل و ن (idgham) and the single ب (iqlab) — everything else is ikhfa.')+'</div>';
@@ -2519,6 +2528,7 @@ const LESSONS = [
                       :'The lips close calmly; the mim sounds plain, with no hum and no strain.')+'</p>';
      h += '<table class="ltable"><tr><td class="ar">ٱلْحَمْدُ</td><td>'+(ru?'«аль-хамду» — мим обычный':'“al-ḥamdu” — an ordinary mim')+'</td></tr></table>';
      h += drillWords('izharShaf', ru?'Прогонка: мим перед остальными буквами':'Drill: mim before other letters', '');
+     h += drillWords('exMimIzhar', ru?'Мим перед разными буквами':'Mim before different letters', ru?'Везде мим звучит одинаково чисто — что бы за ним ни стояло.':'The mim sounds equally clear whatever follows it.');
 
      h += '<div class="note">'+(ru?'Частая ошибка — тянуть мим там, где этого не нужно, просто по привычке. Гунна у мима только в двух случаях: перед ب и перед م. Во всех остальных — чистый короткий звук.'
                                   :'A common mistake is humming the mim out of habit where it does not belong. The mim takes a ghunnah in two cases only: before ب and before م. Everywhere else it is a plain short sound.')+'</div>';
@@ -2544,6 +2554,8 @@ const LESSONS = [
        [['يَجْعَلُونَ', ru?'в середине слова — малая, едва заметная':'inside the word — minor, barely noticeable'],
         ['أَحَدْ', ru?'на остановке в конце — большая, слышная':'at a stop at the end — major, clearly heard']]);
      h += drillWords('qalqalah', ru?'Прогонка: калькаля в Коране':'Drill: qalqalah in the Quran', drillHint(ru));
+     h += drillWords('exQalqMid', ru?'Все пять букв в середине слова':'All five letters inside a word', ru?'По примеру на каждую из пяти. Отскок лёгкий, едва заметный.':'One example for each of the five. The bounce is light, barely noticeable.');
+     h += drillWords('exQalqEnd', ru?'Те же пять букв на остановке в конце':'The same five at a stop', ru?'Здесь отскок слышен отчётливо. Танвин при остановке пропадает, буква остаётся без огласовки.':'Here the bounce is clearly heard. The tanween drops at a stop and the letter is left without a vowel.');
      h += '<div class="note">'+(ru?'Проверить себя легко на суре «Аль-Ихляс»: она заканчивается словом أَحَدْ. Прочитай его с остановкой и послушай, остался ли звук «д» слышен.'
                                   :'An easy check is Surah Al-Ikhlas: it ends with أَحَدْ. Read it with a stop and listen for whether the “d” is still audible.')+'</div>';
      return h;
@@ -2574,6 +2586,7 @@ const LESSONS = [
        '<tr><td class="ar">بِسْمِ ٱللَّهِ</td><td>'+(ru?'«бисмилляхи» — перед лямом кясра':'“bismillāhi” — a kasra before the lam')+'</td></tr>'+
        '<tr><td class="ar">لِلَّهِ</td><td>'+(ru?'«лилляхи» — кясра на самом ل':'“lillāhi” — the kasra sits on the ل itself')+'</td></tr></table>';
      h += drillWords('lamLight', ru?'Прогонка: мягкий лям':'Drill: the light lam', '');
+     h += drillWords('exLam', ru?'Три огласовки перед лямом':'The three vowels before the lam', ru?'Фатха и дамма дают твёрдый лям, кясра — мягкий.':'Fatha and damma give a heavy lam, kasra a light one.', true);
      h += '<div class="note">'+(ru?'Смотреть надо на звук перед лямом, а не на окончание самого слова. В ٱللَّهِ окончание «-хи», но после دُونِ лям мягкий, а после إِنَّ — твёрдый. Решает то, что слева по чтению, то есть предыдущее слово.'
                                   :'Look at the sound before the lam, not at the ending of the word itself. ٱللَّهِ ends in “-hi”, yet after دُونِ the lam is light and after إِنَّ it is heavy. What decides is the word before it.')+'</div>';
      h += drillWords('lamMixAllah', ru?'Вперемешку — определи сам':'Mixed — work it out yourself', ru?'Здесь твёрдые и мягкие идут вперемешку. Смотри на огласовку перед лямом.':'Heavy and light are mixed here. Look at the vowel before the lam.');
@@ -2597,6 +2610,7 @@ const LESSONS = [
         ['رِجَال', ru?'кясра — мягкая, «риджāл»':'kasra — light, “rijāl”']]);
      h += drillWords('raHeavy', ru?'Прогонка: твёрдая ра':'Drill: the heavy ra', drillHint(ru));
      h += drillWords('raLight', ru?'Прогонка: мягкая ра':'Drill: the light ra', '');
+     h += drillWords('exRa', ru?'Все пять случаев':'All five cases', ru?'Три со своей огласовкой и два с сукуном, где звук берётся от предыдущей буквы.':'Three with its own vowel and two with sukun, where the sound comes from the letter before.', true);
      h += '<h3>'+(ru?'Если на ра сукун':'When the ra has a sukun')+'</h3>';
      h += '<p>'+(ru?'Тогда своей огласовки у неё нет, и звук берут от предыдущей буквы: после фатхи и даммы — твёрдая, после кясры — мягкая.'
                       :'Then it has no vowel of its own and takes its quality from the letter before: heavy after fatha and damma, light after kasra.')+'</p>';
