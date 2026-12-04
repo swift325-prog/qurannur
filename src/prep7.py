@@ -110,6 +110,40 @@ def by_rule(rule_name, maxlet=8, need_haraka=False, limit=LIMIT):
     return out
 
 
+def by_rule_ctx(rule_name, maxlet=8, limit=LIMIT):
+    """Как by_rule, но если правило срабатывает на последней букве слова,
+    в пример попадает и следующее слово: иначе правила просто не видно —
+    ученик смотрит на «мин» и не понимает, что с чем сливается."""
+    ri = RULES.index(rule_name)
+    seen, where, order = collections.Counter(), {}, []
+    for si, sura in enumerate(TJD):
+        for ai, runs in enumerate(sura):
+            ayah = AR[si][ai]
+            wp = words_with_pos(ayah)
+            for st, en, r in runs:
+                if r != ri:
+                    continue
+                for k, (w, off) in enumerate(wp):
+                    if not (off <= st < off + len(w)):
+                        continue
+                    if letters(w) > maxlet:
+                        break
+                    hl = [st - off, min(en, off + len(w)) - off]
+                    tail = w[hl[1]:]
+                    frag = w
+                    if not any(ch in LET or ch in HAMZA or ch == TA for ch in tail) and k + 1 < len(wp):
+                        nxt = wp[k + 1][0]
+                        if letters(nxt) <= maxlet:
+                            frag = w + ' ' + nxt
+                    if frag not in seen:
+                        order.append(frag)
+                        where[frag] = (si + 1, ai + 1, hl)
+                    seen[frag] += 1
+                    break
+    best = sorted(order, key=lambda f: -seen[f])[:limit]
+    return [{'w': f, 's': where[f][0], 'a': where[f][1], 'h': where[f][2]} for f in best]
+
+
 def span(word, i):
     """Диапазон подсветки: сама буква вместе со всеми её значками."""
     base = i
@@ -209,6 +243,140 @@ for key, marks in WQ.items():
         frag = ' '.join(w for w, _ in wp[max(0, wi - 3):wi])
         ex[sign].append({'w': frag + ' ' + sign, 's': si, 'a': ai})
 drills['waqf'] = ex
+
+# --- уроки 12-17: правила таджвида ------------------------------------
+# Всё, что размечено в тексте, берём из разметки. Изхар, лям в слове
+# «Аллах» и ра в ней не размечены — ищем их сами по огласовкам.
+
+THROAT = set('ءأإؤئهعحغخ')     # буквы горла: после них нун читается чисто
+
+drills['ghunnah']     = by_rule('ghunnah')
+drills['idghaamGh'] = by_rule_ctx('idghaam_ghunnah')
+drills['idghaamNo'] = by_rule_ctx('idghaam_no_ghunnah')
+drills['iqlab'] = by_rule_ctx('iqlab')
+drills['ikhfa'] = by_rule_ctx('ikhfa')
+drills['ikhfaShaf'] = by_rule_ctx('ikhfa_shafawi')
+drills['idghaamShaf'] = by_rule_ctx('idghaam_shafawi')
+drills['qalqalah']    = by_rule('qalqalah')
+
+def nun_izhar(w):
+    """Нун с сукуном, за которым идёт буква горла — читается чисто."""
+    for i, ch in enumerate(w):
+        if ch != 'ن' or i + 1 >= len(w) or w[i + 1] != SUKUN:
+            continue
+        for j in range(i + 2, len(w)):
+            if w[j] in LET or w[j] in HAMZA:
+                return [i, j + 1] if w[j] in THROAT else None
+    return None
+
+drills['izhar'] = collect(nun_izhar, allow=plain | {SUKUN, SHADDA, DAGGER} | TANW, maxlet=7)
+
+def mim_izhar(w):
+    """Мим с сукуном, за которым НЕ б и не м — губы просто смыкаются."""
+    for i, ch in enumerate(w):
+        if ch != 'م' or i + 1 >= len(w) or w[i + 1] != SUKUN:
+            continue
+        for j in range(i + 2, len(w)):
+            if w[j] in LET or w[j] in HAMZA:
+                return [i, j + 1] if w[j] not in ('ب', 'م') else None
+    return None
+
+drills['izharShaf'] = collect(mim_izhar, allow=plain | {SUKUN, SHADDA, DAGGER} | TANW, maxlet=7)
+
+def lam_allah_pos(w):
+    """Позиция ляма в слове «Аллах»: два ляма подряд, второй с шаддой,
+    дальше ха в конце слова. Возвращает (начало ляма, позиция подсветки)."""
+    core = [k for k, ch in enumerate(w) if ch in LET or ch in HAMZA or ch == TA]
+    if len(core) < 3 or w[core[-1]] != 'ه':
+        return None
+    for n in range(1, len(core) - 1):
+        i = core[n]
+        if w[i] != 'ل' or w[core[n - 1]] != 'ل':
+            continue
+        if i + 1 >= len(w) or w[i + 1] != SHADDA:
+            continue
+        if core[n + 1] != core[-1]:
+            continue
+        return (i, span(w, i))
+    return None
+
+
+def last_haraka(w):
+    h = None
+    for ch in w:
+        if ch in (FATHA, KASRA, DAMMA):
+            h = ch
+    return h
+
+
+def lam_scan():
+    """Твёрдый лям или мягкий, решает огласовка перед ним. Если в самом
+    слове её нет (ٱللَّه с соединительным алифом), смотрим предыдущее слово —
+    при слитном чтении именно оно и задаёт звук."""
+    seen = {'h': {}, 'l': {}}
+    order = {'h': [], 'l': []}
+    for si, sura in enumerate(AR):
+        for ai, ayah in enumerate(sura):
+            wp = words_with_pos(ayah)
+            for k, (w, _) in enumerate(wp):
+                r = lam_allah_pos(w)
+                if not r:
+                    continue
+                i, hl = r
+                before = last_haraka(w[:i])
+                frag, shift = w, 0
+                if before is None:
+                    if k == 0:
+                        before = FATHA          # начинают чтение — «Аллāху»
+                    else:
+                        prev = wp[k - 1][0]
+                        if any(ch in TANW for ch in prev):
+                            continue            # танвин перед — случай для другого урока
+                        before = last_haraka(prev)
+                        if before is None:
+                            continue
+                        frag, shift = prev + ' ' + w, len(prev) + 1
+                kind = 'l' if before == KASRA else 'h'
+                if frag in seen[kind]:
+                    seen[kind][frag][0] += 1
+                    continue
+                seen[kind][frag] = [1, si + 1, ai + 1, [hl[0] + shift, hl[1] + shift]]
+                order[kind].append(frag)
+    out = {}
+    for kind in ('h', 'l'):
+        best = sorted(order[kind], key=lambda f: -seen[kind][f][0])[:LIMIT]
+        out[kind] = [{'w': f, 's': seen[kind][f][1], 'a': seen[kind][f][2],
+                      'h': seen[kind][f][3]} for f in best]
+    return out
+
+
+_lam = lam_scan()
+drills['lamHeavy'] = _lam['h']
+drills['lamLight'] = _lam['l']
+
+def ra_pick(vowels):
+    def test(w):
+        for i, ch in enumerate(w):
+            if ch != 'ر':
+                continue
+            for j in range(i + 1, len(w)):
+                if w[j] in (FATHA, KASRA, DAMMA):
+                    return span(w, i) if w[j] in vowels else None
+                if w[j] in LET or w[j] in HAMZA:
+                    break
+        return None
+    return test
+
+drills['raHeavy'] = collect(ra_pick({FATHA, DAMMA}), allow=plain | {SUKUN, SHADDA, DAGGER}, maxlet=6)
+drills['raLight'] = collect(ra_pick({KASRA}), allow=plain | {SUKUN, SHADDA, DAGGER}, maxlet=6)
+
+# вперемешку — чтобы ученик смотрел на огласовку, а не на порядок
+for name, a, b in (('lamMixAllah', 'lamHeavy', 'lamLight'), ('raMix', 'raHeavy', 'raLight')):
+    mix = []
+    for x, y in zip(drills[a], drills[b]):
+        mix.append(dict(x, k='h'))
+        mix.append(dict(y, k='l'))
+    drills[name] = mix[:LIMIT]
 
 out = {'note': 'слова взяты из текста Корана (Tanzil), огласовки не изменялись',
        'drills': drills}

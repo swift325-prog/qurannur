@@ -208,7 +208,8 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
               '| недобрано:', pane.querySelectorAll('.lcard .part').length,
               '| повторение есть:', pane.querySelectorAll('.prev').length === 1);
 
-  const full = {}; for(let i=1;i<=11;i++) full['l'+i] = {score:10,total:10};
+  const LESSONS_N = d.querySelectorAll('.lcard').length;
+  const full = {}; for(let i=1;i<=LESSONS_N;i++) full['l'+i] = {score:10,total:10};
   w.localStorage.setItem('qurannur.lprog', JSON.stringify(full));
   pane.innerHTML = w.renderLessons ? w.renderLessons() : pane.innerHTML;
   console.log('всё пройдено:', pane.querySelector('.lpath .pn').textContent,
