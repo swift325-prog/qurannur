@@ -2253,6 +2253,19 @@ const LESSONS = [
      h += drillWords('hamzaQat', ru?'Прогонка: хамза, которую произносят':'Drill: the hamza you pronounce', drillHint(ru));
      h += exTable(ru?'Хамза сама по себе':'The hamza on its own', '',
        [['أ', ru?'а — с фатхой':'a — with fatha'],['إ', ru?'и — с кясрой':'i — with kasra']]);
+     h += '<h3>'+(ru?'С какой огласовки начинать':'Which vowel to start with')+'</h3>';
+     h += '<p>'+(ru?'Сам по себе соединительный алиф беззвучный. Но если начинаешь читать прямо с него — например, продолжаешь после остановки, — его надо чем-то озвучить. Чем именно, зависит от слова. Считай сам алиф первой буквой.'
+                      :'The joining alef has no sound of its own. But when you begin reading at it — picking up after a pause, say — it must be given a vowel. Which one depends on the word. Count the alef itself as the first letter.')+'</p>';
+     h += '<table class="ltable">'+
+       '<tr><td class="ar">ٱلْحَمْدُ</td><td>'+(ru?'<b>артикль ٱلْ — всегда «а»</b><br>«аль-хамду» · 1:2':'<b>the article ٱلْ — always “a”</b><br>“al-ḥamdu” · 1:2')+'</td></tr>'+
+       '<tr><td class="ar">ٱعْبُدُوا</td><td>'+(ru?'<b>глагол, третья буква с даммой — «у»</b><br>«уʿбудӯ» · 2:21':'<b>verb, third letter has damma — “u”</b><br>“uʿbudū” · 2:21')+'</td></tr>'+
+       '<tr><td class="ar">ٱنظُرْ</td><td>'+(ru?'то же правило: «унзур» · 2:259':'same rule: “unẓur” · 2:259')+'</td></tr>'+
+       '<tr><td class="ar">ٱهْدِنَا</td><td>'+(ru?'<b>глагол, третья буква с фатхой или кясрой — «и»</b><br>«ихдинā» · 1:6':'<b>verb, third letter has fatha or kasra — “i”</b><br>“ihdinā” · 1:6')+'</td></tr>'+
+       '<tr><td class="ar">ٱبْنَ</td><td>'+(ru?'<b>несколько имён — «и»</b><br>«ибн», и так же ٱسْم «исм», ٱثْنَيْنِ «иснайни» · 2:87':'<b>a handful of nouns — “i”</b><br>“ibn”, likewise ٱسْم “ism”, ٱثْنَيْنِ “ithnayni” · 2:87')+'</td></tr>'+
+       '</table>';
+     h += '<div class="note">'+(ru?'Два слова выбиваются из правила: ٱمْشُوا (38:6) и ٱقْضُوٓا (10:71). Третья буква в них с даммой, но дамма тут не своя — она появилась от окончания. Начинают их с «и»: «имшӯ», «икдӯ».'
+                                  :'Two words break the pattern: ٱمْشُوا (38:6) and ٱقْضُوٓا (10:71). Their third letter carries a damma, but it is not the verb’s own — it came from the ending. Both start with “i”: “imshū”, “iqḍū”.')+'</div>';
+     h += '<p>'+(ru?'Проверить себя можно прямо в Коране: открой 1:6 и 2:21 и начни чтение с этих слов.':'You can check yourself in the Quran: open 1:6 and 2:21 and begin reading at those words.')+'</p>';
      h += drillWords('hamzaWasl', ru?'Прогонка: соединительный алиф':'Drill: the joining alef', '');
      return h;
    },
@@ -2260,7 +2273,10 @@ const LESSONS = [
      {ar:'بِٱسْمِ', q:S.ui==='ru'?'Как читается слитно?':'How is it read when joined?', opts:['би-исми','бисми','биасми','бима'], ok:1},
      {ar:'إِنَّ', q:S.ui==='ru'?'Эта хамза произносится всегда?':'Is this hamza always pronounced?', opts:['да','нет'], ok:0},
      {ar:'ٱلْحَمْدُ', q:S.ui==='ru'?'Если начать чтение с этого слова:':'If you begin reading at this word:', opts:['«ль-хамду»','«аль-хамду»','«хамду»','«иль-хамду»'], ok:1},
-     {ar:'وَٱللَّهُ', q:S.ui==='ru'?'Как читается слитно?':'How is it read when joined?', opts:['уа-аллāху','уаллāху','уалляху','уа-ллаah'], ok:1}
+     {ar:'وَٱللَّهُ', q:S.ui==='ru'?'Как читается слитно?':'How is it read when joined?', opts:['уа-аллāху','уаллāху','уалляху','уа-ллаah'], ok:1},
+     {ar:'ٱعْبُدُوا', q:S.ui==='ru'?'Начинаем чтение с этого слова:':'You begin reading at this word:', opts:['аʿбудӯ','иʿбудӯ','уʿбудӯ','ʿбудӯ'], ok:2},
+     {ar:'ٱهْدِنَا', q:S.ui==='ru'?'Начинаем чтение с этого слова:':'You begin reading at this word:', opts:['ихдинā','ухдинā','ахдинā','хдинā'], ok:0},
+     {ar:'ٱثْنَيْنِ', q:S.ui==='ru'?'Начинаем чтение с этого слова:':'You begin reading at this word:', opts:['уснайни','аснайни','иснайни','снайни'], ok:2}
    ] },
 
  { id:'l8', ru:['Солнечные и лунные буквы','Когда «аль-» слышно, а когда нет'], en:['Sun and moon letters','When “al-” is heard and when it is not'],
