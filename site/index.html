@@ -2409,6 +2409,10 @@ let quizState = null;
    к какому слову какой клип относится. Пока клипов нет, кнопок «послушать»
    не видно вовсе — уроки работают как работали. */
 let LA = null, laAudio = null;
+// Номер начитки. Имена клипов не меняются, а содержимое иногда да (перезапись,
+// исправленная привязка), и кэш честно отдавал бы старое. Поднимаем номер —
+// адрес становится новым, и браузер скачивает заново.
+const LA_V = '2';
 async function ensureLessonAudio(){
   if(LA === null){ try{ LA = await getJSON('lesson-audio'); }catch(e){ LA = {have:[], map:{}}; } }
   return LA;
@@ -2417,7 +2421,7 @@ function laPlay(id){
   // Каждое нажатие получает свой проигрыватель: если переключать ссылку
   // у одного и того же, при быстрых нажатиях браузер успевает доиграть прошлый клип.
   if(laAudio){ try{ laAudio.pause(); }catch(e){} }
-  laAudio = new Audio(LA.base + id + '.mp3');
+  laAudio = new Audio(LA.base + id + '.mp3?v=' + LA_V);
   laAudio.play().catch(()=>{});
 }
 function laButton(clip){
