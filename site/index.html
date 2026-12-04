@@ -338,6 +338,16 @@ html[data-theme="dark"] .tabs button.on{color:#10281b}
 .lcard b{display:block;font-size:15px}
 .lcard span{font-size:12.5px;color:var(--muted)}
 .lcard .done{color:var(--accent);font-size:19px}
+.lpath{padding:16px;border-radius:18px;background:var(--accent-soft);border:1px solid var(--line);margin-bottom:14px}
+.lpath .ph{font-size:12.5px;color:var(--muted);margin-bottom:4px}
+.lpath .pn{font-size:17px;font-weight:600;margin-bottom:12px}
+.lpath .pgo{display:block;width:100%;padding:13px;border-radius:14px;background:var(--accent);color:#fff;font-size:16px;font-weight:600;border:none}
+.lpath .prev{display:block;width:100%;padding:11px;border-radius:14px;background:transparent;color:var(--accent);font-size:14px;border:1px solid var(--accent);margin-top:8px}
+.lbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.lbar i{display:block;height:100%;background:var(--accent)}
+.lcard .part{color:var(--muted);font-size:13px}
+.lsur{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lsur button{padding:9px 13px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:14px}
 .lesson{padding:16px 16px 120px;max-width:760px;margin:0 auto}
 .lesson h3{font-size:17px;margin:22px 0 8px}
 .lesson p{font-size:15px;line-height:1.6;margin:0 0 10px}
@@ -406,6 +416,16 @@ const store = {
   get(k, d){ try{ const v = localStorage.getItem('qurannur.'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
   set(k, v){ try{ localStorage.setItem('qurannur.'+k, JSON.stringify(v)); }catch(e){} }
 };
+// Русское склонение: 1 аят, 2-4 аята, 5+ аятов. В английском и арабском
+// слово не меняется, поэтому там возвращаем обычный перевод.
+function ayahWord(n){
+  if(S.ui !== 'ru') return t('ayahs');
+  const n100 = n % 100, n10 = n % 10;
+  if(n100 >= 11 && n100 <= 14) return 'аятов';
+  if(n10 === 1) return 'аят';
+  if(n10 >= 2 && n10 <= 4) return 'аята';
+  return 'аятов';
+}
 const TRANSLATIONS = {
   'ru-abuadel':{label:'Русский — Абу Адель', lang:'ru', rtl:false},
   'en-pickthall':{label:'English — M. M. Pickthall', lang:'en', rtl:false}
@@ -1234,7 +1254,7 @@ function renderList(filter){
   for(const s of items){
     const b = document.createElement('button'); b.className='srow';
     b.innerHTML = '<span class="num">'+s[0]+'</span>'+
-      '<span class="sname"><b></b><span>'+(s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+t('ayahs')+'</span></span>'+
+      '<span class="sname"><b></b><span>'+(s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+ayahWord(s[3])+'</span></span>'+
       '<span class="sar"></span>';
     b.querySelector('b').textContent = s[1];
     b.querySelector('.sar').textContent = s[2];
@@ -1308,7 +1328,7 @@ function ayahNode(si, ai){
 function surahHead(si){
   const s = surahs[si];
   let h = '<div class="shead"><div class="t">'+s[1]+'</div><div class="m">'+
-          (s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+t('ayahs')+'</div></div>';
+          (s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+ayahWord(s[3])+'</div></div>';
   if(si!==0 && si!==8) h += '<div class="bism">'+bismHTML()+'</div>';
   return h;
 }
@@ -1486,7 +1506,7 @@ async function openSurah(si, ai){
   store.set('last',{s:si,a:S.ayah});
   const s = surahs[si];
   $('title').firstChild.textContent = s[1];
-  $('subtitle').textContent = s[2]+' · '+s[3]+' '+t('ayahs') + pageSuffix(si, S.ayah);
+  $('subtitle').textContent = s[2]+' · '+s[3]+' '+ayahWord(s[3]) + pageSuffix(si, S.ayah);
   $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
   $('btnBack').hidden = false; $('player').hidden = false;
   const box = $('viewRead');
@@ -1770,7 +1790,7 @@ function step(d){
   S.ayah = Math.max(0, Math.min(n-1, S.ayah+d));
   highlight(true); updatePlayerInfo(); store.set('last',{s:S.surah,a:S.ayah});
   if(S.page === null && PG){ const s2 = surahs[S.surah];
-    $('subtitle').textContent = s2[2]+' · '+s2[3]+' '+t('ayahs')+pageSuffix(S.surah, S.ayah); }
+    $('subtitle').textContent = s2[2]+' · '+s2[3]+' '+ayahWord(s2[3])+pageSuffix(S.surah, S.ayah); }
   if(S.playing) play(false);
 }
 function paintPlay(){
@@ -2404,20 +2424,82 @@ const LESSONS = [
 ];
 
 function lessonProgress(){ return store.get('lprog', {}); }
+// Урок считается пройденным, когда правильных ответов не меньше трёх четвертей.
+// Ниже этого человек ещё не владеет материалом, и «Продолжить» вернёт его сюда же.
+function lessonPassed(L, pr){ const d = pr[L.id]; return !!d && d.score >= Math.ceil(d.total * 0.75); }
+function passedCount(pr){ return LESSONS.filter(L => lessonPassed(L, pr)).length; }
+function nextLessonIdx(pr){ const i = LESSONS.findIndex(L => !lessonPassed(L, pr)); return i; }
+const BRIDGE = [112, 113, 114, 108, 110, 103];
+function todayKey(){ const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); }
+function reviewDone(){ return store.get('lrev','') === todayKey(); }
+function reviewItems(pr){
+  let all = [];
+  LESSONS.forEach(L => { if(lessonPassed(L, pr)) all = all.concat(L.quiz()); });
+  for(let i = all.length - 1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); const x = all[i]; all[i] = all[j]; all[j] = x; }
+  return all.slice(0, 6);
+}
 function renderLessons(){
-  const pr = lessonProgress();
-  let h = '<div class="list">';
+  const pr = lessonProgress(), ru = S.ui==='ru';
+  const done = passedCount(pr), total = LESSONS.length, nx = nextLessonIdx(pr);
+  let h = '';
+
+  // Одна точка входа. Человеку не нужно помнить, где он остановился.
+  h += '<div class="lpath">';
+  h += '<div class="lbar"><i style="width:'+Math.round(done/total*100)+'%"></i></div>';
+  if(nx >= 0){
+    const t = ru ? LESSONS[nx].ru : LESSONS[nx].en;
+    h += '<div class="ph">'+(ru?('Пройдено '+done+' из '+total+' · дальше'):('Completed '+done+' of '+total+' · next up'))+'</div>';
+    h += '<div class="pn">'+(nx+1)+'. '+t[0]+'</div>';
+    h += '<button class="pgo" data-act="go">'+(ru?'Продолжить':'Continue')+'</button>';
+  } else {
+    h += '<div class="ph">'+(ru?('Пройдено '+total+' из '+total):('Completed '+total+' of '+total))+'</div>';
+    h += '<div class="pn">'+(ru?'Все уроки пройдены':'All lessons complete')+'</div>';
+  }
+  if(done > 0){
+    h += '<button class="prev" data-act="rev">'+(reviewDone()
+          ? (ru?'Повторить ещё раз':'Review again')
+          : (ru?'Повторить пройденное':'Review what you have learned'))+'</button>';
+  }
+  h += '</div>';
+
+  // Переход от уроков к настоящему чтению: самые короткие суры.
+  if(done >= total){
+    h += '<div class="lpath"><div class="pn">'+(ru?'Теперь читай сам':'Now read for yourself')+'</div>';
+    h += '<div class="ph">'+(ru?'Начни с самых коротких сур — в них всё, что ты прошёл, и ничего лишнего.'
+                              :'Start with the shortest surahs — everything you have learned, and nothing more.')+'</div>';
+    h += '<div class="lsur">'+BRIDGE.map(function(n){
+      const sr = surahs[n-1];
+      return '<button data-sura="'+(n-1)+'">'+sr[1]+' · '+sr[3]+' '+ayahWord(sr[3])+'</button>';
+    }).join('')+'</div></div>';
+  }
+
+  h += '<div class="list">';
   LESSONS.forEach((L, i) => {
-    const t = (S.ui==='ru') ? L.ru : L.en;
-    const d = pr[L.id];
+    const t = ru ? L.ru : L.en;
+    const d = pr[L.id], ok = lessonPassed(L, pr);
     h += '<button class="lcard" data-l="'+i+'"><span class="num">'+(i+1)+'</span>'+
          '<span class="sname"><b>'+t[0]+'</b><span>'+t[1]+'</span></span>'+
-         (d ? '<span class="done">✓ '+d.score+'/'+d.total+'</span>' : '')+'</button>';
+         (ok ? '<span class="done">✓</span>'
+             : d ? '<span class="part">'+d.score+'/'+d.total+'</span>' : '')+'</button>';
   });
-  h += '</div><div class="empty">'+(S.ui==='ru'
-        ? 'Дальше по программе: мадд, соединение слов при чтении и правила таджвида. Уроки идут по классическому порядку «Муаллим сани».'
-        : 'Coming next: madd, joining words while reciting, and the tajweed rules. The lessons follow the classic Mu’allim Thani order.')+'</div>';
+  h += '</div><div class="empty">'+(ru
+        ? 'Дальше по программе — правила таджвида: нун сакина и танвин, мим сакина, калькаля, гунна. Уроки идут по классическому порядку «Муаллим сани».'
+        : 'Coming next — the tajweed rules: nun sakinah and tanween, mim sakinah, qalqalah, ghunnah. The lessons follow the classic Mu’allim Thani order.')+'</div>';
   return h;
+}
+function openReview(){
+  const pr = lessonProgress(), ru = S.ui==='ru';
+  const items = reviewItems(pr);
+  if(!items.length) return;
+  S.lesson = null;
+  $('viewList').hidden = true; $('viewRead').hidden = true; $('viewLesson').hidden = false;
+  $('btnBack').hidden = false; $('player').hidden = true;
+  $('title').firstChild.textContent = ru ? 'Повторение' : 'Review';
+  $('subtitle').textContent = ru ? 'Вопросы из пройденных уроков' : 'Questions from the lessons you have passed';
+  quizState = { items: items, idx: 0, score: 0, review: true };
+  $('viewLesson').innerHTML = '<div class="lesson"><div id="quizBox"></div></div>';
+  renderQuiz();
+  window.scrollTo(0,0);
 }
 let quizState = null;
 /* ---------- озвучка уроков ----------
@@ -2504,13 +2586,32 @@ function renderQuiz(){
   const q = quizState.items[quizState.idx], ru = S.ui==='ru';
   const box = $('quizBox');
   if(!q){
+    const tot = quizState.items.length, sc = quizState.score;
+    if(quizState.review){
+      store.set('lrev', todayKey());
+      box.innerHTML = '<div class="quiz"><div class="qt">'+(ru?'Повторение закончено':'Review finished')+'</div>'+
+        '<div class="qfb">'+(ru?'Правильных ответов: ':'Correct answers: ')+sc+' '+(ru?'из':'of')+' '+tot+'</div>'+
+        '<div class="opts"><button id="qBack">'+(ru?'К списку уроков':'Back to lessons')+'</button></div></div>';
+      $('qBack').onclick = backToList;
+      return;
+    }
     const L = LESSONS[S.lesson], pr = lessonProgress();
-    pr[L.id] = { score: quizState.score, total: quizState.items.length };
+    const prev = pr[L.id];
+    // Лучший результат не затираем: человек мог открыть урок ради справки.
+    if(!prev || sc >= prev.score) pr[L.id] = { score: sc, total: tot };
     store.set('lprog', pr);
-    box.innerHTML = '<div class="quiz"><div class="qt">'+(ru?'Урок пройден':'Lesson complete')+'</div>'+
-      '<div class="qfb">'+(ru?'Правильных ответов: ':'Correct answers: ')+quizState.score+' '+(ru?'из':'of')+' '+quizState.items.length+'</div>'+
-      '<div class="opts"><button id="qAgain">'+(ru?'Пройти ещё раз':'Try again')+'</button>'+
+    const ok = sc >= Math.ceil(tot * 0.75);
+    const nx = nextLessonIdx(lessonProgress());
+    box.innerHTML = '<div class="quiz"><div class="qt">'+
+        (ok ? (ru?'Урок пройден':'Lesson complete') : (ru?'Ещё не всё усвоилось':'Not quite yet'))+'</div>'+
+      '<div class="qfb">'+(ru?'Правильных ответов: ':'Correct answers: ')+sc+' '+(ru?'из':'of')+' '+tot+
+        (ok ? '' : '<br>'+(ru?'Для зачёта нужно '+Math.ceil(tot*0.75)+'. Перечитай урок и попробуй снова — ошибаться здесь не страшно.'
+                            :'You need '+Math.ceil(tot*0.75)+' to pass. Read the lesson again and retry — mistakes here cost nothing.'))+'</div>'+
+      '<div class="opts">'+
+      (ok && nx >= 0 ? '<button id="qNext">'+(ru?'Следующий урок':'Next lesson')+'</button>' : '')+
+      '<button id="qAgain">'+(ru?'Пройти ещё раз':'Try again')+'</button>'+
       '<button id="qBack">'+(ru?'К списку уроков':'Back to lessons')+'</button></div></div>';
+    if($('qNext')) $('qNext').onclick = () => openLesson(nx);
     $('qAgain').onclick = () => openLesson(S.lesson);
     $('qBack').onclick = backToList;
     return;
@@ -3200,7 +3301,13 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     if(S.tab==='namaz') renderPrayer();
     if(S.tab==='lessons'){
       $('paneLessons').innerHTML = renderLessons();
-      $('paneLessons').onclick = ev => { const c = ev.target.closest('.lcard'); if(c) openLesson(+c.dataset.l); };
+      $('paneLessons').onclick = ev => {
+        const act = ev.target.closest('[data-act]');
+        if(act){ if(act.dataset.act==='go') openLesson(nextLessonIdx(lessonProgress())); else openReview(); return; }
+        const sr = ev.target.closest('[data-sura]');
+        if(sr){ openSurah(+sr.dataset.sura); return; }
+        const c = ev.target.closest('.lcard'); if(c) openLesson(+c.dataset.l);
+      };
     }
   };
   $('q').oninput = e => renderList(e.target.value);

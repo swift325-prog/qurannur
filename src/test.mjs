@@ -191,6 +191,32 @@ console.log('после ответа показан отклик:', !!d.querySel
 d.getElementById('btnBack').dispatchEvent(new w.MouseEvent('click',{bubbles:true}));
 await new Promise(r => setTimeout(r, 250));
 console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length, '| title:', d.getElementById('title').firstChild.textContent);
+
+// --- путь обучения: продолжить, отметки, повторение, мост к сурам
+{
+  const pane = d.getElementById('paneLessons');
+  console.log('путь на пустом:', pane.querySelector('.lpath .ph').textContent, '|',
+              pane.querySelector('.lpath .pn').textContent,
+              '| повторение скрыто:', pane.querySelectorAll('.prev').length === 0);
+
+  w.localStorage.setItem('qurannur.lprog', JSON.stringify(
+    {l1:{score:8,total:8}, l2:{score:4,total:4}, l3:{score:4,total:4}, l4:{score:1,total:4}}));
+  pane.innerHTML = w.renderLessons ? w.renderLessons() : pane.innerHTML;
+  const ph = pane.querySelector('.lpath .ph').textContent;
+  console.log('путь частично:', ph, '| дальше:', pane.querySelector('.lpath .pn').textContent,
+              '| галочек:', pane.querySelectorAll('.lcard .done').length,
+              '| недобрано:', pane.querySelectorAll('.lcard .part').length,
+              '| повторение есть:', pane.querySelectorAll('.prev').length === 1);
+
+  const full = {}; for(let i=1;i<=11;i++) full['l'+i] = {score:10,total:10};
+  w.localStorage.setItem('qurannur.lprog', JSON.stringify(full));
+  pane.innerHTML = w.renderLessons ? w.renderLessons() : pane.innerHTML;
+  console.log('всё пройдено:', pane.querySelector('.lpath .pn').textContent,
+              '| коротких сур в мосту:', pane.querySelectorAll('.lsur button').length,
+              '| первая:', pane.querySelector('.lsur button').textContent);
+  w.localStorage.removeItem('qurannur.lprog');
+}
+console.log('ERRORS4b:', errors.length ? errors : 'none');
 console.log('ERRORS4:', errors.length ? errors : 'none');
 
 // --- намаз
