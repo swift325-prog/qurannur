@@ -351,6 +351,7 @@ html[data-theme="dark"] .tabs button.on{color:#10281b}
 .ltable{width:100%;border-collapse:collapse;margin:10px 0}
 .ltable td{border:1px solid var(--line);padding:10px;text-align:center;font-size:14px}
 .ltable td.ar{font-family:"Scheherazade New",serif;font-size:30px;direction:rtl}
+.ltable td.arx{font-family:"Scheherazade New",serif;font-size:30px;direction:rtl}
 .quiz{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}
 .quiz .qn{font-size:12.5px;color:var(--muted)}
 .quiz .qt{font-size:15.5px;margin:8px 0 4px}
@@ -1954,6 +1955,15 @@ async function ensureDrills(){
   if(DRL === null){ try{ DRL = await getJSON('drills'); }catch(e){ DRL = {drills:{}}; } }
   return DRL;
 }
+/* Таблица примеров. Текст в td.ar подхватывается озвучкой автоматически
+   по совпадению с картой клипов; td.arx — для случаев, где одно и то же
+   слово звучит по-разному (долгота), там клип указывается явно. */
+function exTable(title, note, rows){
+  return '<h3>'+title+'</h3>' + (note ? '<p>'+note+'</p>' : '') +
+    '<table class="ltable">' + rows.map(r =>
+      '<tr><td class="'+(r[2] ? 'arx' : 'ar')+'">'+r[0]+(r[2] ? ' '+laButton(r[2]) : '')+
+      '</td><td>'+r[1]+'</td></tr>').join('') + '</table>';
+}
 function drillHint(ru){
   return ru ? 'Слова взяты из Корана как есть, вместе с огласовками. Подсвечено место, где работает правило. Нажми на слово — откроется аят, в котором оно стоит.'
             : 'The words are taken from the Quran as they stand, with their vowel marks. The part where the rule applies is highlighted. Tap a word to open the verse it comes from.';
@@ -2083,12 +2093,19 @@ const LESSONS = [
      let h = '<p>'+(ru?'В слове буквы пишутся слитно. Каждая берёт ту форму, которая подходит её месту: начальную, серединную или конечную. Читается слово всё так же справа налево.'
                       :'Inside a word the letters are joined. Each one takes the shape that fits its position: initial, medial or final. The word is still read right to left.')+'</p>';
      h += '<table class="ltable"><tr><td>'+(ru?'буквы по отдельности':'separate letters')+'</td><td>'+(ru?'слово':'word')+'</td></tr>'+
-          '<tr><td class="ar">ب + ي + ت</td><td class="ar">بَيْت</td></tr>'+
+          '<tr><td class="ar">ب + ي + ت</td><td class="ar">بَيْتٍ</td></tr>'+
           '<tr><td class="ar">ق + ل + م</td><td class="ar">قَلَم</td></tr>'+
-          '<tr><td class="ar">د + ر + س</td><td class="ar">دَرْس</td></tr></table>';
+          '<tr><td class="ar">د + ر + س</td><td class="ar">دَرْسٌ</td></tr></table>';
      h += '<div class="note">'+(ru?'Посмотри на третий пример: после د и после ر стоит разрыв — это те самые несоединяющиеся буквы из первого урока. Слово выглядит разорванным, но это одно слово.'
                                   :'Look at the third example: there is a break after د and after ر — these are the non-joining letters from lesson one. The word looks broken up, but it is one word.')+'</div>';
      h += drillWords('simple', ru?'Прогонка: первые слова':'Drill: your first words', drillHint(ru));
+     h += exTable(ru?'Слова для чтения':'Words to read',
+       ru?'Одни и те же буквы в разном порядке дают разные слова. Прочитай вслух, потом нажми и проверь себя.'
+         :'The same letters in a different order give different words. Read each aloud, then tap to check yourself.',
+       [['سَلَم', ru?'салам':'salam'],['مَلَس', ru?'малас':'malas'],['لَسَم', ru?'ласам':'lasam'],
+        ['نُور', ru?'нӯр — свет':'nur — light'],['رُون', ru?'рӯн':'run'],
+        ['كَتَبَ', ru?'катаба — он написал':'kataba — he wrote'],
+        ['قَلَم', ru?'ќалам — перо':'qalam — pen'],['بَيْتُ', ru?'байту — дом':'baytu — house']]);
      return h;
    },
    quiz: () => [
@@ -2109,6 +2126,10 @@ const LESSONS = [
      h += '<div class="note">'+(ru?'Буквы «н» на письме нет — её заменяет второй значок. Звук при этом есть.'
                                   :'There is no written letter “n” — the doubled mark stands for it. The sound is there all the same.')+'</div>';
      h += drillWords('tanween', ru?'Прогонка: танвин':'Drill: tanween', drillHint(ru));
+     h += exTable(ru?'Танвин в словах':'Tanween in words', '',
+       [['كِتَابٌ', ru?'китāбун — книга':'kitabun — a book'],
+        ['عَلِيمًا', ru?'‘алӣман — знающего':'‘aliman — knowing'],
+        ['بَيْتٍ', ru?'байтин — дома':'baytin — of a house', 'c06']]);
      return h;
    },
    quiz: () => [
@@ -2131,7 +2152,13 @@ const LESSONS = [
      h += '<div class="note">'+(ru?'Шадда на буквах ن и م даёт носовой призвук — гунну. Это уже правило таджвида, и в приложении такие места подсвечены зелёным.'
                                   :'A shadda on ن or م gives a nasal sound — ghunnah. That is already a tajweed rule, and in the reader such places are coloured green.')+'</div>';
      h += drillWords('sukun', ru?'Прогонка: сукун':'Drill: sukoon', drillHint(ru));
+     h += exTable(ru?'Сукун отдельно и в словах':'Sukoon alone and in words', '',
+       [['سْ', ru?'просто «с», без гласного':'just “s”, no vowel'],
+        ['مْ', ru?'просто «м»':'just “m”'],
+        ['عَنْ', ru?'‘ан — о, про':'‘an — about']]);
      h += drillWords('shadda', ru?'Прогонка: шадда':'Drill: shadda', '');
+     h += exTable(ru?'Шадда в имени':'Shadda in a name', '',
+       [['مُحَمَّدٌ', ru?'мухаммадун — удвоенная م, держим её вдвое дольше':'muhammadun — the doubled م is held twice as long']]);
      return h;
    },
    quiz: () => [
@@ -2170,6 +2197,28 @@ const LESSONS = [
      h += '<p>'+(ru?'Самая долгая протяжка. Она нужна там, где сразу за буквой продления стоит шадда или сукун. Шесть счётов — это втрое дольше обычного мадда, и на слух разница заметная.'
                       :'The longest hold. It is needed where a shadda or a sukoon follows the letter of prolongation. Six counts is three times the ordinary madd, and the difference is clearly audible.')+'</p>';
      h += drillWords('madd6', ru?'Прогонка: шесть счётов':'Drill: six counts', '');
+     // Блок Л. Одно и то же слово, протянутое трижды по-разному: длительность
+     // понимают только в сравнении, поэтому клипы указаны явно.
+     h += exTable(ru?'Послушай разницу':'Hear the difference',
+       ru?'Одно и то же слово, протянутое на два счёта, на четыре и на шесть. Нажми три раза подряд — разница слышна сразу, описанием её не передать.'
+         :'The same word held for two counts, four and six. Tap them one after another — the difference is obvious by ear, and cannot be conveyed in words.',
+       [['مَا', ru?'два счёта':'two counts', 'l01'],
+        ['مَا', ru?'четыре счёта':'four counts', 'l02'],
+        ['مَا', ru?'шесть счётов':'six counts', 'l03']]);
+     h += exTable(ru?'Два счёта — обычный мадд':'Two counts — the ordinary madd', '',
+       [['قَالَ', ru?'ќāла — он сказал':'qala — he said', 'l04'],
+        ['يَقُولُ', ru?'яќӯлу — он говорит':'yaqulu — he says', 'l05'],
+        ['قِيلَ', ru?'ќӣла — было сказано':'qila — it was said', 'l06']]);
+     h += exTable(ru?'Четыре счёта — перед хамзой':'Four counts — before a hamza', '',
+       [['جَآءَ', ru?'джā’а — хамза в том же слове':'ja’a — hamza inside the word', 'l07'],
+        ['ٱلسَّمَآءِ', ru?'ас-самā’и — небо':'as-sama’i — the sky', 'l08'],
+        ['يَشَآءُ', ru?'яшā’у — он пожелает':'yasha’u — he wills', 'l09'],
+        ['مَآ أُنزِلَ', ru?'мā унзиля — хамза в начале следующего слова':'ma unzila — hamza starts the next word', 'l10'],
+        ['إِلَّآ أَن', ru?'илля ан — то же самое':'illa an — the same case', 'l11']]);
+     h += exTable(ru?'Шесть счётов — перед шаддой и сукуном':'Six counts — before a shadda or a sukoon', '',
+       [['ٱلضَّآلِّينَ', ru?'ад-дōллӣна — из «Аль-Фатихи»':'ad-dallina — from Al-Fatiha', 'l12'],
+        ['دَآبَّةٍ', ru?'дāббатин — живое существо':'dabbatin — a living creature', 'l13'],
+        ['كَآفَّةً', ru?'кāффатан — целиком':'kaffatan — entirely', 'l14']]);
      h += '<div class="note">'+(ru?'Счёт у каждого свой — важно лишь держать его одинаковым. В чтении Корана эти места подсвечены: два счёта одним цветом, четыре и шесть другими, так что проверить себя можно прямо на странице. Но длительность по-настоящему понимают на слух, а не по описанию: послушай, как её держит чтец.'
                                   :'Everyone counts at their own pace; what matters is keeping it even. In the reader these places are coloured — two counts in one colour, four and six in others — so you can check yourself on the page. Still, length is learned by ear rather than from a description: listen to how a reciter holds it.')+'</div>';
      return h;
@@ -2202,6 +2251,8 @@ const LESSONS = [
      h += '<div class="note">'+(ru?'В чтении Корана соединительная хамза отмечена серым — это подсказка, что её можно не произносить. Проверить себя просто: мысленно начните читать с этого слова. Если алиф зазвучал — он соединительный.'
                                   :'In the reader, hamzat wasl is coloured grey — a hint that it may be dropped. A simple test: imagine starting your recitation at that word. If the alef sounds, it is a joining hamza.')+'</div>';
      h += drillWords('hamzaQat', ru?'Прогонка: хамза, которую произносят':'Drill: the hamza you pronounce', drillHint(ru));
+     h += exTable(ru?'Хамза сама по себе':'The hamza on its own', '',
+       [['أ', ru?'а — с фатхой':'a — with fatha'],['إ', ru?'и — с кясрой':'i — with kasra']]);
      h += drillWords('hamzaWasl', ru?'Прогонка: соединительный алиф':'Drill: the joining alef', '');
      return h;
    },
@@ -2233,6 +2284,12 @@ const LESSONS = [
      h += drillWords('lamMix', ru?'Прогонка: вперемешку':'Drill: mixed',
        ru?'Солнечные и лунные идут вперемешку — смотри на значки, а не на порядок. Нажми на слово, чтобы открыть аят.'
          :'Sun and moon letters are mixed together — go by the marks, not by the order. Tap a word to open the verse.');
+     h += exTable(ru?'Те же слова с остановкой':'The same words when you stop',
+       ru?'Если остановиться на слове, окончание не читается — но правило для ل не меняется.'
+         :'If you stop on the word, the ending is dropped — but the rule for ل does not change.',
+       [['ٱلْقَمَر', ru?'аль-ќамар — луна':'al-qamar — the moon'],
+        ['ٱلشَّمْس', ru?'аш-шамс — солнце':'ash-shams — the sun'],
+        ['ٱلدِّينِ', ru?'ад-дӣни — д солнечная':'ad-dini — د is a sun letter']]);
      return h;
    },
    quiz: () => [
@@ -2253,6 +2310,8 @@ const LESSONS = [
      h += '<div class="note">'+(ru?'Обычная ت в конце слова так не меняется: она остаётся «т» и при остановке. Отличить легко — у та марбуты две точки стоят над кружком ه, а не над «корытцем».'
                                   :'An ordinary ت at the end of a word does not change: it stays “t” even when you stop. They are easy to tell apart — ta marbuta puts its two dots over the round ه shape.')+'</div>';
      h += drillWords('taMarbuta', ru?'Прогонка: та марбута':'Drill: ta marbuta', drillHint(ru));
+     h += exTable(ru?'Та марбута с танвином':'Ta marbuta with tanween', '',
+       [['رَحْمَةٌ', ru?'рахматун — милость':'rahmatun — mercy']]);
      return h;
    },
    quiz: () => [
@@ -2311,6 +2370,9 @@ const LESSONS = [
        '<tr><td class="ar">مَٰلِكِ يَوْمِ ٱلدِّينِ</td><td>'+(ru?'«мāлики яуми-д-дӣн» — د солнечная, ل молчит':'“māliki yawmi-d-dīn” — د is a sun letter, the ل is silent')+'</td></tr>'+
        '<tr><td class="ar">إِيَّاكَ نَعْبُدُ</td><td>'+(ru?'«иййāка наʿбуду» — разделительная хамза, шадда на ي':'“iyyāka naʿbudu” — a cutting hamza, shadda on ي')+'</td></tr>'+
        '<tr><td class="ar">ٱهْدِنَا</td><td>'+(ru?'с начала аята — «ихдинā», слитно с предыдущим — «-хдинā»':'at the start of a verse — “ihdinā”; joined to the word before — “-hdinā”')+'</td></tr></table>';
+     h += exTable(ru?'Ещё два места':'Two more places', '',
+       [['ٱلرَّحْمَٰنِ ٱلرَّحِيمِ', ru?'«ар-рахмāни-р-рахӣм» — два солнечных ل подряд':'“ar-rahmani-r-rahim” — two sun ل in a row'],
+        ['سَمِيعٌ', ru?'«самӣ‘ун» — долгий гласный и танвин вместе':'“sami‘un” — a long vowel and tanween together']]);
      h += '<div class="note">'+(ru?'Откройте суру «Аль-Фатиха» в разделе «Коран», включите режим обучения и нажмите воспроизведение: слово будет подсвечиваться вместе с чтением. Слушайте и повторяйте вслух за чтецом — медленно, не догоняя.'
                                   :'Open Al-Fatiha in the Quran tab, switch on learning mode and press play: each word lights up as it is recited. Listen and repeat aloud after the reciter — slowly, without rushing to keep up.')+'</div>';
      h += '<div class="note">'+(ru?'На этом заканчивается азбука. Дальше — правила таджвида: они подсвечены цветом прямо в тексте, и нажатие на цветной участок открывает пояснение. Но произношение букв ставят с преподавателем: ни одно приложение не услышит, как вы читаете.'
