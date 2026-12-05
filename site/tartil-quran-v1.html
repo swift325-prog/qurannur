@@ -119,8 +119,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* В арабском тексте родное выделение не показываем: его прямоугольник
    высотой со всю строку задевает соседние слова и строку выше. Вместо
    него слова подчёркиваются прямо во время движения пальца. */
-#viewRead .ar::selection,#viewRead .ar ::selection{background:transparent}
-#viewRead .ar::-moz-selection,#viewRead .ar ::-moz-selection{background:transparent}
+/* В тексте Корана родного выделения нет совсем: его прямоугольник выше
+   строки задевает соседей, а на айфоне к нему прилагаются ручки и меню
+   «Скопировать». Жест остаётся обычным — ведёшь пальцем, слова
+   подчёркиваются, — только рисуем мы это сами.
+   touch-action: pan-y оставляет прокрутку пальцем вверх-вниз. */
+#viewRead .ar{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .pchips button{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .pbtn:hover{background:var(--accent-soft)}
@@ -1703,6 +1707,43 @@ function snapSelection(){
 }
 document.addEventListener('mouseup', () => setTimeout(snapSelection, 0));
 document.addEventListener('touchend', () => setTimeout(snapSelection, 0));
+
+// Своё протягивание по словам. Нажал, повёл — слова от первого до текущего
+// подчёркиваются. Короткое нажатие не трогаем: по нему открывается правило
+// таджвида и перескок чтения на слово, как было.
+let dgFrom = null, dgOn = false, dgAll = null, dgId = null, dgX = 0, dgY = 0;
+function wordAt(x, y){
+  const el = document.elementFromPoint(x, y);
+  return el && el.closest ? el.closest('.w') : null;
+}
+document.addEventListener('pointerdown', e => {
+  const v = $('viewRead');
+  if(!v || v.hidden || !e.target.closest) return;
+  const w = e.target.closest('.w');
+  if(!w || !w.closest('.ar')) return;
+  dgFrom = w; dgOn = false; dgId = e.pointerId; dgX = e.clientX; dgY = e.clientY;
+  dgAll = [...v.querySelectorAll('.w')];
+});
+document.addEventListener('pointermove', e => {
+  if(!dgFrom || e.pointerId !== dgId) return;
+  if(!dgOn){
+    if(Math.abs(e.clientX - dgX) + Math.abs(e.clientY - dgY) < 8) return;
+    dgOn = true;
+    try{ e.target.setPointerCapture && e.target.setPointerCapture(dgId); }catch(_){}
+  }
+  e.preventDefault();
+  const w = wordAt(e.clientX, e.clientY) || dgFrom;
+  const i = dgAll.indexOf(dgFrom), j = dgAll.indexOf(w);
+  if(i < 0 || j < 0) return;
+  markSel(dgAll.slice(Math.min(i, j), Math.max(i, j) + 1));
+}, { passive: false });
+document.addEventListener('pointerup', e => {
+  if(!dgFrom) return;
+  const вели = dgOn;
+  dgFrom = null; dgOn = false; dgId = null;
+  if(вели) showSelBtn();
+});
+document.addEventListener('pointercancel', () => { dgFrom = null; dgOn = false; dgId = null; });
 // Нажатие мимо выделения и мимо кнопки — снимаем выбор
 document.addEventListener('pointerdown', e => {
   if(SELP.length && !e.target.closest('.selbtn') && !e.target.closest('.w.wsel')) clearSel();

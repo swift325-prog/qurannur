@@ -298,6 +298,13 @@ try {
   }
   console.log('выделение →', out.join(' | ') || 'аятов мало');
 } catch(e){ console.log('выделение → СБОЙ:', e && (e.message || e.name), e && e.stack ? String(e.stack).split('\n')[1] : ''); }
+// --- в тексте Корана родного выделения нет
+{
+  const ar = d.querySelector('.ayah .ar');
+  const st = ar ? w.getComputedStyle(ar) : null;
+  console.log('выделение текста отключено:', st ? (st.userSelect === 'none' || st.webkitUserSelect === 'none') : 'нет блока',
+              '| свои обработчики ведения:', typeof w.eval('wordAt') === 'function');
+}
 console.log('ERRORS4f:', errors.length ? errors : 'none');
 console.log('ERRORS4e:', errors.length ? errors : 'none');
 console.log('ERRORS4d:', errors.length ? errors : 'none');
