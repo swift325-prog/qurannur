@@ -257,7 +257,7 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
 }
 
 // --- прослушивание выделенного текста
-{
+try {
   const ays = d.querySelectorAll('#viewRead .ayah');
   const out = [];
   if(ays.length > 4){
@@ -284,20 +284,20 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
       rng.setEnd(t2, Math.min(2, t2.length));
       const sel = w.getSelection(); sel.removeAllRanges(); sel.addRange(rng);
       const got = w.eval('selWords()');
-      const before = sel.toString();
       w.eval('snapSelection()');
-      const r2 = w.getSelection().getRangeAt(0);
-      const naСлове = n => r2.startContainer === n.parentNode || r2.startContainer === n;
+      const lit = [...d.querySelectorAll('.w.wsel')];
       out.push('хвост не цепляется: ' + (got && got.wFrom === 1) +
-               ' | начало на целом слове: ' + naСлове(ws[1]) +
-               ' | было букв: ' + before.trim().length);
+               ' | подсвечено слов: ' + lit.length +
+               ' | первое подсвеченное верное: ' + (lit[0] === ws[1]) +
+               ' | родное выделение снято: ' + (w.getSelection().rangeCount === 0));
+      w.eval('clearSel()');
     }
     w.getSelection().removeAllRanges();
     out.push('без выделения: ' + JSON.stringify(w.eval('selWords()')));
     d.getElementById('viewRead').hidden = wasHidden;
   }
   console.log('выделение →', out.join(' | ') || 'аятов мало');
-}
+} catch(e){ console.log('выделение → СБОЙ:', e && (e.message || e.name), e && e.stack ? String(e.stack).split('\n')[1] : ''); }
 console.log('ERRORS4f:', errors.length ? errors : 'none');
 console.log('ERRORS4e:', errors.length ? errors : 'none');
 console.log('ERRORS4d:', errors.length ? errors : 'none');

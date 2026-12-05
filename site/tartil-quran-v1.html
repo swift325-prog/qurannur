@@ -109,6 +109,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* Кнопка над выделенным текстом */
 .selbtn{position:fixed;z-index:60;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:0;background:var(--accent);color:#fff;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);transform:translateX(-50%)}
 .selbtn svg{width:15px;height:15px}
+/* Своя подсветка выбранных слов. Родное выделение рисует сплошной
+   прямоугольник выше букв и налезает на соседние слова: в арабской вязи с
+   огласовками строки стоят плотно. Поэтому подсвечиваем сами слова. */
+.w.wsel{background:var(--accent-soft);border-radius:4px}
+#viewRead ::selection{background:var(--accent-soft)}
 .pchips button{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .pbtn:hover{background:var(--accent-soft)}
@@ -1615,7 +1620,8 @@ let RNG = null;
 // Границы считаем по разметке слов, той же, по которой слова подсвечиваются.
 let SELW = null, selBtn = null, selTimer = null;
 
-function selWords(){
+// Слова, которых коснулось живое выделение
+function selSpans(){
   const sel = window.getSelection();
   const view = $('viewRead');
   if(!sel || sel.isCollapsed || !sel.rangeCount || !view || view.hidden) return null;
@@ -1638,7 +1644,12 @@ function selWords(){
     }catch(e){ return false; }
   };
   const ws = [...view.querySelectorAll('.w')].filter(hits);
-  if(!ws.length) return null;
+  return ws.length ? ws : null;
+}
+// Границы отрывка: из уже выбранных слов, иначе из живого выделения
+function selWords(){
+  const ws = (SELP && SELP.length) ? SELP : selSpans();
+  if(!ws || !ws.length) return null;
   const a1 = ws[0].closest('.ayah'), a2 = ws[ws.length-1].closest('.ayah');
   if(!a1 || !a2) return null;
   if(+a1.dataset.s !== S.surah || +a2.dataset.s !== S.surah) return null;
@@ -1653,44 +1664,54 @@ function bareLetters(x){ return (x || '').replace(/[^\u0621-\u063A\u0641-\u064A\
 // Выделение прилипает к целым словам: человек ведёт пальцем примерно, а видит
 // ровно то, что прозвучит. Делаем это, когда палец отпущен, чтобы не мешать
 // самому выделению.
-let snapping = false;
+let SELP = [];
+function markSel(ws){
+  document.querySelectorAll('.w.wsel').forEach(n => n.classList.remove('wsel'));
+  ws.forEach(n => n.classList.add('wsel'));
+  SELP = ws;
+}
+function clearSel(){
+  document.querySelectorAll('.w.wsel').forEach(n => n.classList.remove('wsel'));
+  SELP = [];
+  hideSelBtn();
+}
+// Палец отпущен: берём выбранные слова себе, снимаем родное выделение
+// (вместе с ним уходит и прямоугольник, налезавший на соседей) и
+// подсвечиваем слова сами.
 function snapSelection(){
-  if(snapping) return;
+  const ws = selSpans();
+  if(!ws || !ws.length) return;
+  markSel(ws);
   const sel = window.getSelection();
-  const view = $('viewRead');
-  if(!sel || sel.isCollapsed || !sel.rangeCount || !view || view.hidden) return;
-  const range = sel.getRangeAt(0);
-  const ws = [...view.querySelectorAll('.w')].filter(n => {
-    const r = document.createRange();
-    r.selectNodeContents(n);
-    try{
-      if(!(range.compareBoundaryPoints(Range.END_TO_START, r) < 0 &&
-           range.compareBoundaryPoints(Range.START_TO_END, r) > 0)) return false;
-      const c = range.cloneRange();
-      if(c.compareBoundaryPoints(Range.START_TO_START, r) < 0) c.setStart(r.startContainer, r.startOffset);
-      if(c.compareBoundaryPoints(Range.END_TO_END, r) > 0) c.setEnd(r.endContainer, r.endOffset);
-      return bareLetters(c.toString()).length > 0;
-    }catch(e){ return false; }
-  });
-  if(!ws.length) return;
-  const whole = document.createRange();
-  whole.setStartBefore(ws[0]);
-  whole.setEndAfter(ws[ws.length - 1]);
-  snapping = true;
-  sel.removeAllRanges();
-  sel.addRange(whole);
-  snapping = false;
+  if(sel) sel.removeAllRanges();
+  showSelBtn();
 }
 document.addEventListener('mouseup', () => setTimeout(snapSelection, 0));
 document.addEventListener('touchend', () => setTimeout(snapSelection, 0));
+// Нажатие мимо выделения и мимо кнопки — снимаем выбор
+document.addEventListener('pointerdown', e => {
+  if(SELP.length && !e.target.closest('.selbtn') && !e.target.closest('.w.wsel')) clearSel();
+}, true);
 
 function hideSelBtn(){ if(selBtn){ selBtn.remove(); selBtn = null; } }
 
 function showSelBtn(){
   const r = selWords();
   if(!r){ hideSelBtn(); return; }
-  const rect = window.getSelection().getRangeAt(0).getBoundingClientRect();
-  if(!rect || (!rect.width && !rect.height)){ hideSelBtn(); return; }
+  let rect = null;
+  if(SELP && SELP.length){
+    SELP.forEach(n => {
+      const b = n.getBoundingClientRect();
+      rect = rect ? { top: Math.min(rect.top, b.top), bottom: Math.max(rect.bottom, b.bottom),
+                      left: Math.min(rect.left, b.left), right: Math.max(rect.right, b.right) } : {
+                      top: b.top, bottom: b.bottom, left: b.left, right: b.right };
+    });
+    if(rect) rect.width = rect.right - rect.left;
+  } else {
+    const sel = window.getSelection();
+    if(sel && sel.rangeCount) rect = sel.getRangeAt(0).getBoundingClientRect();
+  }
+  if(!rect || (!rect.width && rect.top === rect.bottom)){ hideSelBtn(); return; }
   if(!selBtn){
     selBtn = document.createElement('button');
     selBtn.className = 'selbtn';
@@ -1723,7 +1744,7 @@ function wordTime(ai, w, end){
 async function playSelection(){
   const r = selWords();
   if(!r) return;
-  hideSelBtn();
+  clearSel();
   await ensureTimings();
   const start = wordTime(r.aFrom, r.wFrom, false);
   const stop  = wordTime(r.aTo,   r.wTo,   true);
@@ -1733,7 +1754,6 @@ async function playSelection(){
   if(HZ) HZ = null;
   RNG = null;
   S.ayah = r.aFrom;
-  window.getSelection().removeAllRanges();
   renderPChips();
   play(true);
 }
@@ -1874,7 +1894,7 @@ async function openPage(p){
 function backToList(){
   stop();
   if(HZ){ HZ = null; }
-  RNG = null; SELW = null; hideSelBtn();
+  RNG = null; SELW = null; clearSel();
   store.set('where', null);
   requestAnimationFrame(fitPlayerSpace);
   if(S.lesson !== null){
