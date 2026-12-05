@@ -25,7 +25,7 @@
 :root{
   --bg:#FBFAF6; --panel:#FFFFFF; --ink:#1B1A17; --muted:#7A766C; --line:#E7E3D8;
   --accent:#0F5132; --accent-soft:#E8F1EC; --ayah-bg:#F3F8F5; --word-bg:#D6EFE0;--sel-bg:#F3E2C0; --shadow:0 1px 2px rgba(20,18,12,.05),0 8px 24px rgba(20,18,12,.05);
-  --ar-size:34px; --tr-size:18px;
+  --ar-size:34px; --tr-size:18px; --les-k:1;
 }
 html[data-theme="dark"]{
   --bg:#121210; --panel:#1A1A17; --ink:#EDEAE2; --muted:#9A958A; --line:#2A2A26;
@@ -46,6 +46,20 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bar .sub{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 [hidden]{display:none !important}
 .ico{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:none}
+    /* A- и A+ при чтении: размер арабского меняется, не заходя в настройки */
+    .ico.fsz{width:30px;gap:0;grid-auto-flow:column;align-items:center}
+    .ico.fsz svg{width:11px;height:11px;stroke-width:3}
+    .ico.fsz b{font-size:16px;font-weight:700;line-height:1}
+    /* Короткая карточка новичку: показываем один раз, закрывается навсегда */
+    .hintc{margin:12px 14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:16px;background:var(--accent-soft)}
+    .hintc h3{margin:0 0 8px;font-size:16px}
+    .hintc p{margin:0 0 7px;font-size:14.5px;line-height:1.5;color:var(--ink)}
+    .hintc button{margin-top:6px;padding:9px 16px;border-radius:11px;border:0;background:var(--accent);color:#fff;font-size:14.5px;font-weight:600}
+    .note{margin:10px 14px 2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+    .szrow{display:flex;align-items:center;gap:10px}
+    .szb{flex:1;padding:11px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:600}
+    .szv{flex:0 0 52px;text-align:center;font-size:17px;font-weight:600;color:var(--accent)}
+    .szdemo{font-family:'Scheherazade New',serif;direction:rtl;text-align:center;font-size:var(--ar-size);line-height:1.9;color:var(--ink);padding-top:6px}
 .ico:hover{background:var(--accent-soft)}
 .ico svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
@@ -93,7 +107,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tjdot{width:14px;height:14px;border-radius:4px;flex:none;margin-top:4px}
 .tjrow b{display:block;font-size:14.5px}
 .tjrow span{font-size:13px;color:var(--muted)}
-.tjar{font-family:"Scheherazade New",serif;font-size:19px;direction:rtl;margin-right:4px}
+.tjar{font-family:"Scheherazade New",serif;font-size:calc(24px * var(--les-k));direction:rtl;margin-right:4px}
 .tr{margin-top:10px;font-size:var(--tr-size);line-height:1.62;color:var(--ink);opacity:.92}
 .tr.rtl{direction:rtl;text-align:right}
 
@@ -157,26 +171,26 @@ html[data-theme="dark"] .pbtn.main{color:#10281b}
 .drl-row{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;align-items:center;gap:6px;
   padding:7px 6px;border-bottom:1px solid var(--line);direction:rtl}
 .drl-row:last-child{border-bottom:none}
-.drl-ar{font-family:'Scheherazade New',serif;font-size:36px;line-height:1.45;text-align:center;direction:rtl}
+.drl-ar{font-family:'Scheherazade New',serif;font-size:calc(39px * var(--les-k));line-height:1.45;text-align:center;direction:rtl}
 .drl-sub{font-size:12px;color:var(--muted);text-align:center;direction:ltr}
 .drl-head{display:grid;grid-template-columns:1fr 1fr 1fr 1.3fr;gap:6px;direction:rtl;
   padding:0 6px 6px;font-size:12px;color:var(--muted);text-align:center}
-.drl-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0;direction:rtl}
+.drl-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0;direction:rtl}
 .drl-words.wide{grid-template-columns:1fr}
 .drl-w{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
   padding:8px 10px;border:none;border-bottom:1px solid var(--line);background:none;
-  color:var(--ink);text-align:right;direction:rtl}
-.drl-wa{font-family:'Scheherazade New',serif;font-size:30px;line-height:1.5;direction:rtl}
+  color:var(--ink);text-align:right;direction:rtl;min-width:0;flex-wrap:wrap}
+.drl-wa{font-family:'Scheherazade New',serif;font-size:calc(33px * var(--les-k));line-height:1.5;direction:rtl;min-width:0;overflow-wrap:anywhere}
 .drl-wa .hl{color:var(--accent)}
 .drl-wr{font-size:11px;color:var(--muted);direction:ltr;flex:0 0 auto}
-.drl-sign{font-family:'Scheherazade New',serif;font-size:26px;flex:0 0 34px;text-align:center}
+.drl-sign{font-family:'Scheherazade New',serif;font-size:calc(29px * var(--les-k));flex:0 0 34px;text-align:center}
 .lsnd{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
   vertical-align:middle;margin-inline-start:6px;border:none;background:none;color:var(--accent);padding:0}
 .lsnd svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 html[data-theme="dark"] .lsnd{color:#7fd1a6}
 .ltap{cursor:pointer;border-bottom:2px dotted var(--accent);padding:0 2px}
 html[data-theme="dark"] .ltap{border-color:#7fd1a6}
-.lbig{font-family:'Scheherazade New',serif;font-size:27px;line-height:1.9;direction:rtl;text-align:center;margin:8px 0;letter-spacing:.04em}
+.lbig{font-family:'Scheherazade New',serif;font-size:calc(32px * var(--les-k));line-height:1.9;direction:rtl;text-align:center;margin:8px 0;letter-spacing:.04em}
 .buf{color:var(--muted);display:flex;align-items:center;gap:8px}
 .buf::before{content:'';width:13px;height:13px;border-radius:50%;flex:none;
   border:2px solid var(--line);border-top-color:var(--accent);animation:bufspin .9s linear infinite}
@@ -240,7 +254,7 @@ html[data-theme="dark"] .abadge{background:var(--ayah-bg);color:#7fd1a6}
 .bmb.on svg{fill:currentColor}
 html[data-theme="dark"] .bmb.on{color:#7fd1a6}
 .wq{color:#6B6256;font-size:.95em;margin:0 .14em;vertical-align:.08em;cursor:pointer}
-.wqbig{flex:0 0 26px;font-family:'Scheherazade New',serif;font-size:22px;color:#6B6256;text-align:center}
+.wqbig{flex:0 0 26px;font-family:'Scheherazade New',serif;font-size:calc(26px * var(--les-k));color:#6B6256;text-align:center}
 html[data-theme="dark"] .wqbig{color:#BDB6A8}
 html[data-theme="dark"] .wq{color:#BDB6A8}
 .wq.sj{color:#C8A24A;font-size:1em}
@@ -259,7 +273,7 @@ html[data-theme="dark"] .dchips button.on{color:#10281b}
 .dhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
 .dtitle{font-size:15px;font-weight:600}
 .dref{font-size:12px;color:var(--muted);flex:0 0 auto}
-.dar{font-family:'Scheherazade New',serif;font-size:26px;line-height:2;direction:rtl;text-align:right;margin:6px 0}
+.dar{font-family:'Scheherazade New',serif;font-size:calc(30px * var(--les-k));line-height:2;direction:rtl;text-align:right;margin:6px 0}
 .dtr{font-size:15px;line-height:1.6;color:var(--ink);opacity:.9;margin:2px 0 10px}
 .dacts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .dbtn{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:13px}
@@ -381,7 +395,7 @@ html[data-theme="dark"] .tabs button.on{color:#10281b}
 .lcard .done{color:var(--accent);font-size:19px}
 .drl-w:has(.drl-wn){align-items:baseline}
 .drl-wn{font-size:12px;color:var(--accent);flex:0 0 auto;margin-inline-start:auto;padding-inline:8px;text-align:start}
-.drl-wn.ar{font-family:'Scheherazade New',serif;font-size:21px;direction:rtl}
+.drl-wn.ar{font-family:'Scheherazade New',serif;font-size:calc(25px * var(--les-k));direction:rtl}
 .lpath{padding:16px;border-radius:18px;background:var(--accent-soft);border:1px solid var(--line);margin-bottom:14px}
 .lpath .ph{font-size:12.5px;color:var(--muted);margin-bottom:4px}
 .lpath .pn{font-size:17px;font-weight:600;margin-bottom:12px}
@@ -398,18 +412,18 @@ html[data-theme="dark"] .tabs button.on{color:#10281b}
 .note{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--muted);margin:12px 0}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin:12px 0}
 .lcell{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
-.lcell .big{font-family:"Scheherazade New",serif;font-size:34px;line-height:1.25;direction:rtl}
+.lcell .big{font-family:"Scheherazade New",serif;font-size:calc(37px * var(--les-k));line-height:1.25;direction:rtl}
 .lcell .nm{font-size:12px;color:var(--muted);margin-top:2px}
 .forms{display:flex;justify-content:space-around;gap:4px;margin-top:6px;border-top:1px solid var(--line);padding-top:6px}
-.forms span{font-family:"Scheherazade New",serif;font-size:24px;direction:rtl}
+.forms span{font-family:"Scheherazade New",serif;font-size:calc(28px * var(--les-k));direction:rtl}
 .ltable{width:100%;border-collapse:collapse;margin:10px 0}
 .ltable td{border:1px solid var(--line);padding:10px;text-align:center;font-size:14px}
-.ltable td.ar{font-family:"Scheherazade New",serif;font-size:30px;direction:rtl}
-.ltable td.arx{font-family:"Scheherazade New",serif;font-size:30px;direction:rtl}
+.ltable td.ar{font-family:"Scheherazade New",serif;font-size:calc(33px * var(--les-k));direction:rtl}
+.ltable td.arx{font-family:"Scheherazade New",serif;font-size:calc(33px * var(--les-k));direction:rtl}
 .quiz{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:18px}
 .quiz .qn{font-size:12.5px;color:var(--muted)}
 .quiz .qt{font-size:15.5px;margin:8px 0 4px}
-.quiz .qar{font-family:"Scheherazade New",serif;font-size:46px;direction:rtl;text-align:center;padding:10px 0}
+.quiz .qar{font-family:"Scheherazade New",serif;font-size:calc(48px * var(--les-k));direction:rtl;text-align:center;padding:10px 0}
 .opts{display:grid;gap:8px;margin-top:8px}
 .opts button{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:15px;text-align:center}
 .opts button.ok{background:#D6EFE0;border-color:#2F9E44}
@@ -426,6 +440,8 @@ html[data-theme="dark"] .opts button.no{background:#3A2222;border-color:#E03131}
   <div class="bar"><div class="bar-in">
     <button class="ico" id="btnBack" hidden aria-label="back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
     <h1 id="title">Quran Nur<span class="sub" id="subtitle">Коран · чтение и слушание</span></h1>
+    <button class="ico fsz" id="btnFontDn" hidden aria-label="меньше"><b>A</b><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="ico fsz" id="btnFontUp" hidden aria-label="больше"><b>A</b><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
     <button class="ico" id="btnSources" aria-label="sources"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5M12 8h.01"/></svg></button>
     <button class="ico" id="btnSettings" aria-label="settings"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--bg)"/><circle cx="15" cy="12" r="2" fill="var(--bg)"/><circle cx="8" cy="18" r="2" fill="var(--bg)"/></svg></button>
   </div></div>
@@ -637,7 +653,7 @@ const I18N = {
       qNoSensor:'Компас на этом устройстве недоступен — пользуйтесь углом в градусах',
       appsub:'Коран · чтение и слушание',search:'Найти суру или слово',settings:'Настройки',sources:'Источники',
       ayahs:'аятов',mecca:'Мекканская',medina:'Мединская',uiLang:'Язык интерфейса',translation:'Перевод',
-      showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
+      szNow:'Размер букв:',szMin:'Меньше уже некуда',szMax:'Больше уже некуда',hintTitle:'С чего начать',hintTabs:'Четыре раздела внизу шапки: «Коран» — чтение и слушание, «Намаз» — времена молитв, «Дуа» — короткие мольбы, «Уроки» — чтение по-арабски с нуля.',hintTap:'В тексте Корана нажмите на цветную букву — откроется правило чтения. Кнопки A − и A + вверху делают буквы крупнее или мельче.',hintSel:'Проведите пальцем по нескольким словам — появится кнопка «Послушать отрывок». Флажок у аята ставит закладку.',hintOk:'Понятно',juzWhat:'Коран делят на 30 равных частей — джузов, по одной на каждый день месяца. Страница — это лист печатного мусхафа; всего их 604, и они одинаковы во всех изданиях, поэтому по номеру страницы легко найти нужное место.',bookmark:'Закладка',showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
       auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Сразу читать следующий аят',
       speed:'Скорость чтения',speedShort:'Скорость',spSlow:'Медленно',spNormal:'Обычная',spFast:'Быстрее',spVerySlow:'Очень медленно',repShort:'Повтор',hzOn:'Заучивание',hzExit:'Выйти',howListen:'Как слушать',speedWhy:'Чтец читает медленнее, слова звучат отчётливее. Полезно, пока не успеваешь за чтением.',repWhy:'Каждый аят прозвучит несколько раз подряд.',
       fragment:'Отрывок',fragAll:'весь текст',fragPlay:'Слушать отрывок',fragOff:'Сбросить',fragLoop:'Повторять по кругу',fragWhy:'Чтение пойдёт только по выбранным аятам и на последнем остановится. Удобно разбирать один отрывок, не переслушивая всю суру.',fragBad:'Проверьте номера аятов',
@@ -765,7 +781,7 @@ const I18N = {
       qNoSensor:'No compass on this device — use the angle in degrees',
       appsub:'Quran · read and listen',search:'Find a surah or a word',settings:'Settings',sources:'Sources',
       ayahs:'ayahs',mecca:'Meccan',medina:'Medinan',uiLang:'Interface language',translation:'Translation',
-      showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
+      szNow:'Letter size:',szMin:'Smallest already',szMax:'Largest already',hintTitle:'Where to start',hintTabs:'Four sections below the header: Quran for reading and listening, Prayer for prayer times, Dua for short supplications, Lessons for learning to read Arabic from scratch.',hintTap:'Tap a coloured letter in the Quran text to see its reading rule. The A - and A + buttons on top make the letters bigger or smaller.',hintSel:'Drag across a few words and a Play passage button appears. The flag next to an ayah adds a bookmark.',hintOk:'Got it',juzWhat:'The Quran is split into 30 equal parts called juz, one for each day of the month. A page is a sheet of the printed mushaf; there are 604 of them and they are the same in every edition, so a page number points to the same place everywhere.',bookmark:'Bookmark',showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
       auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Go straight to the next ayah',
       speed:'Recitation speed',speedShort:'Speed',spSlow:'Slow',spNormal:'Normal',spFast:'Faster',spVerySlow:'Very slow',repShort:'Repeat',hzOn:'Memorising',hzExit:'Exit',howListen:'How to listen',speedWhy:'The reciter goes slower and the words come out clearer. Useful while you cannot keep up.',repWhy:'Each ayah will be recited several times in a row.',
       fragment:'Passage',fragAll:'whole surah',fragPlay:'Play the passage',fragOff:'Clear',fragLoop:'Loop it',fragWhy:'Recitation runs through the chosen ayahs only and stops at the last one. Handy for working on one passage without replaying the whole surah.',fragBad:'Check the ayah numbers',
@@ -893,7 +909,7 @@ const I18N = {
       qNoSensor:'لا توجد بوصلة في هذا الجهاز — اعتمد الزاوية بالدرجات',
       appsub:'القرآن · قراءة وسماع',search:'بحث: سورة أو آية أو كلمة في الترجمة',settings:'الإعدادات',sources:'المصادر',
       ayahs:'آية',mecca:'مكية',medina:'مدنية',uiLang:'لغة الواجهة',translation:'الترجمة',
-      showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
+      szNow:'حجم الحروف:',szMin:'أصغر حجم',szMax:'أكبر حجم',hintTitle:'من أين تبدأ',hintTabs:'أربعة أقسام أسفل الشريط: القرآن للقراءة والاستماع، الصلاة لأوقات الصلاة، الدعاء للأدعية القصيرة، الدروس لتعلم القراءة العربية من الصفر.',hintTap:'انقر على حرف ملوّن في نص القرآن لتظهر قاعدة تلاوته. زرّا A − و A + في الأعلى يكبّران الحروف أو يصغّرانها.',hintSel:'مرّر إصبعك على عدة كلمات فيظهر زر «استمع للمقطع». العلامة بجانب الآية تضيف إشارة مرجعية.',hintOk:'فهمت',juzWhat:'ينقسم القرآن إلى ثلاثين جزءاً متساوياً، جزء لكل يوم من الشهر. والصفحة ورقة من المصحف المطبوع، وعددها 604 وهي نفسها في كل الطبعات، فرقم الصفحة يدل على الموضع نفسه في أي مصحف.',bookmark:'إشارة مرجعية',showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
       auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
       speed:'سرعة التلاوة',speedShort:'السرعة',spSlow:'بطيئة',spNormal:'عادية',spFast:'أسرع',spVerySlow:'بطيئة جدا',repShort:'تكرار',hzOn:'الحفظ',hzExit:'إنهاء',howListen:'طريقة الاستماع',speedWhy:'يتلو القارئ ببطء فتتضح الكلمات. مفيد لمن لا يستطيع اللحاق بعد.',repWhy:'تتكرر كل آية عدة مرات متتالية.',
       fragment:'مقطع',fragAll:'السورة كاملة',fragPlay:'تشغيل المقطع',fragOff:'إلغاء',fragLoop:'تكراره',fragWhy:'تمضي التلاوة في الآيات المختارة فقط وتقف عند آخرها.',fragBad:'تحقق من أرقام الآيات',
@@ -1015,10 +1031,39 @@ function applyTheme(){
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
 
+const AR_MIN = 22, AR_MAX = 60, AR_STEP = 2;
 function applyVars(){
   document.documentElement.style.setProperty('--ar-size', S.arSize+'px');
   document.documentElement.style.setProperty('--tr-size', S.trSize+'px');
+  // Буквы в уроках тянутся за тем же рычажком, но мягче: в таблицах и
+  // карточках им некуда расти так же широко, как сплошному тексту Корана.
+  document.documentElement.style.setProperty('--les-k', ((S.arSize + 44) / 78).toFixed(3));
   document.documentElement.lang = S.ui;
+}
+// Шаг размера из шапки. Ступенька маленькая: человек жмёт несколько раз и
+// останавливается там, где ему удобно, а не выбирает из четырёх размеров.
+function stepArSize(d){
+  const was = S.arSize;
+  S.arSize = Math.max(AR_MIN, Math.min(AR_MAX, S.arSize + d * AR_STEP));
+  if(S.arSize === was){ flash(t(d > 0 ? 'szMax' : 'szMin')); return; }
+  store.set('arSize', S.arSize);
+  applyVars();
+  flash(t('szNow') + ' ' + S.arSize);
+}
+// Аудитория у приложения с нуля, поэтому на первом экране коротко говорим,
+// что здесь есть. Закрыл — больше не показываем, снова открыть можно из «ⓘ».
+function renderHintCard(){
+  const slot = $('hintSlot');
+  if(!slot || store.get('seenHint', 0)) return;
+  slot.innerHTML = '<div class="hintc"><h3>' + t('hintTitle') + '</h3>' +
+    '<p>' + t('hintTabs') + '</p><p>' + t('hintTap') + '</p><p>' + t('hintSel') + '</p>' +
+    '<button id="hintOk">' + t('hintOk') + '</button></div>';
+  $('hintOk').onclick = () => { store.set('seenHint', 1); slot.innerHTML = ''; };
+}
+function syncBar(){
+  const on = !$('btnBack').hidden;
+  $('btnFontDn').hidden = !on;
+  $('btnFontUp').hidden = !on;
 }
 
 /* ================= arabic + tajweed ================= */
@@ -1247,6 +1292,10 @@ function renderPages(){
     '<div class="pgorow"><input id="pgInput" type="number" min="1" max="604" inputmode="numeric" placeholder="1\u2013604">'+
     '<button id="pgGo">'+t('open')+'</button></div>';
   box.appendChild(wrap);
+  const нота = document.createElement('div');
+  нота.className = 'note';
+  нота.textContent = t('juzWhat');
+  box.appendChild(нота);
   const go = () => { const v = parseInt($('pgInput').value, 10);
     if(!v || v < 1 || v > 604){ flash(t('pageBad')); return; } openPage(v); };
   wrap.querySelector('#pgGo').onclick = go;
@@ -1309,7 +1358,7 @@ function showQSection(sec){
 }
 
 function renderList(filter){
-  if(S.surah === null && S.lesson === null && $('btnBack')) $('btnBack').hidden = true;
+  if(S.surah === null && S.lesson === null && $('btnBack')) $('btnBack').hidden = true; syncBar();
   if(S.qSec === 'bm' && !(filter||'').trim()){ renderBookmarks(); return; }
   if(S.qSec === 'pages' && !(filter||'').trim()){ renderPages(); return; }
   const box = $('surahList'); box.innerHTML='';
@@ -1394,7 +1443,8 @@ function ayahNode(si, ai){
     '<div class="ayah-top"><span class="badge">'+(S.ui==='ar' ? arNum(s[0])+':'+arNum(ai+1) : s[0]+':'+(ai+1))+'</span><span class="sp"></span>'+
     (()=>{ const on = S.playing && si === S.surah && ai === S.ayah;
       return '<button class="mini'+(on?' on':'')+'" data-act="play" aria-label="'+(on?'pause':'play')+'"><svg viewBox="0 0 24 24">'+(on?IC_PAUSE:IC_PLAY)+'</svg></button>'; })()+
-    '<button class="mini'+((isBm(si,ai)||isHz(si,ai))?' on':'')+'" data-act="more" aria-label="'+t('more')+'"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
+    '<button class="mini'+(isBm(si,ai)?' on':'')+'" data-act="bm" aria-label="'+t('bookmark')+'"><svg viewBox="0 0 24 24"><path d="M7 4h10v16l-5-4-5 4z" fill="'+(isBm(si,ai)?'currentColor':'none')+'"/></svg></button>'+
+    '<button class="mini'+(isHz(si,ai)?' on':'')+'" data-act="more" aria-label="'+t('more')+'"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
     '</div><div class="ar"></div>'+
     (S.showTr?'<div class="tr'+(meta.rtl?' rtl':'')+'"></div>':'')+'</div>';
 }
@@ -1446,6 +1496,8 @@ function wireReader(box){
     else if(b.dataset.act==='bm'){
       const on = toggleBm(si, i);
       b.classList.toggle('on', on);
+      const путь = b.querySelector('path');
+      if(путь) путь.setAttribute('fill', on ? 'currentColor' : 'none');
       flash(t(on ? 'bmAdded' : 'bmRemoved'));
     }
     else if(b.dataset.act==='hz'){
@@ -1587,7 +1639,7 @@ async function openSurah(si, ai){
   $('title').firstChild.textContent = sName(si);
   $('subtitle').textContent = s[2]+' · '+s[3]+' '+ayahWord(s[3]) + pageSuffix(si, S.ayah);
   $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
-  $('btnBack').hidden = false; $('player').hidden = false;
+  $('btnBack').hidden = false; syncBar(); $('player').hidden = false;
   renderPChips();
   const box = $('viewRead');
   // Ждём суру всегда, а не только когда нет текста: после поиска текст уже
@@ -1966,7 +2018,7 @@ async function openPage(p){
   $('subtitle').textContent = t('juz') + ' ' + (S.ui==='ar'?arNum(juzOf(S.surah,S.ayah)):juzOf(S.surah,S.ayah)) +
     ' · ' + sName(S.surah);
   $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
-  $('btnBack').hidden = false; $('player').hidden = false;
+  $('btnBack').hidden = false; syncBar(); $('player').hidden = false;
   const box = $('viewRead');
   let html = '', prev = -1;
   for(const [si, ai] of list){
@@ -1994,7 +2046,7 @@ function backToList(){
   requestAnimationFrame(fitPlayerSpace);
   if(S.lesson !== null){
     S.lesson = null;
-    $('viewLesson').hidden = true; $('viewList').hidden = false; $('btnBack').hidden = true;
+    $('viewLesson').hidden = true; $('viewList').hidden = false; $('btnBack').hidden = true; syncBar();
     $('title').firstChild.textContent = 'Quran Nur'; $('subtitle').textContent = t('appsub');
     if(S.tab === 'lessons' && $('paneLessons')) $('paneLessons').innerHTML = renderLessons();
     if(S.tab === 'namaz' && $('paneNamaz')) renderPrayer();
@@ -2004,7 +2056,7 @@ function backToList(){
   }
   S.surah = null; S.page = null;
   $('viewRead').hidden = true; $('viewList').hidden = false;
-  $('btnBack').hidden = true; $('player').hidden = true;
+  $('btnBack').hidden = true; syncBar(); $('player').hidden = true;
   $('title').firstChild.textContent = 'Quran Nur';
   $('subtitle').textContent = t('appsub');
   if(S.qSec === 'bm') renderBookmarks(); else if(S.qSec === 'pages') renderPages(); else renderList($('q') ? $('q').value : '');
@@ -2349,8 +2401,11 @@ function settingsSheet(){
     '<div class="fld"><label>'+t('reciter')+'</label><select id="selRec">'+
       Object.entries(RECITERS).map(([k,v])=>'<option value="'+k+'"'+(k===S.reciter?' selected':'')+'>'+recName(k)+'</option>').join('')+
       '</select></div>'+
-    '<div class="fld"><label>'+t('arSize')+'</label><div class="seg" id="segAr">'+
-      seg([[24,'A'],[30,'A+'],[36,'A++'],[44,'A+++']], S.arSize)+'</div></div>'+
+    '<div class="fld"><label>'+t('arSize')+'</label><div class="szrow">'+
+      '<button class="szb" data-d="-1">A \u2212</button>'+
+      '<div class="szv" id="szVal">'+S.arSize+'</div>'+
+      '<button class="szb" data-d="1">A +</button></div>'+
+      '<div class="szdemo">\u0628\u0650\u0633\u0652\u0645\u0650 \u0671\u0644\u0644\u0651\u064e\u0647\u0650</div></div>'+
     '<div class="fld"><label>'+t('trSize')+'</label><div class="seg" id="segTrS">'+
       seg([[14,'A'],[16,'A+'],[19,'A++'],[22,'A+++']], S.trSize)+'</div></div>'+
     '<div class="fld"><label>'+t('theme')+'</label><div class="seg" id="segTheme">'+
@@ -2399,7 +2454,12 @@ function settingsSheet(){
     settingsSheet();
     if(S.surah !== null) openSurah(S.surah, S.ayah);
   };
-  bindSeg('segAr','arSize',true,applyVars);
+  const szRow = document.querySelector('.szrow');
+  if(szRow) szRow.onclick = e => {
+    const b = e.target.closest('button'); if(!b) return;
+    stepArSize(+b.dataset.d);
+    $('szVal').textContent = S.arSize;
+  };
   bindSeg('segTrS','trSize',true,applyVars);
   bindSeg('segTheme','theme',false,applyTheme);
   bindSeg('segRep','repeat',true);
@@ -3177,7 +3237,7 @@ async function openReview(){
   if(!items.length) return;
   S.lesson = null;
   $('viewList').hidden = true; $('viewRead').hidden = true; $('viewLesson').hidden = false;
-  $('btnBack').hidden = false; $('player').hidden = true;
+  $('btnBack').hidden = false; syncBar(); $('player').hidden = true;
   $('title').firstChild.textContent = ru ? 'Повторение' : 'Review';
   $('subtitle').textContent = ru ? 'Вопросы из пройденных уроков' : 'Questions from the lessons you have passed';
   quizState = { items: items, idx: 0, score: 0, review: true };
@@ -3272,7 +3332,7 @@ async function openLesson(i){
   const L = LESSONS[i], t = (S.ui==='ru') ? L.ru : L.en;
   S.lesson = i;
   $('viewList').hidden = true; $('viewRead').hidden = true; $('viewLesson').hidden = false;
-  $('btnBack').hidden = false; $('player').hidden = true;
+  $('btnBack').hidden = false; syncBar(); $('player').hidden = true;
   $('title').firstChild.textContent = t[0];
   $('subtitle').textContent = t[1];
   $('viewLesson').innerHTML = '<div class="lesson">' + L.body() + '<div id="quizBox"></div></div>';
@@ -3927,6 +3987,8 @@ function duaPlay(it, btn){
 
 /* ================= wire ================= */
 $('btnBack').onclick = backToList;
+$('btnFontDn').onclick = () => stepArSize(-1);
+$('btnFontUp').onclick = () => stepArSize(1);
 $('btnSettings').onclick = settingsSheet;
 $('btnSources').onclick = sourcesSheet;
 $('scrim').onclick = closeSheet;
@@ -3980,11 +4042,13 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     '<div class="tabs"><button data-tab="quran" class="on" id="tabQ"></button><button data-tab="namaz" id="tabN"></button><button data-tab="dua" id="tabD"></button><button data-tab="lessons" id="tabL"></button></div>'+
     '<div id="paneQuran">'+
       '<div class="pseg" id="qSeg"><button data-q="suras" class="on"></button><button data-q="pages"></button><button data-q="bm"></button></div>'+
+      '<div id="hintSlot"></div>'+
       '<div class="search" id="qSearch"><input id="q" type="search" autocomplete="off"></div>'+
       '<div class="list" id="surahList"></div></div>'+
     '<div id="paneNamaz" hidden></div>'+
     '<div id="paneDua" hidden></div>'+
     '<div id="paneLessons" hidden></div>';
+  renderHintCard();
   $('tabQ').textContent = t('tabQuran');
   $('qSeg').children[0].textContent = t('suras');
   $('qSeg').children[1].textContent = t('pages');

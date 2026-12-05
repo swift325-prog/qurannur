@@ -326,6 +326,35 @@ console.log('ERRORS4f:', errors.length ? errors : 'none');
   w.eval('S.playing=false; paintPlay();');
   if(сел().length) errors.push('после остановки пауза осталась');
   console.log('ERRORS4g:', errors.length ? errors : 'none');
+
+// --- размер арабского: шаг из шапки, упоры, множитель для уроков
+{
+  const errors = [];
+  const ar = () => w.getComputedStyle(d.documentElement).getPropertyValue('--ar-size').trim();
+  const k  = () => +w.getComputedStyle(d.documentElement).getPropertyValue('--les-k');
+  w.eval('S.arSize = 34; applyVars();');
+  const k34 = k();
+  w.eval('stepArSize(1);');
+  if(ar() !== '36px') errors.push('шаг вверх дал ' + ar());
+  if(!(k() > k34)) errors.push('буквы в уроках не выросли вместе с Кораном');
+  w.eval('for(let i=0;i<40;i++) stepArSize(1);');
+  if(ar() !== '60px') errors.push('верхний упор не держит: ' + ar());
+  w.eval('for(let i=0;i<40;i++) stepArSize(-1);');
+  if(ar() !== '22px') errors.push('нижний упор не держит: ' + ar());
+  w.eval('S.arSize = 34; applyVars();');
+  console.log('ERRORS4h:', errors.length ? errors : 'none');
+}
+
+// --- карточка новичку и закладка в одно касание
+{
+  const errors = [];
+  if(!d.querySelector('#btnFontDn') || !d.querySelector('#btnFontUp')) errors.push('нет кнопок размера в шапке');
+  const bm = d.querySelector('.ayah > .ayah-top > button[data-act="bm"]');
+  if(!bm) errors.push('нет флажка закладки у аята');
+  const ключи = ['hintTitle','hintTabs','hintTap','hintSel','hintOk','juzWhat','bookmark','szNow','szMin','szMax'];
+  ключи.forEach(k => { if(!w.eval('t("'+k+'")') || w.eval('t("'+k+'")') === k) errors.push('нет перевода ' + k); });
+  console.log('ERRORS4i:', errors.length ? errors : 'none');
+}
 }
 console.log('ERRORS4e:', errors.length ? errors : 'none');
 console.log('ERRORS4d:', errors.length ? errors : 'none');
