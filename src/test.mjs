@@ -274,6 +274,25 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
     const many = pick(2, 0, 4, 1);
     out.push('через аяты: ' + JSON.stringify(many));
     w.getSelection().removeAllRanges();
+    // палец цепляет хвост предыдущего слова — оно не должно попасть в отрывок
+    {
+      const ws = ays[1].querySelectorAll('.w');
+      const texts = n => { const tw = d.createTreeWalker(n, 4); const a = []; let x; while(x = tw.nextNode()) a.push(x); return a; };
+      const t0 = texts(ws[0]).pop(), t2 = texts(ws[2])[0];
+      const rng = d.createRange();
+      rng.setStart(t0, Math.max(0, t0.length - 1));
+      rng.setEnd(t2, Math.min(2, t2.length));
+      const sel = w.getSelection(); sel.removeAllRanges(); sel.addRange(rng);
+      const got = w.eval('selWords()');
+      const before = sel.toString();
+      w.eval('snapSelection()');
+      const r2 = w.getSelection().getRangeAt(0);
+      const naСлове = n => r2.startContainer === n.parentNode || r2.startContainer === n;
+      out.push('хвост не цепляется: ' + (got && got.wFrom === 1) +
+               ' | начало на целом слове: ' + naСлове(ws[1]) +
+               ' | было букв: ' + before.trim().length);
+    }
+    w.getSelection().removeAllRanges();
     out.push('без выделения: ' + JSON.stringify(w.eval('selWords()')));
     d.getElementById('viewRead').hidden = wasHidden;
   }

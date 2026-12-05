@@ -1621,13 +1621,20 @@ function selWords(){
   if(!sel || sel.isCollapsed || !sel.rangeCount || !view || view.hidden) return null;
   const range = sel.getRangeAt(0);
   // Пересечение считаем сравнением границ, а не intersectsNode: так работает
-  // одинаково во всех браузерах и проверяется тестом.
+  // одинаково во всех браузерах и проверяется тестом. И слово засчитываем
+  // только если в выделение попала хотя бы одна настоящая буква: иначе
+  // зацепленный край соседнего слова или одна его огласовка тянут за собой
+  // всё слово, и спереди появляются лишние буквы.
   const hits = n => {
     const r = document.createRange();
     r.selectNodeContents(n);
     try{
-      return range.compareBoundaryPoints(Range.END_TO_START, r) < 0 &&
-             range.compareBoundaryPoints(Range.START_TO_END, r) > 0;
+      if(!(range.compareBoundaryPoints(Range.END_TO_START, r) < 0 &&
+           range.compareBoundaryPoints(Range.START_TO_END, r) > 0)) return false;
+      const c = range.cloneRange();
+      if(c.compareBoundaryPoints(Range.START_TO_START, r) < 0) c.setStart(r.startContainer, r.startOffset);
+      if(c.compareBoundaryPoints(Range.END_TO_END, r) > 0) c.setEnd(r.endContainer, r.endOffset);
+      return bareLetters(c.toString()).length > 0;
     }catch(e){ return false; }
   };
   const ws = [...view.querySelectorAll('.w')].filter(hits);
@@ -1638,6 +1645,44 @@ function selWords(){
   return { aFrom:+a1.dataset.i, wFrom:+ws[0].dataset.w,
            aTo:+a2.dataset.i,  wTo:+ws[ws.length-1].dataset.w };
 }
+
+// Буквы без огласовок и прочих значков: по ним решаем, попало ли в выделение
+// само слово или только его хвостик.
+function bareLetters(x){ return (x || '').replace(/[^\u0621-\u063A\u0641-\u064A\u0671]/g, ''); }
+
+// Выделение прилипает к целым словам: человек ведёт пальцем примерно, а видит
+// ровно то, что прозвучит. Делаем это, когда палец отпущен, чтобы не мешать
+// самому выделению.
+let snapping = false;
+function snapSelection(){
+  if(snapping) return;
+  const sel = window.getSelection();
+  const view = $('viewRead');
+  if(!sel || sel.isCollapsed || !sel.rangeCount || !view || view.hidden) return;
+  const range = sel.getRangeAt(0);
+  const ws = [...view.querySelectorAll('.w')].filter(n => {
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    try{
+      if(!(range.compareBoundaryPoints(Range.END_TO_START, r) < 0 &&
+           range.compareBoundaryPoints(Range.START_TO_END, r) > 0)) return false;
+      const c = range.cloneRange();
+      if(c.compareBoundaryPoints(Range.START_TO_START, r) < 0) c.setStart(r.startContainer, r.startOffset);
+      if(c.compareBoundaryPoints(Range.END_TO_END, r) > 0) c.setEnd(r.endContainer, r.endOffset);
+      return bareLetters(c.toString()).length > 0;
+    }catch(e){ return false; }
+  });
+  if(!ws.length) return;
+  const whole = document.createRange();
+  whole.setStartBefore(ws[0]);
+  whole.setEndAfter(ws[ws.length - 1]);
+  snapping = true;
+  sel.removeAllRanges();
+  sel.addRange(whole);
+  snapping = false;
+}
+document.addEventListener('mouseup', () => setTimeout(snapSelection, 0));
+document.addEventListener('touchend', () => setTimeout(snapSelection, 0));
 
 function hideSelBtn(){ if(selBtn){ selBtn.remove(); selBtn = null; } }
 
