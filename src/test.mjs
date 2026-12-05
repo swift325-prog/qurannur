@@ -234,6 +234,20 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
   console.log('уроков с выборкой:', probe.length, '| слова меняются в:', varies,
               '| плохие вопросы:', bad.length ? bad : 'нет');
 }
+
+// --- русские названия сур
+{
+  const SRU = w.eval('SRU');
+  const bad = [];
+  if(!SRU || SRU.length !== 114) bad.push('файл не загрузился');
+  else SRU.forEach((x, i) => { if(!x || !x[0] || !x[1] || /[A-Za-z]/.test(x[0])) bad.push(i+1); });
+  const rows = [...d.querySelectorAll('#surahList .srow')];
+  const first = rows.length ? rows[0].textContent : '';
+  console.log('русских названий:', SRU ? SRU.length : 0,
+              '| в списке первая:', first.replace(/\s+/g,' ').trim().slice(0, 48),
+              '| плохие:', bad.length ? bad.slice(0,5) : 'нет');
+}
+console.log('ERRORS4d:', errors.length ? errors : 'none');
 console.log('ERRORS4c:', errors.length ? errors : 'none');
 console.log('ERRORS4b:', errors.length ? errors : 'none');
 console.log('ERRORS4:', errors.length ? errors : 'none');

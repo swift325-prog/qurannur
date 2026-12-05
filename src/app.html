@@ -443,6 +443,19 @@ const RECITERS = {
   'Minshawy_Murattal_128kbps':  {ru:'Мухаммад аль-Миншави (муратталь)', en:'Mohamed Al-Minshawi (Murattal)'},
   'Saood_ash-Shuraym_128kbps':  {ru:'Сауд аш-Шурайм', en:'Saood Ash-Shuraym'}
 };
+// Названия сур. В списке стояло только латинское «Al-Ikhlas» — для русского
+// читателя это стена. Теперь для русского интерфейса берём «Аль-Ихляс»,
+// а рядом показываем, что название значит.
+let SRU = null;
+function sName(si){
+  const s = surahs[si];
+  if(S.ui === 'ar') return s[2];
+  if(S.ui === 'ru' && SRU && SRU[si]) return SRU[si][0];
+  return s[1];
+}
+function sMeaning(si){
+  return (S.ui === 'ru' && SRU && SRU[si]) ? SRU[si][1] : '';
+}
 function recName(k){ const r=RECITERS[k]; return (S.ui==='ru') ? r.ru : r.en; }
 const TJ = {
   madd_6:        {c:'#E03131', ar:'مدّ لازم',      ru:['Мадд лязим — 6 харакятов','Обязательное удлинение на 6 харакятов.'],                      en:['Madd Lazim — 6 counts','Obligatory lengthening of 6 counts.']},
@@ -1175,7 +1188,7 @@ function ayahRow(si, ai, sub){
   b.className = 'arow';
   b.innerHTML = '<span class="abadge"></span><span class="atexts"><b></b><span></span></span>';
   b.querySelector('.abadge').textContent = s[0] + ':' + (ai + 1);
-  b.querySelector('b').textContent = s[1];
+  b.querySelector('b').textContent = sName(s[0]-1);
   b.querySelector('.atexts span').textContent = sub || '';
   b.onclick = () => openSurah(si, ai);
   return b;
@@ -1203,7 +1216,7 @@ function renderPages(){
     b.className = 'arow';
     b.innerHTML = '<span class="abadge"></span><span class="atexts"><b></b><span></span></span>';
     b.querySelector('.abadge').textContent = (S.ui==='ar'?arNum(j):j);
-    b.querySelector('b').textContent = t('juz') + ' ' + j + ' \u00B7 ' + surahs[sn-1][1] + ' ' + sn + ':' + an;
+    b.querySelector('b').textContent = t('juz') + ' ' + j + ' \u00B7 ' + sName(sn-1) + ' ' + sn + ':' + an;
     b.querySelector('.atexts span').textContent = t('page') + ' ' + first + '\u2013' + last;
     b.onclick = () => openPage(first);
     frag.appendChild(b);
@@ -1237,7 +1250,7 @@ function continueCard(){
   b.className = 'cont';
   b.innerHTML = '<span class="clabel"></span><span class="cwhere"></span>';
   b.querySelector('.clabel').textContent = t('continue');
-  b.querySelector('.cwhere').textContent = s[1] + ' \u00B7 ' + t('ayah') + ' ' + (last.a + 1);
+  b.querySelector('.cwhere').textContent = sName(last.s) + ' \u00B7 ' + t('ayah') + ' ' + (last.a + 1);
   b.onclick = () => openSurah(last.s, last.a);
   return b;
 }
@@ -1256,7 +1269,10 @@ function renderList(filter){
   if(S.qSec === 'pages' && !(filter||'').trim()){ renderPages(); return; }
   const box = $('surahList'); box.innerHTML='';
   const f = (filter||'').trim().toLowerCase();
-  const items = surahs.filter(s => !f || String(s[0])===f || s[1].toLowerCase().includes(f) || s[2].includes(f));
+  const items = surahs.filter(s => { if(!f) return true;
+    const i = s[0]-1, ru = (SRU && SRU[i]) ? SRU[i] : ['',''];
+    return String(s[0])===f || s[1].toLowerCase().includes(f) || s[2].includes(f) ||
+           ru[0].toLowerCase().includes(f) || ru[1].toLowerCase().includes(f); });
   const hits = (f && fullLoaded) ? searchAyahs(filter.trim(), 60) : [];
   if(!items.length && !hits.length){ box.innerHTML = '<div class="empty">'+t('nothing')+'</div>'; return; }
   const frag = document.createDocumentFragment();
@@ -1264,9 +1280,10 @@ function renderList(filter){
   for(const s of items){
     const b = document.createElement('button'); b.className='srow';
     b.innerHTML = '<span class="num">'+s[0]+'</span>'+
-      '<span class="sname"><b></b><span>'+(s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+ayahWord(s[3])+'</span></span>'+
+      '<span class="sname"><b></b><span>'+(sMeaning(s[0]-1) ? esc(sMeaning(s[0]-1))+' · ' : '')+
+        (s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+ayahWord(s[3])+'</span></span>'+
       '<span class="sar"></span>';
-    b.querySelector('b').textContent = s[1];
+    b.querySelector('b').textContent = sName(s[0]-1);
     b.querySelector('.sar').textContent = s[2];
     const n = hzCount(s[0]-1);
     if(n){ const m = b.querySelector('.sname span');
@@ -1337,7 +1354,7 @@ function ayahNode(si, ai){
 }
 function surahHead(si){
   const s = surahs[si];
-  let h = '<div class="shead"><div class="t">'+s[1]+'</div><div class="m">'+
+  let h = '<div class="shead"><div class="t">'+sName(si)+'</div><div class="m">'+
           (s[4]==='m'?t('mecca'):t('medina'))+' · '+s[3]+' '+ayahWord(s[3])+'</div></div>';
   if(si!==0 && si!==8) h += '<div class="bism">'+bismHTML()+'</div>';
   return h;
@@ -1393,12 +1410,12 @@ function wireReader(box){
 
 function copyAyah(si, ai){
   const s = surahs[si];
-  const txt = ar[si][ai]+'\n\n'+((tr[si]&&tr[si][ai])||'')+'\n\n('+s[1]+' '+s[0]+':'+(ai+1)+')';
+  const txt = ar[si][ai]+'\n\n'+((tr[si]&&tr[si][ai])||'')+'\n\n('+sName(si)+' '+s[0]+':'+(ai+1)+')';
   navigator.clipboard.writeText(txt).then(()=>flash(t('copied'))).catch(()=>{});
 }
 function ayahSheet(si, ai){
   const row = (act, label, on) => '<button class="bigrow'+(on?' on':'')+'" data-a="'+act+'">'+label+'</button>';
-  openSheet('<h2>'+surahs[si][1]+' '+surahs[si][0]+':'+(ai+1)+'</h2>'+
+  openSheet('<h2>'+sName(si)+' '+surahs[si][0]+':'+(ai+1)+'</h2>'+
     row('copy', t('copyAyah')) +
     row('bm', isBm(si,ai) ? t('bmOff') : t('bmOn'), isBm(si,ai)) +
     row('hz', isHz(si,ai) ? t('hzOff') : t('hzOn'), isHz(si,ai)));
@@ -1517,7 +1534,7 @@ async function openSurah(si, ai){
   store.set('last',{s:si,a:S.ayah});
   store.set('where',{v:'read',s:si,a:S.ayah});
   const s = surahs[si];
-  $('title').firstChild.textContent = s[1];
+  $('title').firstChild.textContent = sName(si);
   $('subtitle').textContent = s[2]+' · '+s[3]+' '+ayahWord(s[3]) + pageSuffix(si, S.ayah);
   $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
   $('btnBack').hidden = false; $('player').hidden = false;
@@ -1635,13 +1652,13 @@ async function openPage(p){
   store.set('where', {v:'page', p:p});
   $('title').firstChild.textContent = t('page') + ' ' + (S.ui==='ar'?arNum(p):p);
   $('subtitle').textContent = t('juz') + ' ' + (S.ui==='ar'?arNum(juzOf(S.surah,S.ayah)):juzOf(S.surah,S.ayah)) +
-    ' · ' + surahs[S.surah][1];
+    ' · ' + sName(S.surah);
   $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
   $('btnBack').hidden = false; $('player').hidden = false;
   const box = $('viewRead');
   let html = '', prev = -1;
   for(const [si, ai] of list){
-    if(si !== prev){ if(ai === 0) html += surahHead(si); else html += '<div class="scont">'+surahs[si][1]+'</div>'; prev = si; }
+    if(si !== prev){ if(ai === 0) html += surahHead(si); else html += '<div class="scont">'+sName(si)+'</div>'; prev = si; }
     html += ayahNode(si, ai);
   }
   html += '<div class="pnav">'+
@@ -1902,7 +1919,7 @@ function paintPlay(){
 function updatePlayerInfo(){
   if(S.surah===null) return;
   const s = surahs[S.surah];
-  $('pTitle').textContent = s[1]+' · '+s[0]+':'+(S.ayah+1);
+  $('pTitle').textContent = sName(S.surah)+' · '+s[0]+':'+(S.ayah+1);
   $('pSub').textContent = recName(S.reciter);
   renderPChips();
 }
@@ -2775,7 +2792,7 @@ function renderLessons(){
                               :'Start with the shortest surahs — everything you have learned, and nothing more.')+'</div>';
     h += '<div class="lsur">'+BRIDGE.map(function(n){
       const sr = surahs[n-1];
-      return '<button data-sura="'+(n-1)+'">'+sr[1]+' · '+sr[3]+' '+ayahWord(sr[3])+'</button>';
+      return '<button data-sura="'+(n-1)+'">'+sName(n-1)+' · '+sr[3]+' '+ayahWord(sr[3])+'</button>';
     }).join('')+'</div></div>';
   }
 
@@ -3589,6 +3606,9 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     // Текст суры, перевод, таджвид и знаки остановки грузятся при её открытии,
     // а весь Коран целиком — только для поиска по тексту.
     surahs = await getJSON('surahs');
+    // Русские названия — 4,5 КБ, берём сразу: без них список на русском
+    // показывал бы латиницу, а это первое, что человек видит.
+    try{ SRU = await getJSON('surah-ru'); }catch(e){ SRU = null; }
     ar = new Array(surahs.length); tr = new Array(surahs.length);
     // Разметку страниц и общее по таджвиду берём чуть позже: к показу списка
     // они не нужны, но пригодятся, как только человек что-нибудь откроет.
@@ -3643,7 +3663,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     const s = surahs[last.s];
     const bar = document.createElement('button');
     bar.className='srow'; bar.style.borderColor='var(--accent)';
-    bar.innerHTML = '<span class="num">▸</span><span class="sname"><b>'+t('continue')+'</b><span>'+s[1]+' · '+s[0]+':'+(last.a+1)+'</span></span>';
+    bar.innerHTML = '<span class="num">▸</span><span class="sname"><b>'+t('continue')+'</b><span>'+sName(last.s)+' · '+s[0]+':'+(last.a+1)+'</span></span>';
     bar.onclick = ()=>openSurah(last.s, last.a);
     $('surahList').prepend(bar);
   }
