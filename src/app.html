@@ -112,7 +112,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* Своя подсветка выбранных слов. Родное выделение рисует сплошной
    прямоугольник выше букв и налезает на соседние слова: в арабской вязи с
    огласовками строки стоят плотно. Поэтому подсвечиваем сами слова. */
-.w.wsel{background:var(--accent-soft);border-radius:4px}
+/* Не фон, а подчёркивание. Прямоугольник фона неизбежно захватывает хвосты
+   соседних слов: в арабской вязи буквы выходят за свои рамки. Линия под
+   словом показывает выбор так же ясно и ничего не закрывает. */
+.w.wsel{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:9px}
 #viewRead ::selection{background:var(--accent-soft)}
 .pchips button{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
