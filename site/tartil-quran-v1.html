@@ -24,12 +24,12 @@
 <style>
 :root{
   --bg:#FBFAF6; --panel:#FFFFFF; --ink:#1B1A17; --muted:#7A766C; --line:#E7E3D8;
-  --accent:#0F5132; --accent-soft:#E8F1EC; --ayah-bg:#F3F8F5; --word-bg:#D6EFE0; --shadow:0 1px 2px rgba(20,18,12,.05),0 8px 24px rgba(20,18,12,.05);
+  --accent:#0F5132; --accent-soft:#E8F1EC; --ayah-bg:#F3F8F5; --word-bg:#D6EFE0;--sel-bg:#F3E2C0; --shadow:0 1px 2px rgba(20,18,12,.05),0 8px 24px rgba(20,18,12,.05);
   --ar-size:34px; --tr-size:18px;
 }
 html[data-theme="dark"]{
   --bg:#121210; --panel:#1A1A17; --ink:#EDEAE2; --muted:#9A958A; --line:#2A2A26;
-  --accent:#6FCF97; --accent-soft:#1E2C23; --ayah-bg:#171E1A; --word-bg:#274734; --shadow:none;
+  --accent:#6FCF97; --accent-soft:#1E2C23; --ayah-bg:#171E1A; --word-bg:#274734;--sel-bg:#4B3B20; --shadow:none;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink)}
@@ -87,7 +87,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     line-height:2.05;letter-spacing:0}
 .tj{/* only colour: keeps Arabic shaping intact */}
 .w{border-radius:6px;transition:background .1s linear}
-.w.wact{background:var(--word-bg)}
+
 .tjrow{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .tjrow:last-child{border-bottom:0}
 .tjdot{width:14px;height:14px;border-radius:4px;flex:none;margin-top:4px}
@@ -115,7 +115,12 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* Не фон, а подчёркивание. Прямоугольник фона неизбежно захватывает хвосты
    соседних слов: в арабской вязи буквы выходят за свои рамки. Линия под
    словом показывает выбор так же ясно и ничего не закрывает. */
-.w.wsel{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:9px}
+/* Выбранный отрывок и слово чтеца — заливкой, как было раньше: владелец
+       попросил вернуть привычный вид вместо линии под словом. Цвета разные,
+       чтобы внутри отрывка было видно, где идёт чтение; правило .wact стоит
+       после .wsel и потому перебивает его на звучащем слове. */
+    .w.wsel{background:var(--sel-bg)}
+    .w.wact{background:var(--word-bg)}
 /* В арабском тексте родное выделение не показываем: его прямоугольник
    высотой со всю строку задевает соседние слова и строку выше. Вместо
    него слова подчёркиваются прямо во время движения пальца. */
@@ -1720,11 +1725,29 @@ function wordAt(x, y){
   const el = document.elementFromPoint(x, y);
   return el && el.closest ? el.closest('.w') : null;
 }
+// Палец редко попадает точно в слово: между словами есть просветы, а в конце
+// строки — знак номера аята. Поэтому берём ближайшее слово в той же строке,
+// иначе ведение то начинается, то нет, и выделять отрывок тяжело.
+function nearestWord(el, x, y){
+  const ar = el.closest ? el.closest('.ar') : null;
+  if(!ar) return null;
+  let best = null, bd = 1e9;
+  ar.querySelectorAll('.w').forEach(n => {
+    const r = n.getBoundingClientRect();
+    if(!r.width) return;
+    const dy = y < r.top ? r.top - y : (y > r.bottom ? y - r.bottom : 0);
+    const dx = x < r.left ? r.left - x : (x > r.right ? x - r.right : 0);
+    const d = dy * 4 + dx;
+    if(d < bd){ bd = d; best = n; }
+  });
+  return bd <= 60 ? best : null;
+}
 document.addEventListener('pointerdown', e => {
   const v = $('viewRead');
   if(!v || v.hidden || !e.target.closest) return;
-  const w = e.target.closest('.w');
-  if(!w || !w.closest('.ar')) return;
+  if(e.target.closest('button') || e.target.closest('.sheet')) return;
+  const w = e.target.closest('.w') || nearestWord(e.target, e.clientX, e.clientY);
+  if(!w) return;
   dgFrom = w; dgOn = false; dgId = e.pointerId; dgX = e.clientX; dgY = e.clientY;
   dgAll = [...v.querySelectorAll('.w')];
 });
@@ -1746,6 +1769,7 @@ document.addEventListener('pointerup', e => {
   const вели = dgOn;
   dgFrom = null; dgOn = false; dgId = null;
   if(вели) showSelBtn();
+  else if(SELP && SELP.length) clearSel();
 });
 document.addEventListener('pointercancel', () => { dgFrom = null; dgOn = false; dgId = null; });
 // Нажатие мимо выделения и мимо кнопки — снимаем выбор
