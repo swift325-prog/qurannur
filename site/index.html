@@ -102,8 +102,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .player-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
 .pbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
-.pchips{max-width:760px;margin:0 auto;display:flex;gap:8px;justify-content:flex-start;padding:0 14px 11px;flex-wrap:wrap}
-.pchips button{font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+/* Один ряд с кнопками: так полоса ниже и меньше закрывает текст Корана.
+   Если не помещается, подписи прокручиваются вбок, а не переносятся. */
+.pchips{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;padding:2px 0}
+.pchips::-webkit-scrollbar{display:none}
+.pchips button{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .pbtn:hover{background:var(--accent-soft)}
 .pbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -111,6 +114,17 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pbtn.main:hover{opacity:.9;background:var(--accent)}
 .pinfo{flex:1;min-width:0;padding:0 6px}
+@media (max-width:560px){.pinfo{display:none}}
+/* На телефоне всё должно уместиться целиком, иначе третья подпись
+   обрезается и человек её просто не находит. */
+@media (max-width:480px){
+  .player-in{gap:4px;padding:8px 8px}
+  .pbtn{width:38px;height:38px;border-radius:12px}
+  .pbtn.main{width:42px;height:42px}
+  .pbtn svg{width:19px;height:19px}
+  .pchips{gap:5px}
+  .pchips button{font-size:12px;padding:5px 7px}
+}
 .pinfo b{display:block;font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pinfo span{font-size:12px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);text-align:center;padding:0 14px 8px}
@@ -406,7 +420,8 @@ html[data-theme="dark"] .opts button.no{background:#3A2222;border-color:#E03131}
   <button class="pbtn main" id="pPlay" aria-label="play"><svg viewBox="0 0 24 24" id="pIcon"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>
   <button class="pbtn" id="pNext" aria-label="next"><svg viewBox="0 0 24 24"><path d="M19 5v14M16 12L8 6v12z" fill="currentColor" stroke="none"/></svg></button>
   <div class="pinfo"><b id="pTitle">—</b><span id="pSub">—</span></div>
-</div><div class="pchips" id="pChips"></div><div class="hint buf" id="bufHint" hidden></div><div class="hint" id="pHint" hidden></div></div>
+  <div class="pchips" id="pChips"></div>
+</div><div class="hint buf" id="bufHint" hidden></div><div class="hint" id="pHint" hidden></div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-head" id="sheetHead"><div class="grip"></div><div class="sheet-bar"><h2 id="sheetTitle"></h2><button class="xbtn" id="sheetClose" aria-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="sheet-body" id="sheetBody"></div></div>
