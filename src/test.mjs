@@ -306,6 +306,27 @@ try {
               '| свои обработчики ведения:', typeof w.eval('wordAt') === 'function');
 }
 console.log('ERRORS4f:', errors.length ? errors : 'none');
+
+// --- кнопка у аята: пауза, пока этот аят звучит
+{
+  const errors = [];
+  const сел = () => [...d.querySelectorAll('.ayah > .ayah-top > button[data-act="play"]')]
+                      .filter(b => b.getAttribute('aria-label') === 'pause');
+  w.eval('S.surah=1; S.ayah=2; S.playing=true; paintPlay();');
+  let п = сел();
+  if(п.length !== 1) errors.push('пауз должно быть ровно одна, а их ' + п.length);
+  else {
+    if(+п[0].closest('.ayah').dataset.i !== 2) errors.push('пауза не у того аята');
+    if(!п[0].classList.contains('on')) errors.push('кнопка паузы не подсвечена');
+    if(!п[0].querySelector('svg').innerHTML.includes('h3v14')) errors.push('значок не сменился на паузу');
+  }
+  w.eval('S.ayah=3; updatePlayerInfo();');
+  п = сел();
+  if(п.length !== 1 || +п[0].closest('.ayah').dataset.i !== 3) errors.push('пауза не переехала на следующий аят');
+  w.eval('S.playing=false; paintPlay();');
+  if(сел().length) errors.push('после остановки пауза осталась');
+  console.log('ERRORS4g:', errors.length ? errors : 'none');
+}
 console.log('ERRORS4e:', errors.length ? errors : 'none');
 console.log('ERRORS4d:', errors.length ? errors : 'none');
 console.log('ERRORS4c:', errors.length ? errors : 'none');

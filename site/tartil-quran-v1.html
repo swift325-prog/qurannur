@@ -1388,7 +1388,8 @@ function ayahNode(si, ai){
   const s = surahs[si], meta = TRANSLATIONS[S.tr];
   return '<div class="ayah" id="a'+si+'_'+ai+'" data-s="'+si+'" data-i="'+ai+'">'+
     '<div class="ayah-top"><span class="badge">'+(S.ui==='ar' ? arNum(s[0])+':'+arNum(ai+1) : s[0]+':'+(ai+1))+'</span><span class="sp"></span>'+
-    '<button class="mini" data-act="play" aria-label="play"><svg viewBox="0 0 24 24"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>'+
+    (()=>{ const on = S.playing && si === S.surah && ai === S.ayah;
+      return '<button class="mini'+(on?' on':'')+'" data-act="play" aria-label="'+(on?'pause':'play')+'"><svg viewBox="0 0 24 24">'+(on?IC_PAUSE:IC_PLAY)+'</svg></button>'; })()+
     '<button class="mini'+((isBm(si,ai)||isHz(si,ai))?' on':'')+'" data-act="more" aria-label="'+t('more')+'"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg></button>'+
     '</div><div class="ar"></div>'+
     (S.showTr?'<div class="tr'+(meta.rtl?' rtl':'')+'"></div>':'')+'</div>';
@@ -1433,7 +1434,10 @@ function wireReader(box){
     if(tjEl){ ruleSheet(tjEl.dataset.rule); return; }
     const b = e.target.closest('button[data-act]'); if(!b || !ayEl) return;
     const si = +ayEl.dataset.s, i = +ayEl.dataset.i;
-    if(b.dataset.act==='play'){ S.surah = si; S.ayah = i; play(true); }
+    if(b.dataset.act==='play'){
+      if(S.playing && si === S.surah && i === S.ayah){ toggle(); return; }
+      S.surah = si; S.ayah = i; play(true);
+    }
     else if(b.dataset.act==='more'){ ayahSheet(si, i); }
     else if(b.dataset.act==='bm'){
       const on = toggleBm(si, i);
@@ -2216,13 +2220,28 @@ function step(d){
     $('subtitle').textContent = s2[2]+' · '+s2[3]+' '+ayahWord(s2[3])+pageSuffix(S.surah, S.ayah); }
   if(S.playing) play(false);
 }
+const IC_PLAY = '<path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/>';
+const IC_PAUSE = '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>';
 function paintPlay(){
-  $('pIcon').innerHTML = S.playing
-    ? '<path d="M8 5h3v14H8zM13 5h3v14h-3z" fill="currentColor" stroke="none"/>'
-    : '<path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/>';
+  $('pIcon').innerHTML = S.playing ? IC_PAUSE : IC_PLAY;
+  paintAyahPlay();
+}
+/* Кнопка у аята показывает то же, что и кнопка внизу: пока этот аят звучит —
+   пауза, в остальное время — плей. Иначе человек нажимает здесь, а остановить
+   может только внизу экрана, и ещё надо понять, какой аят сейчас читается. */
+function paintAyahPlay(){
+  document.querySelectorAll('.ayah > .ayah-top > button[data-act="play"]').forEach(b => {
+    const n = b.closest('.ayah');
+    const on = S.playing && +n.dataset.s === S.surah && +n.dataset.i === S.ayah;
+    const svg = b.querySelector('svg');
+    if(svg) svg.innerHTML = on ? IC_PAUSE : IC_PLAY;
+    b.setAttribute('aria-label', on ? 'pause' : 'play');
+    b.classList.toggle('on', on);
+  });
 }
 function updatePlayerInfo(){
   if(S.surah===null) return;
+  paintAyahPlay();
   const s = surahs[S.surah];
   $('pTitle').textContent = sName(S.surah)+' · '+s[0]+':'+(S.ayah+1);
   $('pSub').textContent = recName(S.reciter);
