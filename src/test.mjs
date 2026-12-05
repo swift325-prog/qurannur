@@ -247,6 +247,15 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
               '| в списке первая:', first.replace(/\s+/g,' ').trim().slice(0, 48),
               '| плохие:', bad.length ? bad.slice(0,5) : 'нет');
 }
+
+// --- полоса проигрывателя: скорость, повтор, отрывок
+{
+  const chips = [...d.querySelectorAll('#pChips button')].map(b => b.id + '=' + b.textContent.trim());
+  const left = s => { const e = d.querySelector(s); return e ? Math.round(e.getBoundingClientRect().left) : -1; };
+  console.log('кнопки полосы:', chips.join(' | '),
+              '| ровно по левому краю:', left('#pPrev') === left('#chSpeed'));
+}
+console.log('ERRORS4e:', errors.length ? errors : 'none');
 console.log('ERRORS4d:', errors.length ? errors : 'none');
 console.log('ERRORS4c:', errors.length ? errors : 'none');
 console.log('ERRORS4b:', errors.length ? errors : 'none');

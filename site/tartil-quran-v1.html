@@ -100,14 +100,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 /* player */
 .player{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);background:color-mix(in srgb,var(--panel) 94%,transparent);
   backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.player-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px 12px}
-.pbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
-.pchips{max-width:760px;margin:0 auto;display:flex;gap:8px;justify-content:center;padding:0 12px 10px;flex-wrap:wrap}
+.player-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 14px}
+.pbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:0 0 auto;border:1px solid var(--line)}
+.pchips{max-width:760px;margin:0 auto;display:flex;gap:8px;justify-content:flex-start;padding:0 14px 11px;flex-wrap:wrap}
 .pchips button{font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .pbtn:hover{background:var(--accent-soft)}
 .pbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.pbtn.main{background:var(--accent);color:#fff;width:48px;height:48px}
+.pbtn.main{background:var(--accent);color:#fff;width:48px;height:48px;border-color:var(--accent)}
 html[data-theme="dark"] .pbtn.main{color:#10281b}
 .pbtn.main:hover{opacity:.9;background:var(--accent)}
 .pinfo{flex:1;min-width:0;padding:0 6px}
@@ -602,6 +602,7 @@ const I18N = {
       showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
       auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Сразу читать следующий аят',
       speed:'Скорость чтения',speedShort:'Скорость',spSlow:'Медленно',spNormal:'Обычная',spFast:'Быстрее',spVerySlow:'Очень медленно',repShort:'Повтор',hzOn:'Заучивание',hzExit:'Выйти',howListen:'Как слушать',speedWhy:'Чтец читает медленнее, слова звучат отчётливее. Полезно, пока не успеваешь за чтением.',repWhy:'Каждый аят прозвучит несколько раз подряд.',
+      fragment:'Отрывок',fragAll:'весь текст',fragPlay:'Слушать отрывок',fragOff:'Сбросить',fragLoop:'Повторять по кругу',fragWhy:'Чтение пойдёт только по выбранным аятам и на последнем остановится. Удобно разбирать один отрывок, не переслушивая всю суру.',fragBad:'Проверьте номера аятов',
       repeat:'Повторять каждый аят',times:'раз',off:'нет',continue:'Продолжить',copy:'Скопировать',copied:'Скопировано',tajweed:'Раскрашивать буквы по правилам чтения',wordSync:'Подсвечивать слово, которое читают',legend:'Что значит каждый цвет',
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
@@ -728,6 +729,7 @@ const I18N = {
       showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
       auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Go straight to the next ayah',
       speed:'Recitation speed',speedShort:'Speed',spSlow:'Slow',spNormal:'Normal',spFast:'Faster',spVerySlow:'Very slow',repShort:'Repeat',hzOn:'Memorising',hzExit:'Exit',howListen:'How to listen',speedWhy:'The reciter goes slower and the words come out clearer. Useful while you cannot keep up.',repWhy:'Each ayah will be recited several times in a row.',
+      fragment:'Passage',fragAll:'whole surah',fragPlay:'Play the passage',fragOff:'Clear',fragLoop:'Loop it',fragWhy:'Recitation runs through the chosen ayahs only and stops at the last one. Handy for working on one passage without replaying the whole surah.',fragBad:'Check the ayah numbers',
       repeat:'Repeat each ayah',times:'times',off:'off',continue:'Continue',copy:'Copy',copied:'Copied',tajweed:'Colour the letters by reading rules',wordSync:'Highlight the word being recited',legend:'What the colours mean',
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
@@ -854,6 +856,7 @@ const I18N = {
       showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
       auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
       speed:'سرعة التلاوة',speedShort:'السرعة',spSlow:'بطيئة',spNormal:'عادية',spFast:'أسرع',spVerySlow:'بطيئة جدا',repShort:'تكرار',hzOn:'الحفظ',hzExit:'إنهاء',howListen:'طريقة الاستماع',speedWhy:'يتلو القارئ ببطء فتتضح الكلمات. مفيد لمن لا يستطيع اللحاق بعد.',repWhy:'تتكرر كل آية عدة مرات متتالية.',
+      fragment:'مقطع',fragAll:'السورة كاملة',fragPlay:'تشغيل المقطع',fragOff:'إلغاء',fragLoop:'تكراره',fragWhy:'تمضي التلاوة في الآيات المختارة فقط وتقف عند آخرها.',fragBad:'تحقق من أرقام الآيات',
       repeat:'تكرار كل آية',times:'مرات',off:'لا',continue:'متابعة',copy:'نسخ',copied:'تم النسخ',tajweed:'أحكام التجويد بالألوان',wordSync:'إبراز الكلمة أثناء التلاوة',legend:'دلالة الألوان',
       srcTitle:'المصادر والحقوق',nothing:'لا نتائج',loading:'جار التحميل…',noAudio:'الصوت غير متاح في هذه المعاينة.',
       audioErr:'تعذر تحميل الصوت.'}
@@ -1531,6 +1534,7 @@ function renderHzStatus(){
 
 async function openSurah(si, ai){
   S.page = null;
+  RNG = null;                 // отрывок привязан к одной суре
   S.surah = si; S.ayah = ai||0;
   store.set('last',{s:si,a:S.ayah});
   store.set('where',{v:'read',s:si,a:S.ayah});
@@ -1581,22 +1585,61 @@ function fitPlayerSpace(){
   document.body.style.paddingBottom = h ? h + 'px' : '';
 }
 window.addEventListener('resize', fitPlayerSpace);
+// Отрывок: человек выбирает «с аята по аят» и слушает только их. От режима
+// заучивания отличается тем, что ничего не прячется и аяты не повторяются —
+// это просто прослушивание куска, а не тренировка.
+let RNG = null;
+function fragSheet(){
+  const n = ar[S.surah] ? ar[S.surah].length : 1, ru = S.ui==='ru';
+  const from = RNG ? RNG.from + 1 : S.ayah + 1;
+  const to   = RNG ? RNG.to + 1   : Math.min(n, S.ayah + 5);
+  openSheet('<h2>'+t('fragment')+'</h2>'+
+    '<div class="fld"><div class="prow2">'+
+      '<label>'+t('hzFrom')+'<input id="fgFrom" type="number" min="1" max="'+n+'" value="'+from+'"></label>'+
+      '<label>'+t('hzTo')+'<input id="fgTo" type="number" min="1" max="'+n+'" value="'+to+'"></label></div></div>'+
+    '<div class="fld row2"><label style="margin:0">'+t('fragLoop')+'</label>'+
+      '<div class="sw'+(RNG && RNG.loop?' on':'')+'" id="swLoop"></div></div>'+
+    '<div class="hint">'+t('fragWhy')+'</div>'+
+    '<button class="bigbtn" id="fgPlay">'+t('fragPlay')+'</button>'+
+    (RNG ? '<button class="plink" id="fgOff">'+t('fragOff')+'</button>' : ''));
+  let loop = !!(RNG && RNG.loop);
+  $('swLoop').onclick = () => { loop = !loop; $('swLoop').classList.toggle('on', loop); };
+  $('fgPlay').onclick = () => {
+    let a = parseInt($('fgFrom').value, 10) - 1, b = parseInt($('fgTo').value, 10) - 1;
+    if(isNaN(a) || isNaN(b)){ flash(t('fragBad')); return; }
+    a = Math.max(0, Math.min(n-1, a)); b = Math.max(0, Math.min(n-1, b));
+    if(b < a){ const x = a; a = b; b = x; }
+    RNG = { from: a, to: b, loop: loop };
+    closeSheet();
+    if(HZ) HZ = null;
+    S.ayah = a;
+    renderPChips();
+    play(true);
+  };
+  const off = $('fgOff');
+  if(off) off.onclick = () => { RNG = null; closeSheet(); renderPChips(); };
+}
 function renderPChips(){
   const box = $('pChips');
   if(!box) return;
-  let h = '<button id="chSpeed"'+(S.speed!==1?' class="hot"':'')+'>'+
-          t('speedShort')+': '+speedName(S.speed).toLowerCase()+'</button>';
+  // Когда настройка не тронута, пишем только название — так полоса короче и
+  // сразу видно, что включено: подписанные значения остаются лишь у активных.
+  let h = '<button id="chSpeed"'+(S.speed!==1?' class="hot"':'')+'>'+t('speedShort')+
+          (S.speed!==1 ? ': '+speedName(S.speed).toLowerCase() : '')+'</button>';
   if(HZ){
     h += '<button id="chHz" class="hot">'+t('hzOn')+' · '+t('hzExit')+'</button>';
   } else {
-    h += '<button id="chRep"'+(S.repeat>1?' class="hot"':'')+'>'+t('repShort')+': '+
-         (S.repeat>1 ? S.repeat+' '+t('times') : t('off'))+'</button>';
+    h += '<button id="chRep"'+(S.repeat>1?' class="hot"':'')+'>'+t('repShort')+
+         (S.repeat>1 ? ': '+S.repeat+' '+t('times') : '')+'</button>';
+    h += '<button id="chFrag"'+(RNG?' class="hot"':'')+'>'+t('fragment')+
+         (RNG ? ': '+(RNG.from+1)+'–'+(RNG.to+1) : '')+'</button>';
   }
   box.innerHTML = h;
   requestAnimationFrame(fitPlayerSpace);
   const cs = $('chSpeed'); if(cs) cs.onclick = listenSheet;
   const cr = $('chRep');   if(cr) cr.onclick = listenSheet;
   const ch = $('chHz');    if(ch) ch.onclick = hzStop;
+  const cf = $('chFrag');  if(cf) cf.onclick = fragSheet;
 }
 function listenSheet(){
   const seg = (id, items, cur) => '<div class="seg" id="'+id+'">'+items.map(([v,l]) =>
@@ -1678,6 +1721,7 @@ async function openPage(p){
 function backToList(){
   stop();
   if(HZ){ HZ = null; }
+  RNG = null;
   store.set('where', null);
   requestAnimationFrame(fitPlayerSpace);
   if(S.lesson !== null){
@@ -1814,6 +1858,11 @@ function play(fromTap){
           renderHzStatus(); startSrc(); highlight(true); updatePlayerInfo(); return;
         }
         S.playing=false; paintPlay(); stopSync(); flash(t('hzDone')); HZ = null; applyHzHide(); renderHzStatus(); return;
+      }
+      if(RNG){
+        if(S.ayah < RNG.to){ S.ayah++; repeatLeft = S.repeat; startSrc(); highlight(true); updatePlayerInfo(); return; }
+        if(RNG.loop){ S.ayah = RNG.from; repeatLeft = S.repeat; startSrc(); highlight(true); updatePlayerInfo(); return; }
+        S.playing = false; paintPlay(); stopSync(); return;
       }
       if(S.autoplay && S.ayah < ar[S.surah].length-1){ S.ayah++; repeatLeft=S.repeat; startSrc(); highlight(true); updatePlayerInfo(); store.set('last',{s:S.surah,a:S.ayah}); }
       else { S.playing=false; paintPlay(); stopSync(); }
