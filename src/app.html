@@ -102,6 +102,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .player-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:6px;padding:10px 12px}
 .pbtn{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.pchips{max-width:760px;margin:0 auto;display:flex;gap:8px;justify-content:center;padding:0 12px 10px;flex-wrap:wrap}
+.pchips button{font-size:13px;padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .pbtn:hover{background:var(--accent-soft)}
 .pbtn svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .pbtn.main{background:var(--accent);color:#fff;width:48px;height:48px}
@@ -247,9 +250,9 @@ html[data-theme="dark"] .prow.on{color:#7fd1a6}
 .prow.nx .ptime{font-weight:600}
 .psmall .pname,.psmall .ptime{font-size:14px;color:var(--muted)}
 .pnote{max-width:760px;margin:10px auto;padding:0 18px;font-size:13px;line-height:1.5;color:var(--muted)}
-.pbtn{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:15px}
-html[data-theme="dark"] .pbtn{color:#10281b}
-.pbtn:disabled{opacity:.6}
+.bigbtn{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:0;background:var(--accent);color:#fff;font-size:15px}
+html[data-theme="dark"] .bigbtn{color:#10281b}
+.bigbtn:disabled{opacity:.6}
 .plink{display:inline-block;margin:10px 14px 0 0;padding:0;border:0;background:none;color:var(--accent);font-size:14px}
 html[data-theme="dark"] .plink{color:#7fd1a6}
 .prow2{display:flex;gap:10px;margin-top:10px}
@@ -403,7 +406,7 @@ html[data-theme="dark"] .opts button.no{background:#3A2222;border-color:#E03131}
   <button class="pbtn main" id="pPlay" aria-label="play"><svg viewBox="0 0 24 24" id="pIcon"><path d="M8 5l12 7-12 7z" fill="currentColor" stroke="none"/></svg></button>
   <button class="pbtn" id="pNext" aria-label="next"><svg viewBox="0 0 24 24"><path d="M19 5v14M16 12L8 6v12z" fill="currentColor" stroke="none"/></svg></button>
   <div class="pinfo"><b id="pTitle">—</b><span id="pSub">—</span></div>
-</div><div class="hint buf" id="bufHint" hidden></div><div class="hint" id="pHint" hidden></div></div>
+</div><div class="pchips" id="pChips"></div><div class="hint buf" id="bufHint" hidden></div><div class="hint" id="pHint" hidden></div></div>
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="sheet-head" id="sheetHead"><div class="grip"></div><div class="sheet-bar"><h2 id="sheetTitle"></h2><button class="xbtn" id="sheetClose" aria-label="close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div><div class="sheet-body" id="sheetBody"></div></div>
@@ -584,6 +587,7 @@ const I18N = {
       ayahs:'аятов',mecca:'Мекканская',medina:'Мединская',uiLang:'Язык интерфейса',translation:'Перевод',
       showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
       auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Сразу читать следующий аят',
+      speed:'Скорость чтения',speedShort:'Скорость',spSlow:'Медленно',spNormal:'Обычная',spFast:'Быстрее',spVerySlow:'Очень медленно',repShort:'Повтор',hzOn:'Заучивание',hzExit:'Выйти',howListen:'Как слушать',speedWhy:'Чтец читает медленнее, слова звучат отчётливее. Полезно, пока не успеваешь за чтением.',repWhy:'Каждый аят прозвучит несколько раз подряд.',
       repeat:'Повторять каждый аят',times:'раз',off:'нет',continue:'Продолжить',copy:'Скопировать',copied:'Скопировано',tajweed:'Раскрашивать буквы по правилам чтения',wordSync:'Подсвечивать слово, которое читают',legend:'Что значит каждый цвет',
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
@@ -709,6 +713,7 @@ const I18N = {
       ayahs:'ayahs',mecca:'Meccan',medina:'Medinan',uiLang:'Interface language',translation:'Translation',
       showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
       auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Go straight to the next ayah',
+      speed:'Recitation speed',speedShort:'Speed',spSlow:'Slow',spNormal:'Normal',spFast:'Faster',spVerySlow:'Very slow',repShort:'Repeat',hzOn:'Memorising',hzExit:'Exit',howListen:'How to listen',speedWhy:'The reciter goes slower and the words come out clearer. Useful while you cannot keep up.',repWhy:'Each ayah will be recited several times in a row.',
       repeat:'Repeat each ayah',times:'times',off:'off',continue:'Continue',copy:'Copy',copied:'Copied',tajweed:'Colour the letters by reading rules',wordSync:'Highlight the word being recited',legend:'What the colours mean',
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
@@ -834,6 +839,7 @@ const I18N = {
       ayahs:'آية',mecca:'مكية',medina:'مدنية',uiLang:'لغة الواجهة',translation:'الترجمة',
       showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
       auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
+      speed:'سرعة التلاوة',speedShort:'السرعة',spSlow:'بطيئة',spNormal:'عادية',spFast:'أسرع',spVerySlow:'بطيئة جدا',repShort:'تكرار',hzOn:'الحفظ',hzExit:'إنهاء',howListen:'طريقة الاستماع',speedWhy:'يتلو القارئ ببطء فتتضح الكلمات. مفيد لمن لا يستطيع اللحاق بعد.',repWhy:'تتكرر كل آية عدة مرات متتالية.',
       repeat:'تكرار كل آية',times:'مرات',off:'لا',continue:'متابعة',copy:'نسخ',copied:'تم النسخ',tajweed:'أحكام التجويد بالألوان',wordSync:'إبراز الكلمة أثناء التلاوة',legend:'دلالة الألوان',
       srcTitle:'المصادر والحقوق',nothing:'لا نتائج',loading:'جار التحميل…',noAudio:'الصوت غير متاح في هذه المعاينة.',
       audioErr:'تعذر تحميل الصوت.'}
@@ -852,6 +858,7 @@ const S = {
   autoplay: store.get('autoplay',true),
   tajweed: store.get('tajweed',true),
   repeat: store.get('repeat',1),
+  speed: store.get('speed',1),
   prMethod: store.get('prMethod','mwl'),
   prMadhab: store.get('prMadhab','standard'),
   prHighLat: store.get('prHighLat','angle'),
@@ -1451,7 +1458,7 @@ function hzSheet(){
     '<div class="fld"><label>'+t('hzHide')+'</label>'+
       seg('hzHide', [['no',t('hzHideNo')],['first',t('hzHideFirst')],['all',t('hzHideAll')]], hide)+
       '<p class="fhint">'+t('hzHint')+'</p></div>'+
-    '<button class="pbtn" id="hzStart">'+t('hzStart')+'</button>');
+    '<button class="bigbtn" id="hzStart">'+t('hzStart')+'</button>');
   const bind = (id, set) => { const el = $(id); if(!el) return;
     el.onclick = e => { const b = e.target.closest('button[data-v]'); if(!b) return;
       el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); set(b.dataset.v); }; };
@@ -1487,6 +1494,7 @@ function applyHzHide(){
   v.classList.add(HZ.hide === 'all' ? 'hzhide' : 'hzfirst');
 }
 function renderHzStatus(){
+  renderPChips();
   let bar = $('hzStatus');
   if(!HZ){ if(bar) bar.remove(); return; }
   if(!bar){
@@ -1507,11 +1515,13 @@ async function openSurah(si, ai){
   S.page = null;
   S.surah = si; S.ayah = ai||0;
   store.set('last',{s:si,a:S.ayah});
+  store.set('where',{v:'read',s:si,a:S.ayah});
   const s = surahs[si];
   $('title').firstChild.textContent = s[1];
   $('subtitle').textContent = s[2]+' · '+s[3]+' '+ayahWord(s[3]) + pageSuffix(si, S.ayah);
   $('viewList').hidden = true; $('viewRead').hidden = false; $('viewLesson').hidden = true;
   $('btnBack').hidden = false; $('player').hidden = false;
+  renderPChips();
   const box = $('viewRead');
   // Ждём суру всегда, а не только когда нет текста: после поиска текст уже
   // в памяти, но таджвид и знаки остановки для этой суры ещё не скачаны.
@@ -1537,6 +1547,70 @@ async function openSurah(si, ai){
   if(ai) setTimeout(()=>highlight(true), 50);
 }
 
+// Полоса под кнопками проигрывателя. Нужна, чтобы человек видел, что сейчас
+// включено, и мог это поменять, не ища настройки: раньше повтор аята выглядел
+// как поломка, потому что нигде не было написано, что он включён.
+const SPEEDS = [[0.5,'spVerySlow'],[0.75,'spSlow'],[1,'spNormal'],[1.25,'spFast']];
+function speedName(v){
+  const f = SPEEDS.find(x => x[0] === v);
+  return t(f ? f[1] : 'spNormal');
+}
+// Проигрыватель прибит к низу экрана и теперь выше, чем был. Освобождаем под
+// него место, иначе последний аят оказывается под полосой кнопок.
+function fitPlayerSpace(){
+  const pl = $('player');
+  const h = (pl && !pl.hidden) ? pl.getBoundingClientRect().height + 16 : 0;
+  document.body.style.paddingBottom = h ? h + 'px' : '';
+}
+window.addEventListener('resize', fitPlayerSpace);
+function renderPChips(){
+  const box = $('pChips');
+  if(!box) return;
+  let h = '<button id="chSpeed"'+(S.speed!==1?' class="hot"':'')+'>'+
+          t('speedShort')+': '+speedName(S.speed).toLowerCase()+'</button>';
+  if(HZ){
+    h += '<button id="chHz" class="hot">'+t('hzOn')+' · '+t('hzExit')+'</button>';
+  } else {
+    h += '<button id="chRep"'+(S.repeat>1?' class="hot"':'')+'>'+t('repShort')+': '+
+         (S.repeat>1 ? S.repeat+' '+t('times') : t('off'))+'</button>';
+  }
+  box.innerHTML = h;
+  requestAnimationFrame(fitPlayerSpace);
+  const cs = $('chSpeed'); if(cs) cs.onclick = listenSheet;
+  const cr = $('chRep');   if(cr) cr.onclick = listenSheet;
+  const ch = $('chHz');    if(ch) ch.onclick = hzStop;
+}
+function listenSheet(){
+  const seg = (id, items, cur) => '<div class="seg" id="'+id+'">'+items.map(([v,l]) =>
+    '<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+l+'</button>').join('')+'</div>';
+  openSheet('<h2>'+t('howListen')+'</h2>'+
+    '<div class="fld"><label>'+t('speed')+'</label>'+
+      seg('segSpeed', SPEEDS.map(x => [x[0], t(x[1])]), S.speed)+
+      '<div class="hint">'+t('speedWhy')+'</div></div>'+
+    '<div class="fld"><label>'+t('repeat')+'</label>'+
+      seg('segRep2', [[1,t('off')],[2,'2 '+t('times')],[3,'3 '+t('times')],[5,'5 '+t('times')]], S.repeat)+
+      '<div class="hint">'+t('repWhy')+'</div></div>');
+  $('segSpeed').onclick = e => {
+    const b = e.target.closest('button[data-v]'); if(!b) return;
+    S.speed = parseFloat(b.dataset.v); store.set('speed', S.speed);
+    if(audio) audio.playbackRate = S.speed;
+    [...$('segSpeed').children].forEach(x => x.classList.toggle('on', x === b));
+    renderPChips();
+  };
+  $('segRep2').onclick = e => {
+    const b = e.target.closest('button[data-v]'); if(!b) return;
+    S.repeat = parseInt(b.dataset.v, 10); store.set('repeat', S.repeat);
+    if(!HZ) repeatLeft = S.repeat;
+    [...$('segRep2').children].forEach(x => x.classList.toggle('on', x === b));
+    renderPChips();
+  };
+}
+function scrollToAyah(si, ai){
+  const n = $('a'+si+'_'+ai);
+  if(!n) return;
+  const y = n.getBoundingClientRect().top + window.scrollY - 70;
+  window.scrollTo(0, Math.max(0, y));
+}
 function pageBreak(p){
   return '<div class="pbreak"><span>'+t('page')+' '+(S.ui==='ar'?arNum(p):p)+'</span></div>';
 }
@@ -1558,6 +1632,7 @@ async function openPage(p){
   if(S.page !== p && S.page !== null) return;
   S.surah = list[0][0]; S.ayah = list[0][1];
   store.set('last', {s:S.surah, a:S.ayah}); store.set('page', p);
+  store.set('where', {v:'page', p:p});
   $('title').firstChild.textContent = t('page') + ' ' + (S.ui==='ar'?arNum(p):p);
   $('subtitle').textContent = t('juz') + ' ' + (S.ui==='ar'?arNum(juzOf(S.surah,S.ayah)):juzOf(S.surah,S.ayah)) +
     ' · ' + surahs[S.surah][1];
@@ -1585,6 +1660,8 @@ async function openPage(p){
 function backToList(){
   stop();
   if(HZ){ HZ = null; }
+  store.set('where', null);
+  requestAnimationFrame(fitPlayerSpace);
   if(S.lesson !== null){
     S.lesson = null;
     $('viewLesson').hidden = true; $('viewList').hidden = false; $('btnBack').hidden = true;
@@ -1686,6 +1763,26 @@ function startSync(){
     }
   };
 }
+// Запоминаем не только аят, с которого играли, но и место, докуда человек
+// долистал: обновил страницу — остался там же.
+let spotTimer = null;
+function rememberSpot(){
+  const v = $('viewRead');
+  if(!v || v.hidden) return;
+  const nodes = v.querySelectorAll('.ayah');
+  for(const n of nodes){
+    if(n.getBoundingClientRect().bottom > 90){
+      store.set('last', { s: +n.dataset.s, a: +n.dataset.i });
+      store.set('where', S.page ? { v:'page', p:S.page } : { v:'read', s:+n.dataset.s, a:+n.dataset.i });
+      return;
+    }
+  }
+}
+window.addEventListener('scroll', () => {
+  if(spotTimer) clearTimeout(spotTimer);
+  spotTimer = setTimeout(rememberSpot, 400);
+}, { passive: true });
+
 function play(fromTap){
   if(!audio){
     audio = new Audio(); audio.preload='auto';
@@ -1744,6 +1841,7 @@ function warmNext(){
 function startSrc(){
   clearStall();
   audio.src = audioURL(S.surah, S.ayah);
+  audio.playbackRate = S.speed;      // медленнее — чтобы успевать за чтецом
   lastSeg = -1;
   // Ждём, пока наберётся достаточно звука, и только потом начинаем. Иначе на
   // медленной сети чтение начинается и обрывается через пару секунд — браузеру
@@ -1806,6 +1904,7 @@ function updatePlayerInfo(){
   const s = surahs[S.surah];
   $('pTitle').textContent = s[1]+' · '+s[0]+':'+(S.ayah+1);
   $('pSub').textContent = recName(S.reciter);
+  renderPChips();
 }
 function showHint(msg){ const h=$('pHint'); h.textContent=msg; h.hidden=false; }
 function flash(msg){ showHint(msg); setTimeout(()=>{ $('pHint').hidden=true; }, 1600); }
@@ -3109,13 +3208,13 @@ function prSaveManual(){
 function pickerHTML(){
   return '<div class="pcard">'+
     '<p class="pnote pnote-top">'+t('prNeedLoc')+'</p>'+
-    '<button class="pbtn" id="prLocBtn">'+t('prLocate')+'</button>'+
+    '<button class="bigbtn" id="prLocBtn">'+t('prLocate')+'</button>'+
     '<div class="pfind"><input id="prCitySearch" type="search" autocomplete="off" '+
       'placeholder="'+t('prCityPlaceholder')+'"><div class="pclist" id="prCityList"></div></div>'+
     '<button class="plink" id="prManBtn">'+t('prManual')+'</button>'+
     (prManual ? '<div class="prow2"><label>'+t('prLat')+'<input id="prLat" inputmode="decimal" placeholder="55.7558"></label>'+
                 '<label>'+t('prLon')+'<input id="prLon" inputmode="decimal" placeholder="37.6176"></label></div>'+
-                '<button class="pbtn" id="prSaveBtn">'+t('prSave')+'</button>' : '')+
+                '<button class="bigbtn" id="prSaveBtn">'+t('prSave')+'</button>' : '')+
     '</div>';
 }
 function renderCityList(q){
@@ -3286,7 +3385,7 @@ function renderQibla(){
       '<div class="qsub" id="qSub">'+t('qFromNorth')+'</div>'+
       '<div class="qsub">'+t('qDistance')+': '+dist.toLocaleString(S.ui==='ru'?'ru-RU':'en-GB')+' '+t('qKm')+'</div>'+
       '<div class="qsub" id="qSunSub"></div>'+
-      (prCompass ? '' : '<button class="pbtn" id="qStart">'+t('qEnable')+'</button>')+
+      (prCompass ? '' : '<button class="bigbtn" id="qStart">'+t('qEnable')+'</button>')+
       '<p class="pnote">'+t('qNote')+'</p>'+
     '</div>';
   drawQibla();
@@ -3547,6 +3646,15 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
     bar.innerHTML = '<span class="num">▸</span><span class="sname"><b>'+t('continue')+'</b><span>'+s[1]+' · '+s[0]+':'+(last.a+1)+'</span></span>';
     bar.onclick = ()=>openSurah(last.s, last.a);
     $('surahList').prepend(bar);
+  }
+  // Возвращаем человека туда, где он читал: обновил страницу или вернулся
+  // через час — открывается то же место, а не начало списка.
+  const where = store.get('where', null);
+  if(where && where.v === 'page' && where.p){
+    await openPage(where.p);
+  } else if(where && where.v === 'read' && surahs[where.s]){
+    await openSurah(where.s, where.a);
+    scrollToAyah(where.s, where.a);
   }
 })();
 </script>
