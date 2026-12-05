@@ -1838,7 +1838,7 @@ function wordTime(ai, w, end){
 async function playSelection(){
   const r = selWords();
   if(!r) return;
-  clearSel();
+  hideSelBtn();          // закраска отрывка остаётся: видно, что именно звучит
   await ensureTimings();
   const start = wordTime(r.aFrom, r.wFrom, false);
   const stop  = wordTime(r.aTo,   r.wTo,   true);
@@ -1855,6 +1855,8 @@ async function playSelection(){
 function stopSelPlay(){
   SELW = null;
   S.playing = false; paintPlay(); stopSync();
+  document.querySelectorAll('.w.wact').forEach(n => n.classList.remove('wact'));
+  if(SELP && SELP.length) showSelBtn();   // отрывок на месте — можно послушать ещё раз
 }
 function fragSheet(){
   const n = ar[S.surah] ? ar[S.surah].length : 1, ru = S.ui==='ru';
@@ -2076,10 +2078,21 @@ function startSync(){
   const tick = () => {
     if(gen !== syncGen) return;            // a newer ayah took over
     if(!S.playing || !audio){ rafId = null; return; }
+    // Отрывок обрываем здесь, на каждом кадре: timeupdate приходит раз в
+    // четверть секунды, и за это время чтец успевал начать следующее слово —
+    // оно и звучало, и подсвечивалось.
+    if(SELW && SELW.stop !== null && S.ayah === SELW.aTo && audio.currentTime >= SELW.stop - 0.02){
+      audio.pause(); stopSelPlay(); return;
+    }
     const ms = audio.currentTime * 1000;
     let found = -1;
     for(let i = 0; i < flat.length; i += 4){
       if(ms >= flat[i+2] - 70 && ms <= flat[i+3] + 70){ found = i; break; }
+    }
+    // Пока звучит отрывок, слова за его краями не подсвечиваем
+    if(found >= 0 && SELW){
+      if(S.ayah === SELW.aTo && flat[found] > SELW.wTo) found = -1;
+      else if(S.ayah === SELW.aFrom && flat[found+1] - 1 < SELW.wFrom) found = -1;
     }
     if(found !== lastSeg){ paintSeg(node, flat, found); lastSeg = found; }
     if(gen === syncGen) rafId = requestAnimationFrame(tick);
