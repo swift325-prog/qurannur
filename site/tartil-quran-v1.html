@@ -116,7 +116,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    соседних слов: в арабской вязи буквы выходят за свои рамки. Линия под
    словом показывает выбор так же ясно и ничего не закрывает. */
 .w.wsel{text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:9px}
-#viewRead ::selection{background:var(--accent-soft)}
+/* В арабском тексте родное выделение не показываем: его прямоугольник
+   высотой со всю строку задевает соседние слова и строку выше. Вместо
+   него слова подчёркиваются прямо во время движения пальца. */
+#viewRead .ar::selection,#viewRead .ar ::selection{background:transparent}
+#viewRead .ar::-moz-selection,#viewRead .ar ::-moz-selection{background:transparent}
 .pchips button{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .pbtn:hover{background:var(--accent-soft)}
@@ -1710,7 +1714,7 @@ function showSelBtn(){
   const r = selWords();
   if(!r){ hideSelBtn(); return; }
   let rect = null;
-  if(SELP && SELP.length){
+  if(SELP && SELP.length){   // над подчёркнутыми словами, а не над серым прямоугольником
     SELP.forEach(n => {
       const b = n.getBoundingClientRect();
       rect = rect ? { top: Math.min(rect.top, b.top), bottom: Math.max(rect.bottom, b.bottom),
@@ -1741,7 +1745,11 @@ function showSelBtn(){
 
 document.addEventListener('selectionchange', () => {
   if(selTimer) clearTimeout(selTimer);
-  selTimer = setTimeout(showSelBtn, 180);
+  selTimer = setTimeout(() => {
+    const ws = selSpans();
+    if(ws && ws.length){ markSel(ws); showSelBtn(); }
+    else if(!SELP.length) hideSelBtn();
+  }, 60);
 });
 
 function wordTime(ai, w, end){
