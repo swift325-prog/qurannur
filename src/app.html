@@ -106,6 +106,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
    Если не помещается, подписи прокручиваются вбок, а не переносятся. */
 .pchips{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline-start:auto;padding:2px 0}
 .pchips::-webkit-scrollbar{display:none}
+/* Кнопка над выделенным текстом */
+.selbtn{position:fixed;z-index:60;display:flex;align-items:center;gap:6px;padding:9px 15px;border-radius:999px;border:0;background:var(--accent);color:#fff;font-size:14px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.22);transform:translateX(-50%)}
+.selbtn svg{width:15px;height:15px}
 .pchips button{font-size:12.5px;padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);white-space:nowrap;flex:0 0 auto}
 .pchips button.hot{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
 .pbtn:hover{background:var(--accent-soft)}
@@ -617,6 +620,7 @@ const I18N = {
       auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Сразу читать следующий аят',
       speed:'Скорость чтения',speedShort:'Скорость',spSlow:'Медленно',spNormal:'Обычная',spFast:'Быстрее',spVerySlow:'Очень медленно',repShort:'Повтор',hzOn:'Заучивание',hzExit:'Выйти',howListen:'Как слушать',speedWhy:'Чтец читает медленнее, слова звучат отчётливее. Полезно, пока не успеваешь за чтением.',repWhy:'Каждый аят прозвучит несколько раз подряд.',
       fragment:'Отрывок',fragAll:'весь текст',fragPlay:'Слушать отрывок',fragOff:'Сбросить',fragLoop:'Повторять по кругу',fragWhy:'Чтение пойдёт только по выбранным аятам и на последнем остановится. Удобно разбирать один отрывок, не переслушивая всю суру.',fragBad:'Проверьте номера аятов',
+      listenSel:'Послушать',selNoTime:'У этого чтеца нет разметки по словам — прозвучат аяты целиком',
       repeat:'Повторять каждый аят',times:'раз',off:'нет',continue:'Продолжить',copy:'Скопировать',copied:'Скопировано',tajweed:'Раскрашивать буквы по правилам чтения',wordSync:'Подсвечивать слово, которое читают',legend:'Что значит каждый цвет',
       srcTitle:'Источники и права',nothing:'Ничего не найдено',loading:'Загрузка…',noAudio:'В этом превью звук недоступен — площадка блокирует внешние медиа. В обычном браузере звук работает.',
       audioErr:'Не удалось загрузить аудио. Проверьте интернет.'},
@@ -744,6 +748,7 @@ const I18N = {
       auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Go straight to the next ayah',
       speed:'Recitation speed',speedShort:'Speed',spSlow:'Slow',spNormal:'Normal',spFast:'Faster',spVerySlow:'Very slow',repShort:'Repeat',hzOn:'Memorising',hzExit:'Exit',howListen:'How to listen',speedWhy:'The reciter goes slower and the words come out clearer. Useful while you cannot keep up.',repWhy:'Each ayah will be recited several times in a row.',
       fragment:'Passage',fragAll:'whole surah',fragPlay:'Play the passage',fragOff:'Clear',fragLoop:'Loop it',fragWhy:'Recitation runs through the chosen ayahs only and stops at the last one. Handy for working on one passage without replaying the whole surah.',fragBad:'Check the ayah numbers',
+      listenSel:'Listen',selNoTime:'This reciter has no word timings — whole ayahs will play',
       repeat:'Repeat each ayah',times:'times',off:'off',continue:'Continue',copy:'Copy',copied:'Copied',tajweed:'Colour the letters by reading rules',wordSync:'Highlight the word being recited',legend:'What the colours mean',
       srcTitle:'Sources and rights',nothing:'Nothing found',loading:'Loading…',noAudio:'Audio is unavailable in this preview — the host blocks external media. It works in a normal browser.',
       audioErr:'Could not load the audio. Check your connection.'},
@@ -871,6 +876,7 @@ const I18N = {
       auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
       speed:'سرعة التلاوة',speedShort:'السرعة',spSlow:'بطيئة',spNormal:'عادية',spFast:'أسرع',spVerySlow:'بطيئة جدا',repShort:'تكرار',hzOn:'الحفظ',hzExit:'إنهاء',howListen:'طريقة الاستماع',speedWhy:'يتلو القارئ ببطء فتتضح الكلمات. مفيد لمن لا يستطيع اللحاق بعد.',repWhy:'تتكرر كل آية عدة مرات متتالية.',
       fragment:'مقطع',fragAll:'السورة كاملة',fragPlay:'تشغيل المقطع',fragOff:'إلغاء',fragLoop:'تكراره',fragWhy:'تمضي التلاوة في الآيات المختارة فقط وتقف عند آخرها.',fragBad:'تحقق من أرقام الآيات',
+      listenSel:'استماع',selNoTime:'لا توجد مواقيت الكلمات لهذا القارئ — ستُتلى الآيات كاملة',
       repeat:'تكرار كل آية',times:'مرات',off:'لا',continue:'متابعة',copy:'نسخ',copied:'تم النسخ',tajweed:'أحكام التجويد بالألوان',wordSync:'إبراز الكلمة أثناء التلاوة',legend:'دلالة الألوان',
       srcTitle:'المصادر والحقوق',nothing:'لا نتائج',loading:'جار التحميل…',noAudio:'الصوت غير متاح في هذه المعاينة.',
       audioErr:'تعذر تحميل الصوت.'}
@@ -1548,7 +1554,7 @@ function renderHzStatus(){
 
 async function openSurah(si, ai){
   S.page = null;
-  RNG = null;                 // отрывок привязан к одной суре
+  RNG = null; SELW = null;    // отрывок и выделение привязаны к одной суре
   S.surah = si; S.ayah = ai||0;
   store.set('last',{s:si,a:S.ayah});
   store.set('where',{v:'read',s:si,a:S.ayah});
@@ -1603,6 +1609,93 @@ window.addEventListener('resize', fitPlayerSpace);
 // заучивания отличается тем, что ничего не прячется и аяты не повторяются —
 // это просто прослушивание куска, а не тренировка.
 let RNG = null;
+// Прослушивание выделенного. Человек ведёт пальцем или курсором по тексту,
+// над выделением всплывает кнопка — и звучит ровно то, что выделено.
+// Границы считаем по разметке слов, той же, по которой слова подсвечиваются.
+let SELW = null, selBtn = null, selTimer = null;
+
+function selWords(){
+  const sel = window.getSelection();
+  const view = $('viewRead');
+  if(!sel || sel.isCollapsed || !sel.rangeCount || !view || view.hidden) return null;
+  const range = sel.getRangeAt(0);
+  // Пересечение считаем сравнением границ, а не intersectsNode: так работает
+  // одинаково во всех браузерах и проверяется тестом.
+  const hits = n => {
+    const r = document.createRange();
+    r.selectNodeContents(n);
+    try{
+      return range.compareBoundaryPoints(Range.END_TO_START, r) < 0 &&
+             range.compareBoundaryPoints(Range.START_TO_END, r) > 0;
+    }catch(e){ return false; }
+  };
+  const ws = [...view.querySelectorAll('.w')].filter(hits);
+  if(!ws.length) return null;
+  const a1 = ws[0].closest('.ayah'), a2 = ws[ws.length-1].closest('.ayah');
+  if(!a1 || !a2) return null;
+  if(+a1.dataset.s !== S.surah || +a2.dataset.s !== S.surah) return null;
+  return { aFrom:+a1.dataset.i, wFrom:+ws[0].dataset.w,
+           aTo:+a2.dataset.i,  wTo:+ws[ws.length-1].dataset.w };
+}
+
+function hideSelBtn(){ if(selBtn){ selBtn.remove(); selBtn = null; } }
+
+function showSelBtn(){
+  const r = selWords();
+  if(!r){ hideSelBtn(); return; }
+  const rect = window.getSelection().getRangeAt(0).getBoundingClientRect();
+  if(!rect || (!rect.width && !rect.height)){ hideSelBtn(); return; }
+  if(!selBtn){
+    selBtn = document.createElement('button');
+    selBtn.className = 'selbtn';
+    selBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+                     + '<span></span>';
+    // mousedown не отпускаем, иначе выделение снимется раньше нажатия
+    selBtn.addEventListener('mousedown', e => e.preventDefault());
+    selBtn.addEventListener('click', playSelection);
+    document.body.appendChild(selBtn);
+  }
+  selBtn.querySelector('span').textContent = t('listenSel');
+  const top = rect.top > 64 ? rect.top - 48 : rect.bottom + 10;
+  selBtn.style.left = Math.max(70, Math.min(window.innerWidth - 70, rect.left + rect.width/2)) + 'px';
+  selBtn.style.top = Math.max(8, Math.min(window.innerHeight - 56, top)) + 'px';
+}
+
+document.addEventListener('selectionchange', () => {
+  if(selTimer) clearTimeout(selTimer);
+  selTimer = setTimeout(showSelBtn, 180);
+});
+
+function wordTime(ai, w, end){
+  const flat = segsFor(S.surah, ai);
+  if(!flat) return null;
+  for(let i = 0; i < flat.length; i += 4)
+    if(w >= flat[i] && w < flat[i+1]) return flat[end ? i+3 : i+2] / 1000;
+  return null;
+}
+
+async function playSelection(){
+  const r = selWords();
+  if(!r) return;
+  hideSelBtn();
+  await ensureTimings();
+  const start = wordTime(r.aFrom, r.wFrom, false);
+  const stop  = wordTime(r.aTo,   r.wTo,   true);
+  if(start === null || stop === null) flash(t('selNoTime'));
+  SELW = { aFrom:r.aFrom, wFrom:r.wFrom, aTo:r.aTo, wTo:r.wTo,
+           start: start === null ? 0 : start, stop: stop };
+  if(HZ) HZ = null;
+  RNG = null;
+  S.ayah = r.aFrom;
+  window.getSelection().removeAllRanges();
+  renderPChips();
+  play(true);
+}
+
+function stopSelPlay(){
+  SELW = null;
+  S.playing = false; paintPlay(); stopSync();
+}
 function fragSheet(){
   const n = ar[S.surah] ? ar[S.surah].length : 1, ru = S.ui==='ru';
   const from = RNG ? RNG.from + 1 : S.ayah + 1;
@@ -1735,7 +1828,7 @@ async function openPage(p){
 function backToList(){
   stop();
   if(HZ){ HZ = null; }
-  RNG = null;
+  RNG = null; SELW = null; hideSelBtn();
   store.set('where', null);
   requestAnimationFrame(fitPlayerSpace);
   if(S.lesson !== null){
@@ -1834,6 +1927,10 @@ function startSync(){
   rafId = requestAnimationFrame(tick);
   audio.ontimeupdate = () => {
     tick();
+    // Выделенное обрываем на последнем выбранном слове, а не в конце аята
+    if(SELW && SELW.stop !== null && S.ayah === SELW.aTo && audio.currentTime >= SELW.stop){
+      audio.pause(); stopSelPlay(); return;
+    }
     if(S.playing && audio.duration && audio.currentTime > audio.duration / 2 && warmedFor !== S.ayah){
       warmedFor = S.ayah; warmNext();
     }
@@ -1872,6 +1969,10 @@ function play(fromTap){
           renderHzStatus(); startSrc(); highlight(true); updatePlayerInfo(); return;
         }
         S.playing=false; paintPlay(); stopSync(); flash(t('hzDone')); HZ = null; applyHzHide(); renderHzStatus(); return;
+      }
+      if(SELW){
+        if(S.ayah < SELW.aTo){ S.ayah++; repeatLeft = S.repeat; startSrc(); highlight(true); updatePlayerInfo(); return; }
+        stopSelPlay(); return;
       }
       if(RNG){
         if(S.ayah < RNG.to){ S.ayah++; repeatLeft = S.repeat; startSrc(); highlight(true); updatePlayerInfo(); return; }
@@ -1931,7 +2032,14 @@ function startSrc(){
   // Начинаем, как только браузеру есть что играть. Ждать полной загрузки аята
   // нельзя: на узком канале это «достаточно» может не наступить никогда, и
   // человек остаётся с крутящимся колесом вместо чтения.
-  audio.oncanplay = () => { clearStall(); startPlayback(); };
+  audio.oncanplay = () => {
+    clearStall();
+    // Выделенное начинаем не с начала аята, а с первого выбранного слова
+    if(SELW && S.ayah === SELW.aFrom && SELW.start > 0 && audio.currentTime < SELW.start - 0.05){
+      try{ audio.currentTime = SELW.start; }catch(e){}
+    }
+    startPlayback();
+  };
   startPlayback();
   // Последний рубеж: если за 15 секунд не прозвучало ни мгновения, пробуем
   // второй источник, а если и он молчит — честно говорим об этом и гасим
@@ -1968,6 +2076,7 @@ function showBuffering(on){
 function toggle(){ if(S.playing){ clearStall(); audio&&audio.pause(); S.playing=false; paintPlay(); stopSync(); } else play(false); }
 function stop(){ clearStall(); if(audio){ audio.pause(); } S.playing=false; paintPlay(); stopSync(); }
 function step(d){
+  if(SELW) SELW = null;   //человек сам перешёл на другой аят — выделение больше не в силе
   const n = ar[S.surah].length;
   S.ayah = Math.max(0, Math.min(n-1, S.ayah+d));
   highlight(true); updatePlayerInfo(); store.set('last',{s:S.surah,a:S.ayah});

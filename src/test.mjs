@@ -255,6 +255,31 @@ console.log('lesson 5 tables:', d.querySelectorAll('#viewLesson .ltable').length
   console.log('кнопки полосы:', chips.join(' | '),
               '| ровно по левому краю:', left('#pPrev') === left('#chSpeed'));
 }
+
+// --- прослушивание выделенного текста
+{
+  const ays = d.querySelectorAll('#viewRead .ayah');
+  const out = [];
+  if(ays.length > 4){
+    const pick = (a, b, c, e) => {
+      const w1 = ays[a].querySelectorAll('.w'), w2 = ays[c].querySelectorAll('.w');
+      const rng = d.createRange(); rng.setStartBefore(w1[b]); rng.setEndAfter(w2[e]);
+      const sel = w.getSelection(); sel.removeAllRanges(); sel.addRange(rng);
+      return w.eval('selWords()');
+    };
+    const wasHidden = d.getElementById('viewRead').hidden;
+    d.getElementById('viewRead').hidden = false;
+    const one = pick(1, 1, 1, 3);
+    out.push('внутри аята: ' + JSON.stringify(one));
+    const many = pick(2, 0, 4, 1);
+    out.push('через аяты: ' + JSON.stringify(many));
+    w.getSelection().removeAllRanges();
+    out.push('без выделения: ' + JSON.stringify(w.eval('selWords()')));
+    d.getElementById('viewRead').hidden = wasHidden;
+  }
+  console.log('выделение →', out.join(' | ') || 'аятов мало');
+}
+console.log('ERRORS4f:', errors.length ? errors : 'none');
 console.log('ERRORS4e:', errors.length ? errors : 'none');
 console.log('ERRORS4d:', errors.length ? errors : 'none');
 console.log('ERRORS4c:', errors.length ? errors : 'none');
