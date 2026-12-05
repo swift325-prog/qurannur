@@ -1737,7 +1737,13 @@ function showSelBtn(){
     document.body.appendChild(selBtn);
   }
   selBtn.querySelector('span').textContent = t('listenSel');
-  const top = rect.top > 64 ? rect.top - 48 : rect.bottom + 10;
+  // На телефоне айфон рисует своё меню «Скопировать» над выделением, поэтому
+  // нашу кнопку ставим снизу. Мышью удобнее сверху — там она не под курсором.
+  const палец = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  const снизу = rect.bottom + 12, сверху = rect.top - 48;
+  let top = палец
+    ? (снизу < window.innerHeight - 60 ? снизу : сверху)
+    : (rect.top > 64 ? сверху : снизу);
   selBtn.style.left = Math.max(70, Math.min(window.innerWidth - 70, rect.left + rect.width/2)) + 'px';
   selBtn.style.top = Math.max(8, Math.min(window.innerHeight - 56, top)) + 'px';
 }
