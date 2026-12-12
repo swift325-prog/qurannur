@@ -3270,7 +3270,7 @@ let LA = null, laAudio = null;
 // Номер начитки. Имена клипов не меняются, а содержимое иногда да (перезапись,
 // исправленная привязка), и кэш честно отдавал бы старое. Поднимаем номер —
 // адрес становится новым, и браузер скачивает заново.
-const LA_V = '2';
+const LA_V = '3';
 async function ensureLessonAudio(){
   if(LA === null){ try{ LA = await getJSON('lesson-audio'); }catch(e){ LA = {have:[], map:{}}; } }
   return LA;
@@ -3302,6 +3302,11 @@ async function wireLessonAudio(box){
   box.querySelectorAll('.lcell .big').forEach(el => {
     const c = clipFor(el.textContent);
     if(c) el.parentNode.insertAdjacentHTML('beforeend', laButton(c));
+  });
+  // слова-примеры в прогонках правил: кнопка справа от слова
+  box.querySelectorAll('.drl-wa').forEach(el => {
+    const c = clipFor(el.textContent);
+    if(c) el.insertAdjacentHTML('afterend', ' ' + laButton(c));
   });
   // прогонка слогов: каждая ячейка — свой клип
   box.querySelectorAll('.drl-ar').forEach(el => {
@@ -3336,8 +3341,9 @@ async function openLesson(i){
   $('title').firstChild.textContent = t[0];
   $('subtitle').textContent = t[1];
   $('viewLesson').innerHTML = '<div class="lesson">' + L.body() + '<div id="quizBox"></div></div>';
-  fillDrills($('viewLesson'));
-  wireLessonAudio($('viewLesson'));
+  fillDrills($('viewLesson')).then(() => {
+    if(S.lesson === i) wireLessonAudio($('viewLesson'));
+  });
   window.scrollTo(0,0);
   // Слова для вопросов берутся из прогонок, поэтому ждём их загрузки.
   try{ await ensureDrills(); }catch(e){}
