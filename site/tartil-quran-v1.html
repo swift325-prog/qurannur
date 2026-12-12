@@ -56,6 +56,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     .hintc p{margin:0 0 7px;font-size:14.5px;line-height:1.5;color:var(--ink)}
     .hintc button{margin-top:6px;padding:9px 16px;border-radius:11px;border:0;background:var(--accent);color:#fff;font-size:14.5px;font-weight:600}
     .note{margin:10px 14px 2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+    span.lsnd{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
     .szrow{display:flex;align-items:center;gap:10px}
     .szb{flex:1;padding:11px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:600}
     .szv{flex:0 0 52px;text-align:center;font-size:17px;font-weight:600;color:var(--accent)}
@@ -2560,6 +2561,7 @@ async function fillDrills(box){
     el.innerHTML = ex.map(drillWordHTML).join('');
   });
   box.addEventListener('click', e => {
+    if(e.target.closest('[data-clip]')) return;   // нажали «послушать», а не слово
     const b = e.target.closest('[data-go]');
     if(!b) return;
     const p = b.dataset.go.split(':');
@@ -3283,10 +3285,12 @@ function laPlay(id){
   laAudio = new Audio(LA.base + id + '.mp3?v=' + LA_V);
   laAudio.play().catch(()=>{});
 }
-function laButton(clip){
-  return '<button class="lsnd" data-clip="'+clip+'" aria-label="'+t('listen')+'">'+
+function laButton(clip, tag){
+  const g = tag || 'button';
+  return '<'+g+' class="lsnd"'+(g==='span'?' role="button" tabindex="0"':'')+
+         ' data-clip="'+clip+'" aria-label="'+t('listen')+'">'+
          '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>'+
-         '<path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>';
+         '<path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></'+g+'>';
 }
 async function wireLessonAudio(box){
   const la = await ensureLessonAudio();
@@ -3307,7 +3311,7 @@ async function wireLessonAudio(box){
   // слова-примеры в прогонках правил: кнопка справа от слова
   box.querySelectorAll('.drl-wa').forEach(el => {
     const c = clipFor(el.textContent);
-    if(c) el.insertAdjacentHTML('afterend', ' ' + laButton(c));
+    if(c) el.insertAdjacentHTML('afterend', ' ' + laButton(c, 'span'));
   });
   // прогонка слогов: каждая ячейка — свой клип
   box.querySelectorAll('.drl-ar').forEach(el => {
@@ -3330,8 +3334,13 @@ async function wireLessonAudio(box){
   });
   box.onclick = e => {
     const b = e.target.closest('[data-clip]');
-    if(b) laPlay(b.dataset.clip);
+    if(b){ e.preventDefault(); laPlay(b.dataset.clip); }
   };
+  box.addEventListener('keydown', e => {
+    if(e.key !== 'Enter' && e.key !== ' ') return;
+    const b = e.target.closest && e.target.closest('span[data-clip]');
+    if(b){ e.preventDefault(); laPlay(b.dataset.clip); }
+  });
 }
 
 async function openLesson(i){
