@@ -56,6 +56,10 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
     .hintc p{margin:0 0 7px;font-size:14.5px;line-height:1.5;color:var(--ink)}
     .hintc button{margin-top:6px;padding:9px 16px;border-radius:11px;border:0;background:var(--accent);color:#fff;font-size:14.5px;font-weight:600}
     .note{margin:10px 14px 2px;font-size:13.5px;line-height:1.5;color:var(--muted)}
+    /* Значок примечания в переводе: заметный, но не спорящий с текстом */
+    .fnm{font-size:.62em;line-height:0;vertical-align:super;color:var(--accent);
+      font-weight:700;padding:0 2px;cursor:pointer}
+    .fntx{margin:0;font-size:16px;line-height:1.6}
     span.lsnd{display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
     .szrow{display:flex;align-items:center;gap:10px}
     .szb{flex:1;padding:11px 0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font-size:16px;font-weight:600}
@@ -654,7 +658,7 @@ const I18N = {
       qNoSensor:'Компас на этом устройстве недоступен — пользуйтесь углом в градусах',
       appsub:'Коран · чтение и слушание',search:'Найти суру или слово',settings:'Настройки',sources:'Источники',
       ayahs:'аятов',mecca:'Мекканская',medina:'Мединская',uiLang:'Язык интерфейса',translation:'Перевод',
-      szNow:'Размер букв:',szMin:'Меньше уже некуда',szMax:'Больше уже некуда',hintTitle:'С чего начать',hintTabs:'Четыре раздела внизу шапки: «Коран» — чтение и слушание, «Намаз» — времена молитв, «Дуа» — короткие мольбы, «Уроки» — чтение по-арабски с нуля.',hintTap:'В тексте Корана нажмите на цветную букву — откроется правило чтения. Кнопки A − и A + вверху делают буквы крупнее или мельче.',hintSel:'Проведите пальцем по нескольким словам — появится кнопка «Послушать отрывок». Флажок у аята ставит закладку.',hintOk:'Понятно',juzWhat:'Коран делят на 30 равных частей — джузов, по одной на каждый день месяца. Страница — это лист печатного мусхафа; всего их 604, и они одинаковы во всех изданиях, поэтому по номеру страницы легко найти нужное место.',bookmark:'Закладка',showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
+      szNow:'Размер букв:',szMin:'Меньше уже некуда',szMax:'Больше уже некуда',hintTitle:'С чего начать',hintTabs:'Четыре раздела внизу шапки: «Коран» — чтение и слушание, «Намаз» — времена молитв, «Дуа» — короткие мольбы, «Уроки» — чтение по-арабски с нуля.',hintTap:'В тексте Корана нажмите на цветную букву — откроется правило чтения. Кнопки A − и A + вверху делают буквы крупнее или мельче.',hintSel:'Проведите пальцем по нескольким словам — появится кнопка «Послушать отрывок». Флажок у аята ставит закладку.',hintOk:'Понятно',juzWhat:'Коран делят на 30 равных частей — джузов, по одной на каждый день месяца. Страница — это лист печатного мусхафа; всего их 604, и они одинаковы во всех изданиях, поэтому по номеру страницы легко найти нужное место.',bookmark:'Закладка',fnTitle:'Примечание к аяту',showTr:'Показывать перевод',arSize:'Размер арабского текста',trSize:'Размер перевода',theme:'Оформление',
       auto:'Авто',light:'Светлое',dark:'Тёмное',reciter:'Чтец',autoplay:'Сразу читать следующий аят',
       speed:'Скорость чтения',speedShort:'Скорость',spSlow:'Медленно',spNormal:'Обычная',spFast:'Быстрее',spVerySlow:'Очень медленно',repShort:'Повтор',hzOn:'Заучивание',hzExit:'Выйти',howListen:'Как слушать',speedWhy:'Чтец читает медленнее, слова звучат отчётливее. Полезно, пока не успеваешь за чтением.',repWhy:'Каждый аят прозвучит несколько раз подряд.',
       fragment:'Отрывок',fragAll:'весь текст',fragPlay:'Слушать отрывок',fragOff:'Сбросить',fragLoop:'Повторять по кругу',fragWhy:'Чтение пойдёт только по выбранным аятам и на последнем остановится. Удобно разбирать один отрывок, не переслушивая всю суру.',fragBad:'Проверьте номера аятов',
@@ -782,7 +786,7 @@ const I18N = {
       qNoSensor:'No compass on this device — use the angle in degrees',
       appsub:'Quran · read and listen',search:'Find a surah or a word',settings:'Settings',sources:'Sources',
       ayahs:'ayahs',mecca:'Meccan',medina:'Medinan',uiLang:'Interface language',translation:'Translation',
-      szNow:'Letter size:',szMin:'Smallest already',szMax:'Largest already',hintTitle:'Where to start',hintTabs:'Four sections below the header: Quran for reading and listening, Prayer for prayer times, Dua for short supplications, Lessons for learning to read Arabic from scratch.',hintTap:'Tap a coloured letter in the Quran text to see its reading rule. The A - and A + buttons on top make the letters bigger or smaller.',hintSel:'Drag across a few words and a Play passage button appears. The flag next to an ayah adds a bookmark.',hintOk:'Got it',juzWhat:'The Quran is split into 30 equal parts called juz, one for each day of the month. A page is a sheet of the printed mushaf; there are 604 of them and they are the same in every edition, so a page number points to the same place everywhere.',bookmark:'Bookmark',showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
+      szNow:'Letter size:',szMin:'Smallest already',szMax:'Largest already',hintTitle:'Where to start',hintTabs:'Four sections below the header: Quran for reading and listening, Prayer for prayer times, Dua for short supplications, Lessons for learning to read Arabic from scratch.',hintTap:'Tap a coloured letter in the Quran text to see its reading rule. The A - and A + buttons on top make the letters bigger or smaller.',hintSel:'Drag across a few words and a Play passage button appears. The flag next to an ayah adds a bookmark.',hintOk:'Got it',juzWhat:'The Quran is split into 30 equal parts called juz, one for each day of the month. A page is a sheet of the printed mushaf; there are 604 of them and they are the same in every edition, so a page number points to the same place everywhere.',bookmark:'Bookmark',fnTitle:'Note on ayah',showTr:'Show translation',arSize:'Arabic text size',trSize:'Translation size',theme:'Appearance',
       auto:'Auto',light:'Light',dark:'Dark',reciter:'Reciter',autoplay:'Go straight to the next ayah',
       speed:'Recitation speed',speedShort:'Speed',spSlow:'Slow',spNormal:'Normal',spFast:'Faster',spVerySlow:'Very slow',repShort:'Repeat',hzOn:'Memorising',hzExit:'Exit',howListen:'How to listen',speedWhy:'The reciter goes slower and the words come out clearer. Useful while you cannot keep up.',repWhy:'Each ayah will be recited several times in a row.',
       fragment:'Passage',fragAll:'whole surah',fragPlay:'Play the passage',fragOff:'Clear',fragLoop:'Loop it',fragWhy:'Recitation runs through the chosen ayahs only and stops at the last one. Handy for working on one passage without replaying the whole surah.',fragBad:'Check the ayah numbers',
@@ -910,7 +914,7 @@ const I18N = {
       qNoSensor:'لا توجد بوصلة في هذا الجهاز — اعتمد الزاوية بالدرجات',
       appsub:'القرآن · قراءة وسماع',search:'بحث: سورة أو آية أو كلمة في الترجمة',settings:'الإعدادات',sources:'المصادر',
       ayahs:'آية',mecca:'مكية',medina:'مدنية',uiLang:'لغة الواجهة',translation:'الترجمة',
-      szNow:'حجم الحروف:',szMin:'أصغر حجم',szMax:'أكبر حجم',hintTitle:'من أين تبدأ',hintTabs:'أربعة أقسام أسفل الشريط: القرآن للقراءة والاستماع، الصلاة لأوقات الصلاة، الدعاء للأدعية القصيرة، الدروس لتعلم القراءة العربية من الصفر.',hintTap:'انقر على حرف ملوّن في نص القرآن لتظهر قاعدة تلاوته. زرّا A − و A + في الأعلى يكبّران الحروف أو يصغّرانها.',hintSel:'مرّر إصبعك على عدة كلمات فيظهر زر «استمع للمقطع». العلامة بجانب الآية تضيف إشارة مرجعية.',hintOk:'فهمت',juzWhat:'ينقسم القرآن إلى ثلاثين جزءاً متساوياً، جزء لكل يوم من الشهر. والصفحة ورقة من المصحف المطبوع، وعددها 604 وهي نفسها في كل الطبعات، فرقم الصفحة يدل على الموضع نفسه في أي مصحف.',bookmark:'إشارة مرجعية',showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
+      szNow:'حجم الحروف:',szMin:'أصغر حجم',szMax:'أكبر حجم',hintTitle:'من أين تبدأ',hintTabs:'أربعة أقسام أسفل الشريط: القرآن للقراءة والاستماع، الصلاة لأوقات الصلاة، الدعاء للأدعية القصيرة، الدروس لتعلم القراءة العربية من الصفر.',hintTap:'انقر على حرف ملوّن في نص القرآن لتظهر قاعدة تلاوته. زرّا A − و A + في الأعلى يكبّران الحروف أو يصغّرانها.',hintSel:'مرّر إصبعك على عدة كلمات فيظهر زر «استمع للمقطع». العلامة بجانب الآية تضيف إشارة مرجعية.',hintOk:'فهمت',juzWhat:'ينقسم القرآن إلى ثلاثين جزءاً متساوياً، جزء لكل يوم من الشهر. والصفحة ورقة من المصحف المطبوع، وعددها 604 وهي نفسها في كل الطبعات، فرقم الصفحة يدل على الموضع نفسه في أي مصحف.',bookmark:'إشارة مرجعية',fnTitle:'حاشية على الآية',showTr:'إظهار الترجمة',arSize:'حجم النص العربي',trSize:'حجم الترجمة',theme:'المظهر',
       auto:'تلقائي',light:'فاتح',dark:'داكن',reciter:'القارئ',autoplay:'الآية التالية تلقائياً',
       speed:'سرعة التلاوة',speedShort:'السرعة',spSlow:'بطيئة',spNormal:'عادية',spFast:'أسرع',spVerySlow:'بطيئة جدا',repShort:'تكرار',hzOn:'الحفظ',hzExit:'إنهاء',howListen:'طريقة الاستماع',speedWhy:'يتلو القارئ ببطء فتتضح الكلمات. مفيد لمن لا يستطيع اللحاق بعد.',repWhy:'تتكرر كل آية عدة مرات متتالية.',
       fragment:'مقطع',fragAll:'السورة كاملة',fragPlay:'تشغيل المقطع',fragOff:'إلغاء',fragLoop:'تكراره',fragWhy:'تمضي التلاوة في الآيات المختارة فقط وتقف عند آخرها.',fragBad:'تحقق من أرقام الآيات',
@@ -1456,15 +1460,40 @@ function surahHead(si){
   if(si!==0 && si!==8) h += '<div class="bism">'+bismHTML()+'</div>';
   return h;
 }
+// Издатель просит давать перевод целиком, вместе с примечаниями автора.
+// В тексте они помечены как [1], [2] — показываем их маленьким значком,
+// а само примечание открываем в окне, чтобы не разрывать чтение.
+let FN = null;
+async function ensureFn(){
+  if(FN || S.tr !== 'ru-abuadel') return;
+  try{ FN = await (await fetch('data/ru-fn.json')).json(); }
+  catch(_){ FN = {}; }
+}
+function trHTML(si, ai){
+  const t = (tr[si] && tr[si][ai]) || '';
+  if(S.tr !== 'ru-abuadel' || t.indexOf('[') < 0) return esc(t);
+  return esc(t).replace(/\[(\d+)\]/g,
+    (m, n) => '<sup class="fnm" data-fn="'+(si+1)+':'+(ai+1)+':'+n+'">'+n+'</sup>');
+}
+function openFn(key){
+  const p = key.split(':');
+  const txt = FN && FN[p[0]+':'+p[1]] && FN[p[0]+':'+p[1]][p[2]];
+  if(!txt) return;
+  openSheet('<h2>' + t('fnTitle') + ' ' + p[0] + ':' + p[1] + '</h2>' +
+            '<p class="fntx">' + esc(txt) + '</p>');
+}
 function fillAyahs(box){
+  ensureFn();
   box.querySelectorAll('.ayah').forEach(n => {
     const si = +n.dataset.s, ai = +n.dataset.i;
     n.querySelector('.ar').innerHTML = arabicHTML(si, ai) + ayahEnd(ai+1);
-    const d = n.querySelector('.tr'); if(d) d.textContent = (tr[si]&&tr[si][ai])||'';
+    const d = n.querySelector('.tr'); if(d) d.innerHTML = trHTML(si, ai);
   });
 }
 function wireReader(box){
   box.onclick = e => {
+    const fnEl = e.target.closest('[data-fn]');
+    if(fnEl){ openFn(fnEl.dataset.fn); return; }
     const ayEl = e.target.closest('.ayah');
     const wEl = e.target.closest('.w');
     if(wEl && ayEl && S.playing){
@@ -2482,7 +2511,8 @@ function settingsSheet(){
 function sourcesSheet(){
   openSheet('<h2>'+t('srcTitle')+'</h2><div class="src">'+
    '<p><b>Арабский текст</b><br>Усманский мусхаф (риваят Хафс), текст комплекса имени короля Фахда, через Tanzil.net. Текст публикуется без изменений.</p>'+
-   '<p><b>Переводы смыслов</b><br>Русский — Абу Адель, английский — M. M. Pickthall. Тексты взяты с Tanzil.net и публикуются без изменений. Переводы Tanzil разрешены к использованию в некоммерческих целях: это приложение бесплатное, без рекламы, без платных функций и без сбора данных.</p>'+
+   '<p><b>Перевод смыслов на русский</b><br>Абу Адель. Издатель — IslamHouse (Исламский просветительский центр), текст взят с QuranEnc.com, версия 1.0.0 от 14.02.2026. Публикуется целиком и без изменений, вместе с примечаниями автора: они помечены цифрой в тексте аята и открываются нажатием. При каждом обновлении приложения текст сверяется с QuranEnc.</p>'+
+   '<p><b>Перевод смыслов на английский</b><br>M. M. Pickthall, текст взят с Tanzil.net и публикуется без изменений. Переводы Tanzil разрешены к использованию в некоммерческих целях: это приложение бесплатное, без рекламы, без платных функций и без сбора данных.</p>'+
    '<p><b>Чтение</b><br>Аудио — EveryAyah.com. Права на записи принадлежат чтецам и правообладателям записей.</p>'+
    '<p><b>Разметка</b><br>Правила таджвида — проект quran-tajweed; тайминги слов — проект quran-align. Оба набора данных под лицензией CC BY 4.0, автор Collin Fair.</p>'+
    '<p><b>Знаки остановки</b><br>Знаки вакфа и саджды взяты из варианта текста Танзиль со знаками пауз и расставлены по тем же словам. Сам текст не изменён.</p>'+
