@@ -238,9 +238,12 @@ for key, marks in WQ.items():
     for wi, sign in marks:
         if sign not in ex or len(ex[sign]) >= 3:
             continue
-        if wi < 1 or wi > len(wp):
+        # В waqf.json номер слова считается от нуля, и знак стоит ПОСЛЕ
+        # этого слова — так же, как его рисует читалка. Раньше номер читался
+        # как счёт от единицы, и в примерах знак оказывался на слово раньше.
+        if wi < 0 or wi >= len(wp):
             continue
-        frag = ' '.join(w for w, _ in wp[max(0, wi - 3):wi])
+        frag = ' '.join(w for w, _ in wp[max(0, wi - 2):wi + 1])
         ex[sign].append({'w': frag + ' ' + sign, 's': si, 'a': ai})
 drills['waqf'] = ex
 
